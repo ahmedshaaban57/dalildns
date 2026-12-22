@@ -1,0 +1,1122 @@
+### office intranet.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.181Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_intranet_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.181Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_intranet_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.181Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_intranet_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.181Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_intranet_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=intranet.corp.example type=1 class=1
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_intranet_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 46080\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;intranet.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nintranet.corp.example.\t17\tIN\tA\t10.10.0.20\n\n;; AUTHORITY SECTION:\ncorp.example.\t17\tIN\tNS\tns1.corp.example.\n"
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_intranet_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_intranet_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_intranet_A target=127.0.0.1:5320 rr="intranet.corp.example.\t17\tIN\tA\t10.10.0.20"
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_intranet_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_intranet_A target=127.0.0.1:5320 rr="corp.example.\t17\tIN\tNS\tns1.corp.example."
+time=2026-12-12T02:01:54.182Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_intranet_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.182Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_intranet_A target=127.0.0.1:5320 duration_seconds=0.000733588
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 7.0318e-05
+probe_dns_duration_seconds{phase="request"} 0.000406101
+probe_dns_duration_seconds{phase="resolve"} 1.1178e-05
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 1.1178e-05
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000733588
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: intranet.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn intranet.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.187Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_intranet_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.187Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_intranet_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.188Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_intranet_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_intranet_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=intranet.corp.example type=1 class=1
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_intranet_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 59065\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;intranet.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nintranet.corp.example.\t16\tIN\tA\t172.16.0.20\n"
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_intranet_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_intranet_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_intranet_A target=127.0.0.1:5310 rr="intranet.corp.example.\t16\tIN\tA\t172.16.0.20"
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_intranet_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.188Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_intranet_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.188Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_intranet_A target=127.0.0.1:5310 duration_seconds=0.00038335
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 5.1036e-05
+probe_dns_duration_seconds{phase="request"} 0.000151758
+probe_dns_duration_seconds{phase="resolve"} 9.711e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 9.711e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.00038335
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: intranet.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office git.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.193Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_git_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.193Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_git_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.193Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_git_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_git_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=git.corp.example type=1 class=1
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_git_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 1816\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;git.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\ngit.corp.example.\t17\tIN\tA\t10.10.0.30\n\n;; AUTHORITY SECTION:\ncorp.example.\t17\tIN\tNS\tns1.corp.example.\n"
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_git_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_git_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_git_A target=127.0.0.1:5320 rr="git.corp.example.\t17\tIN\tA\t10.10.0.30"
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_git_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_git_A target=127.0.0.1:5320 rr="corp.example.\t17\tIN\tNS\tns1.corp.example."
+time=2026-12-12T02:01:54.193Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_git_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.193Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_git_A target=127.0.0.1:5320 duration_seconds=0.000508018
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 6.0921e-05
+probe_dns_duration_seconds{phase="request"} 0.00027789
+probe_dns_duration_seconds{phase="resolve"} 1.2016e-05
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 1.2016e-05
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000508018
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: git.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn git.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.199Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_git_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.199Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_git_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.199Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_git_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_git_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=git.corp.example type=1 class=1
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_git_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 12702\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;git.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\ngit.corp.example.\t16\tIN\tA\t10.99.0.30\n"
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_git_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_git_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_git_A target=127.0.0.1:5310 rr="git.corp.example.\t16\tIN\tA\t10.99.0.30"
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_git_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.199Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_git_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.199Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_git_A target=127.0.0.1:5310 duration_seconds=0.000459955
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 6.4247e-05
+probe_dns_duration_seconds{phase="request"} 0.000162098
+probe_dns_duration_seconds{phase="resolve"} 1.0983e-05
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 1.0983e-05
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000459955
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: git.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office api.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.204Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_api_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.204Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_api_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.204Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_api_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_api_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=api.corp.example type=1 class=1
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_api_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 14640\n;; flags: qr aa rd; QUERY: 1, ANSWER: 3, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;api.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\napi.corp.example.\t17\tIN\tA\t10.10.0.41\napi.corp.example.\t17\tIN\tA\t10.10.0.42\napi.corp.example.\t17\tIN\tA\t10.10.0.43\n\n;; AUTHORITY SECTION:\ncorp.example.\t17\tIN\tNS\tns1.corp.example.\n"
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_api_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_api_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5320 rr="api.corp.example.\t17\tIN\tA\t10.10.0.41"
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5320 rr="api.corp.example.\t17\tIN\tA\t10.10.0.42"
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5320 rr="api.corp.example.\t17\tIN\tA\t10.10.0.43"
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_api_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5320 rr="corp.example.\t17\tIN\tNS\tns1.corp.example."
+time=2026-12-12T02:01:54.204Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_api_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.204Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_api_A target=127.0.0.1:5320 duration_seconds=0.000425337
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 3
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 4.4182e-05
+probe_dns_duration_seconds{phase="request"} 0.000205581
+probe_dns_duration_seconds{phase="resolve"} 1.2084e-05
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 1.2084e-05
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000425337
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: api.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn api.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.208Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_api_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.209Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_api_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.209Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_api_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_api_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=api.corp.example type=1 class=1
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_api_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 48267\n;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;api.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\napi.corp.example.\t16\tIN\tA\t10.10.0.41\napi.corp.example.\t16\tIN\tA\t10.10.0.42\napi.corp.example.\t16\tIN\tA\t10.10.0.43\n"
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_api_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_api_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5310 rr="api.corp.example.\t16\tIN\tA\t10.10.0.41"
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5310 rr="api.corp.example.\t16\tIN\tA\t10.10.0.42"
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_api_A target=127.0.0.1:5310 rr="api.corp.example.\t16\tIN\tA\t10.10.0.43"
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_api_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.209Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_api_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.209Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_api_A target=127.0.0.1:5310 duration_seconds=0.000274047
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 3
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 3.523e-05
+probe_dns_duration_seconds{phase="request"} 0.000113379
+probe_dns_duration_seconds{phase="resolve"} 6.463e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 6.463e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000274047
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: api.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office printer.corp.example AAAA
+Logs for the probe:
+time=2026-12-12T02:01:54.214Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_printer_AAAA target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.214Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_printer_AAAA target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.214Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_printer_AAAA target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_printer_AAAA target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=printer.corp.example type=28 class=1
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_printer_AAAA target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 38711\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;printer.corp.example.\tIN\t AAAA\n\n;; AUTHORITY SECTION:\ncorp.example.\t17\tIN\tSOA\tns1.corp.example. hostmaster.corp.example. 2026121201 3600 600 86400 10\n"
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_printer_AAAA target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_printer_AAAA target=127.0.0.1:5320
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_printer_AAAA target=127.0.0.1:5320
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_printer_AAAA target=127.0.0.1:5320 rr="corp.example.\t17\tIN\tSOA\tns1.corp.example. hostmaster.corp.example. 2026121201 3600 600 86400 10"
+time=2026-12-12T02:01:54.214Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_printer_AAAA target=127.0.0.1:5320
+time=2026-12-12T02:01:54.214Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_printer_AAAA target=127.0.0.1:5320 duration_seconds=0.000575192
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 0
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 7.3216e-05
+probe_dns_duration_seconds{phase="request"} 0.000254036
+probe_dns_duration_seconds{phase="resolve"} 1.7673e-05
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 1.7673e-05
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000575192
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: printer.corp.example
+  query_type: AAAA
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn printer.corp.example AAAA
+Logs for the probe:
+time=2026-12-12T02:01:54.219Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_printer_AAAA target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.219Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_printer_AAAA target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.219Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_printer_AAAA target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.219Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_printer_AAAA target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=printer.corp.example type=28 class=1
+time=2026-12-12T02:01:54.220Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_printer_AAAA target=127.0.0.1:5310 response=";; opcode: QUERY, status: NXDOMAIN, id: 33741\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;printer.corp.example.\tIN\t AAAA\n\n;; AUTHORITY SECTION:\ncorp.example.\t30\tIN\tSOA\tns1.corp.example. hostmaster.corp.example. 2026120801 3600 600 86400 10\n"
+time=2026-12-12T02:01:54.220Z level=ERROR source=dns.go:121 msg="Rcode is not one of the valid rcodes" module=dns_printer_AAAA target=127.0.0.1:5310 rcode=3 string_rcode=NXDOMAIN valid_rcodes=[0]
+time=2026-12-12T02:01:54.220Z level=ERROR source=handler.go:145 msg="Probe failed" module=dns_printer_AAAA target=127.0.0.1:5310 duration_seconds=0.000288513
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 0
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 4.1386e-05
+probe_dns_duration_seconds{phase="request"} 0.000111041
+probe_dns_duration_seconds{phase="resolve"} 8.017e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 8.017e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000288513
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 0
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: printer.corp.example
+  query_type: AAAA
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office big.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.224Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_big_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.224Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_big_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.224Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_big_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.224Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_big_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=big.corp.example type=1 class=1
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_big_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 36408\n;; flags: qr aa tc rd; QUERY: 1, ANSWER: 29, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;big.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nbig.corp.example.\t17\tIN\tA\t10.20.0.1\nbig.corp.example.\t17\tIN\tA\t10.20.0.2\nbig.corp.example.\t17\tIN\tA\t10.20.0.3\nbig.corp.example.\t17\tIN\tA\t10.20.0.4\nbig.corp.example.\t17\tIN\tA\t10.20.0.5\nbig.corp.example.\t17\tIN\tA\t10.20.0.6\nbig.corp.example.\t17\tIN\tA\t10.20.0.7\nbig.corp.example.\t17\tIN\tA\t10.20.0.8\nbig.corp.example.\t17\tIN\tA\t10.20.0.9\nbig.corp.example.\t17\tIN\tA\t10.20.0.10\nbig.corp.example.\t17\tIN\tA\t10.20.0.11\nbig.corp.example.\t17\tIN\tA\t10.20.0.12\nbig.corp.example.\t17\tIN\tA\t10.20.0.13\nbig.corp.example.\t17\tIN\tA\t10.20.0.14\nbig.corp.example.\t17\tIN\tA\t10.20.0.15\nbig.corp.example.\t17\tIN\tA\t10.20.0.16\nbig.corp.example.\t17\tIN\tA\t10.20.0.17\nbig.corp.example.\t17\tIN\tA\t10.20.0.18\nbig.corp.example.\t17\tIN\tA\t10.20.0.19\nbig.corp.example.\t17\tIN\tA\t10.20.0.20\nbig.corp.example.\t17\tIN\tA\t10.20.0.21\nbig.corp.example.\t17\tIN\tA\t10.20.0.22\nbig.corp.example.\t17\tIN\tA\t10.20.0.23\nbig.corp.example.\t17\tIN\tA\t10.20.0.24\nbig.corp.example.\t17\tIN\tA\t10.20.0.25\nbig.corp.example.\t17\tIN\tA\t10.20.0.26\nbig.corp.example.\t17\tIN\tA\t10.20.0.27\nbig.corp.example.\t17\tIN\tA\t10.20.0.28\nbig.corp.example.\t17\tIN\tA\t10.20.0.29\n"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_big_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_big_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.1"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.2"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.3"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.4"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.5"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.6"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.7"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.8"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.9"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.10"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.11"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.12"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.13"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.14"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.15"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.16"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.17"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.18"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.19"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.20"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.21"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.22"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.23"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.24"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.25"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.26"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.27"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.28"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_big_A target=127.0.0.1:5320 rr="big.corp.example.\t17\tIN\tA\t10.20.0.29"
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_big_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.225Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_big_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.225Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_big_A target=127.0.0.1:5320 duration_seconds=0.000512227
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 29
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 3.607e-05
+probe_dns_duration_seconds{phase="request"} 0.000218177
+probe_dns_duration_seconds{phase="resolve"} 7.33e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 7.33e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000512227
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: big.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn big.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.229Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_big_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.229Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_big_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.230Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_big_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_big_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=big.corp.example type=1 class=1
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_big_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 15534\n;; flags: qr tc rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;big.corp.example.\tIN\t A\n"
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_big_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_big_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_big_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.230Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_big_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.230Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_big_A target=127.0.0.1:5310 duration_seconds=0.000284453
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 0
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 3.8735e-05
+probe_dns_duration_seconds{phase="request"} 0.000114282
+probe_dns_duration_seconds{phase="resolve"} 7.851e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 7.851e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000284453
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: big.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office mail.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.235Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_mail_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.235Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_mail_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.235Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_mail_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.235Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_mail_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=mail.corp.example type=1 class=1
+time=2026-12-12T02:01:54.235Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_mail_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 38735\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;mail.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nmail.corp.example.\t0\tIN\tA\t10.10.0.80\n\n;; AUTHORITY SECTION:\ncorp.example.\t0\tIN\tNS\tns1.corp.example.\n"
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_mail_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_mail_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_mail_A target=127.0.0.1:5320 rr="mail.corp.example.\t0\tIN\tA\t10.10.0.80"
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_mail_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_mail_A target=127.0.0.1:5320 rr="corp.example.\t0\tIN\tNS\tns1.corp.example."
+time=2026-12-12T02:01:54.236Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_mail_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.236Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_mail_A target=127.0.0.1:5320 duration_seconds=0.000683273
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 1
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 3.8387e-05
+probe_dns_duration_seconds{phase="request"} 0.000504836
+probe_dns_duration_seconds{phase="resolve"} 6.375e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 6.375e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000683273
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: mail.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn mail.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.240Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_mail_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.240Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_mail_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.240Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_mail_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_mail_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=mail.corp.example type=1 class=1
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_mail_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 26386\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;mail.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nmail.corp.example.\t30\tIN\tA\t10.10.0.80\n"
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_mail_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_mail_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_mail_A target=127.0.0.1:5310 rr="mail.corp.example.\t30\tIN\tA\t10.10.0.80"
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_mail_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.240Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_mail_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.240Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_mail_A target=127.0.0.1:5310 duration_seconds=0.000324246
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 1
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 8.8372e-05
+probe_dns_duration_seconds{phase="request"} 0.000119766
+probe_dns_duration_seconds{phase="resolve"} 6.367e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 6.367e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000324246
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: mail.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### office huge.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.245Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_huge_A target=127.0.0.1:5320 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.245Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_huge_A target=127.0.0.1:5320 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.245Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_huge_A target=127.0.0.1:5320 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_huge_A target=127.0.0.1:5320 target=127.0.0.1:5320 dial_protocol=udp4 query=huge.corp.example type=1 class=1
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_huge_A target=127.0.0.1:5320 response=";; opcode: QUERY, status: NOERROR, id: 58184\n;; flags: qr aa tc rd; QUERY: 1, ANSWER: 29, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;huge.corp.example.\tIN\t A\n\n;; ANSWER SECTION:\nhuge.corp.example.\t17\tIN\tA\t10.21.0.1\nhuge.corp.example.\t17\tIN\tA\t10.21.0.2\nhuge.corp.example.\t17\tIN\tA\t10.21.0.3\nhuge.corp.example.\t17\tIN\tA\t10.21.0.4\nhuge.corp.example.\t17\tIN\tA\t10.21.0.5\nhuge.corp.example.\t17\tIN\tA\t10.21.0.6\nhuge.corp.example.\t17\tIN\tA\t10.21.0.7\nhuge.corp.example.\t17\tIN\tA\t10.21.0.8\nhuge.corp.example.\t17\tIN\tA\t10.21.0.9\nhuge.corp.example.\t17\tIN\tA\t10.21.0.10\nhuge.corp.example.\t17\tIN\tA\t10.21.0.11\nhuge.corp.example.\t17\tIN\tA\t10.21.0.12\nhuge.corp.example.\t17\tIN\tA\t10.21.0.13\nhuge.corp.example.\t17\tIN\tA\t10.21.0.14\nhuge.corp.example.\t17\tIN\tA\t10.21.0.15\nhuge.corp.example.\t17\tIN\tA\t10.21.0.16\nhuge.corp.example.\t17\tIN\tA\t10.21.0.17\nhuge.corp.example.\t17\tIN\tA\t10.21.0.18\nhuge.corp.example.\t17\tIN\tA\t10.21.0.19\nhuge.corp.example.\t17\tIN\tA\t10.21.0.20\nhuge.corp.example.\t17\tIN\tA\t10.21.0.21\nhuge.corp.example.\t17\tIN\tA\t10.21.0.22\nhuge.corp.example.\t17\tIN\tA\t10.21.0.23\nhuge.corp.example.\t17\tIN\tA\t10.21.0.24\nhuge.corp.example.\t17\tIN\tA\t10.21.0.25\nhuge.corp.example.\t17\tIN\tA\t10.21.0.26\nhuge.corp.example.\t17\tIN\tA\t10.21.0.27\nhuge.corp.example.\t17\tIN\tA\t10.21.0.28\nhuge.corp.example.\t17\tIN\tA\t10.21.0.29\n"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_huge_A target=127.0.0.1:5320 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_huge_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.1"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.2"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.3"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.4"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.5"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.6"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.7"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.8"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.9"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.10"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.11"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.12"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.13"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.14"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.15"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.16"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.17"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.18"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.19"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.20"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.21"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.22"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.23"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.24"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.25"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.26"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.27"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.28"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:46 msg="Validating RR" module=dns_huge_A target=127.0.0.1:5320 rr="huge.corp.example.\t17\tIN\tA\t10.21.0.29"
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_huge_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.245Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_huge_A target=127.0.0.1:5320
+time=2026-12-12T02:01:54.245Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_huge_A target=127.0.0.1:5320 duration_seconds=0.000566205
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 29
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 4.6775e-05
+probe_dns_duration_seconds{phase="request"} 0.000254393
+probe_dns_duration_seconds{phase="resolve"} 8.62e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 8.62e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000566205
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: huge.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+
+### vpn huge.corp.example A
+Logs for the probe:
+time=2026-12-12T02:01:54.251Z level=DEBUG source=handler.go:130 msg="Beginning probe" module=dns_huge_A target=127.0.0.1:5310 probe=dns timeout_seconds=3
+time=2026-12-12T02:01:54.251Z level=DEBUG source=utils.go:61 msg="Resolving target address" module=dns_huge_A target=127.0.0.1:5310 target=127.0.0.1 ip_protocol=ip4
+time=2026-12-12T02:01:54.251Z level=DEBUG source=utils.go:74 msg="Resolved target address" module=dns_huge_A target=127.0.0.1:5310 target=127.0.0.1 ip=127.0.0.1
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:260 msg="Making DNS query" module=dns_huge_A target=127.0.0.1:5310 target=127.0.0.1:5310 dial_protocol=udp4 query=huge.corp.example type=1 class=1
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:275 msg="Got response" module=dns_huge_A target=127.0.0.1:5310 response=";; opcode: QUERY, status: NOERROR, id: 22007\n;; flags: qr tc rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0\n\n;; QUESTION SECTION:\n;huge.corp.example.\tIN\t A\n"
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:118 msg="Rcode is valid" module=dns_huge_A target=127.0.0.1:5310 rcode=0 string_rcode=NOERROR
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:299 msg="Validating Answer RRs" module=dns_huge_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:304 msg="Validating Authority RRs" module=dns_huge_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.251Z level=DEBUG source=dns.go:309 msg="Validating Additional RRs" module=dns_huge_A target=127.0.0.1:5310
+time=2026-12-12T02:01:54.251Z level=DEBUG source=handler.go:143 msg="Probe succeeded" module=dns_huge_A target=127.0.0.1:5310 duration_seconds=0.000297995
+
+
+
+Metrics that would have been returned:
+# HELP probe_dns_additional_rrs Returns number of entries in the additional resource record list
+# TYPE probe_dns_additional_rrs gauge
+probe_dns_additional_rrs 0
+# HELP probe_dns_answer_rrs Returns number of entries in the answer resource record list
+# TYPE probe_dns_answer_rrs gauge
+probe_dns_answer_rrs 0
+# HELP probe_dns_authority_rrs Returns number of entries in the authority resource record list
+# TYPE probe_dns_authority_rrs gauge
+probe_dns_authority_rrs 0
+# HELP probe_dns_duration_seconds Duration of DNS request by phase
+# TYPE probe_dns_duration_seconds gauge
+probe_dns_duration_seconds{phase="connect"} 3.9902e-05
+probe_dns_duration_seconds{phase="request"} 0.000132756
+probe_dns_duration_seconds{phase="resolve"} 7.219e-06
+# HELP probe_dns_lookup_time_seconds Returns the time taken for probe dns lookup in seconds
+# TYPE probe_dns_lookup_time_seconds gauge
+probe_dns_lookup_time_seconds 7.219e-06
+# HELP probe_dns_query_succeeded Displays whether or not the query was executed successfully
+# TYPE probe_dns_query_succeeded gauge
+probe_dns_query_succeeded 1
+# HELP probe_duration_seconds Returns how long the probe took to complete in seconds
+# TYPE probe_duration_seconds gauge
+probe_duration_seconds 0.000297995
+# HELP probe_ip_addr_hash Specifies the hash of IP address. It's useful to detect if the IP address changes.
+# TYPE probe_ip_addr_hash gauge
+probe_ip_addr_hash 3.668918509e+09
+# HELP probe_ip_protocol Specifies whether probe ip protocol is IP4 or IP6
+# TYPE probe_ip_protocol gauge
+probe_ip_protocol 4
+# HELP probe_success Displays whether or not the probe was a success
+# TYPE probe_success gauge
+probe_success 1
+# HELP probe_timeout_seconds Returns how long the probe timeout is in seconds
+# TYPE probe_timeout_seconds gauge
+probe_timeout_seconds 3
+
+
+
+Module configuration:
+prober: dns
+timeout: 3s
+http:
+  ip_protocol_fallback: true
+  follow_redirects: true
+  enable_http2: true
+tcp:
+  ip_protocol_fallback: true
+icmp:
+  ip_protocol_fallback: true
+  ttl: 64
+dns:
+  preferred_ip_protocol: ip4
+  transport_protocol: udp
+  query_name: huge.corp.example
+  query_type: A
+  recursion_desired: true
+websocket:
+  ip_protocol_fallback: true
+

@@ -1,0 +1,1 @@
+{"schema":1,"observed_at":"2026-12-12T01:53:29.130576995Z","vantage":"vpn","resolver":"127.0.0.1:5310","qname":"wiki.corp.example.","qtype":"A","outcome":"answer","rcode":"NOERROR","answers":[{"name":"wiki.corp.example.","type":"A","ttl":20,"data":"10.10.0.50"}],"latency_ms":0.503,"transport":"udp","ra":true}

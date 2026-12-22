@@ -1,0 +1,10 @@
+{"phase": "q1-glibc", "edge": "start", "t": 1797344790.5937753}
+{"phase": "q1-glibc", "edge": "end", "t": 1797344790.6765466}
+{"phase": "q1-dnsrel", "edge": "start", "t": 1797344790.694501}
+{"phase": "q1-dnsrel", "edge": "end", "t": 1797344792.7247317}
+{"phase": "q2-dnsrel", "edge": "start", "t": 1797344794.837933}
+{"phase": "q2-dnsrel", "edge": "end", "t": 1797344824.1458545}
+{"phase": "q3", "edge": "start", "t": 1797344826.2286794}
+{"phase": "q3", "edge": "upstream-refusing", "t": 1797344826.2657595}
+{"phase": "q3", "edge": "upstream-silent", "t": 1797344843.3428767}
+{"phase": "q3", "edge": "end", "t": 1797344867.422185}

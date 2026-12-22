@@ -1,0 +1,12 @@
+bin/
+out/
+tools/bin/
+tools/downloads/
+tools/rea/node_modules/
+__pycache__/
+tools/upstream/
+docs/evidence/*/work/respdiff/env/
+windows/logs/
+dist/
+tools/technitium/
+tools/dnsviz-venv/

@@ -1,0 +1,7 @@
+intranet.corp.example A
+git.corp.example A
+api.corp.example A
+printer.corp.example AAAA
+big.corp.example A
+mail.corp.example A
+huge.corp.example A

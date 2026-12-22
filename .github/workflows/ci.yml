@@ -1,0 +1,71 @@
+# Normal tests on Linux and Windows, and the hard suite (real resolvers,
+# dig/kdig oracle, loss, hostile replies) on Linux. Runs only when started by
+# hand (Actions tab, "Run workflow"): the owner does not want automatic runs.
+# To run it on every change again, add "push:" and "pull_request:" under "on:".
+name: ci
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - run: go test ./... -count=1
+      - name: Windows build and launcher checks
+        if: runner.os == 'Linux'
+        run: bash scripts/build-windows.sh
+
+  hard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install test resolvers and oracles (test only, not shipped)
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            unbound bind9 bind9-dnsutils knot-dnsutils dnsmasq-base pdns-recursor iproute2 tcpdump
+          sudo systemctl stop unbound named pdns-recursor 2>/dev/null || true
+          # Ubuntu's AppArmor profiles only let these daemons read their
+          # /etc configs; the tests write configs to temp dirs.
+          sudo aa-teardown || true
+      - name: CoreDNS 1.15.0 (official release, SHA-256 checked)
+        run: |
+          V=1.15.0; SHA=2495c5b8f3fab6d0a336c397f1227b75406d86e6ec7125744a29df9e936ab8cd
+          mkdir -p tools/bin tools/downloads
+          curl -sSLf -o tools/downloads/coredns.tgz "https://github.com/coredns/coredns/releases/download/v$V/coredns_${V}_linux_amd64.tgz"
+          echo "$SHA  tools/downloads/coredns.tgz" | sha256sum -c -
+          tar -xzf tools/downloads/coredns.tgz -C tools/bin coredns
+      - name: Technitium DNS Server 15.6.2 and DNSViz 0.11.2 (test oracles, not shipped)
+        run: |
+          sudo tools/fetch_technitium.sh
+          tools/fetch_dnsviz.sh
+      - name: Hard suite (public resolvers and netem only on the schedule)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p out/hard
+          sudo -E env "PATH=$PATH" go test -tags hard ./tests/hard/ -v -count=1 -timeout 25m \
+            -run 'TestH1|TestH4_|TestH5|Fuzz' 2>&1 | tee out/hard/hard.log
+          ! grep -E '^\s*--- SKIP' out/hard/hard.log | grep -v -E 'TestH4_NetemRealQdisc'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hard-log
+          path: out/hard/

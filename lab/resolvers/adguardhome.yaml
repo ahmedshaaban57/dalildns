@@ -1,0 +1,26 @@
+# AdGuard Home v0.107.80 for lab/resolvers-lab.sh (127.0.0.71). Defaults
+# except: no web login, no filter lists, no stats/query log, rate limit off,
+# optimistic cache on (its serve-stale), and per-domain upstreams like the
+# other resolvers in the lab. upstream_mode load_balance is the default.
+http:
+  address: 127.0.0.1:3071
+users: []
+dns:
+  bind_hosts: [127.0.0.71]
+  port: 53
+  upstream_dns:
+    - 127.0.0.40
+    - '[/stale.corp.example/]127.0.0.41'
+    - '[/pool.corp.example/same.corp.example/]127.0.0.42 127.0.0.43'
+  upstream_mode: load_balance
+  bootstrap_dns: [127.0.0.40]
+  cache_enabled: true
+  cache_optimistic: true
+  ratelimit: 0
+  use_private_ptr_resolvers: false
+filtering:
+  protection_enabled: true
+  filtering_enabled: false
+statistics: {enabled: false}
+querylog: {enabled: false}
+schema_version: 29

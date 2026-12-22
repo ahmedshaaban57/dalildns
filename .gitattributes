@@ -1,0 +1,7 @@
+# Keep LF everywhere so recorded evidence and test fixtures read the same on Windows.
+* text=auto eol=lf
+*.png binary
+*.pcap binary
+*.tgz binary
+# cmd.exe needs CRLF. Downloads from GitHub get it too.
+windows/starter/*.bat text eol=crlf

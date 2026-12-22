@@ -1,0 +1,27 @@
+# Re-ask lab: two simulated resolvers on loopback (no public DNS).
+#   git   stable difference           (should be reproduced every time)
+#   pool  VPN pool, members alternate (intermittent: half the answers wrong)
+#   blip  one wrong answer, then right (a one-off)
+#   mail  identical                   (control)
+zone: corp.example.
+start: 2026-12-12T09:00:00Z
+queries:
+  - {name: git.corp.example, type: A}
+resolvers:
+  - vantage: office
+    listen: 127.0.0.1:5341
+    serial: 2026121201
+    records:
+      - {name: git.corp.example,  type: A, ttl: 300, data: 10.10.0.30}
+      - {name: pool.corp.example, type: A, ttl: 300, data: 10.10.0.95}
+      - {name: blip.corp.example, type: A, ttl: 300, data: 10.10.0.96}
+      - {name: mail.corp.example, type: A, ttl: 300, data: 10.10.0.80}
+  - vantage: vpn
+    listen: 127.0.0.1:5342
+    serial: 2026121201
+    records:
+      - {name: git.corp.example,  type: A, ttl: 300, data: 10.99.0.30}
+      - {name: mail.corp.example, type: A, ttl: 300, data: 10.10.0.80}
+    sequences:
+      - {name: pool.corp.example, type: A, ttl: 300, data: [10.99.0.95, 10.10.0.95], cycle: true}
+      - {name: blip.corp.example, type: A, ttl: 300, data: [10.99.0.96, 10.10.0.96]}

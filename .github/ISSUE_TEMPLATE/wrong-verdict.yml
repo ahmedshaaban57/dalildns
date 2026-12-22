@@ -1,0 +1,23 @@
+name: Wrong or confusing result / نتيجة غلط أو مش مفهومة
+description: The program said something that does not match what is happening
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Write in English or Arabic. Remove private names and addresses first. / اكتب بالعربي أو بالإنجليزي، وامسح أي أسماء أو عناوين خاصة الأول.
+  - type: textarea
+    id: got
+    attributes:
+      label: What did it say, and what did you expect? / قال إيه، وكنت متوقع إيه؟
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The JSON or Markdown report / التقرير
+      description: On the result page, open "Every answer" and download it. / من صفحة النتيجة، افتح "كل الردود" ونزّله.
+  - type: input
+    id: version
+    attributes:
+      label: Version and system / النسخة ونظام التشغيل
+      placeholder: "output of: dnsrel version, and Windows 11"

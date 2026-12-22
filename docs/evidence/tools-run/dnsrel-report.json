@@ -1,0 +1,6497 @@
+{
+  "generated_from": [
+    "/root/dnsrel/evidence/tools-run/dnsrel-observations.jsonl"
+  ],
+  "observations": 42,
+  "vantages": [
+    {
+      "name": "office",
+      "description": "Office resolver (CoreDNS 1.15.0 caching forwarder, office view)",
+      "resolvers": [
+        "127.0.0.1:5320"
+      ],
+      "observations": 21,
+      "timeouts": 0
+    },
+    {
+      "name": "vpn",
+      "description": "VPN resolver (Unbound 1.19.2 caching forwarder, VPN view)",
+      "resolvers": [
+        "127.0.0.1:5310"
+      ],
+      "observations": 21,
+      "timeouts": 0
+    }
+  ],
+  "from": "2026-12-12T02:01:40.907736752Z",
+  "to": "2026-12-12T02:01:46.922519172Z",
+  "findings": [
+    {
+      "qname": "git.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "UNEXPECTED_DIFFERENCE",
+      "severity": "HIGH",
+      "summary": "office returns 10.10.0.30 but vpn returns 10.99.0.30, and no split-horizon declaration covers this name.",
+      "interpretation": [
+        "Answer sets were compared after sorting and ignoring TTLs, so this is a difference in data, not in ordering.",
+        "office's TTL is counting down in step with the clock and has not expired yet (expected expiry 02:02:10Z). Caching is still a possible explanation; re-probe after that time.",
+        "vpn's TTL is counting down in step with the clock and has not expired yet (expected expiry 02:02:10Z). Caching is still a possible explanation; re-probe after that time.",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive.",
+        "Zone corp.example. serials: office 2026121201 (negative answer), vpn 2026120801 (negative answer). They differ, so the two resolvers are reading different versions or views of the zone. A cache lag alone does not change the serial a resolver reports for the zone it is currently serving."
+      ],
+      "next_steps": [
+        "If this difference is intended, declare it under split_horizon in the policy file with the expected addresses per vantage.",
+        "If it is not intended, compare the two resolvers' configuration for this zone: forwarders, conditional forwarding / stub zones, views and local overrides.",
+        "Query each resolver for the zone's SOA and compare serials; query the authoritative server for the zone directly from both vantage points."
+      ],
+      "temporal": [
+        "office: 10.10.0.30 [02:01:40Z ttl=30, 02:01:43Z ttl=27, 02:01:46Z ttl=24] — TTL fell 3s in 3s (countdown) ×2",
+        "vpn: 10.99.0.30 [02:01:40Z ttl=30, 02:01:43Z ttl=27, 02:01:46Z ttl=24] — TTL fell 3s in 3s (countdown) ×2"
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.910993223Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.30"
+            }
+          ],
+          "latency_ms": 0.437,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.911436678Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.99.0.30"
+            }
+          ],
+          "latency_ms": 0.283,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.916958551Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.30"
+            }
+          ],
+          "latency_ms": 0.218,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.917179036Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.99.0.30"
+            }
+          ],
+          "latency_ms": 0.113,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.920616147Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.30"
+            }
+          ],
+          "latency_ms": 0.313,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.920933628Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "git.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "git.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.99.0.30"
+            }
+          ],
+          "latency_ms": 0.121,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.910993223Z",
+          "b_observed_at": "2026-12-12T02:01:40.911436678Z",
+          "kind": "different-data"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.916958551Z",
+          "b_observed_at": "2026-12-12T02:01:43.917179036Z",
+          "kind": "different-data"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.920616147Z",
+          "b_observed_at": "2026-12-12T02:01:46.920933628Z",
+          "kind": "different-data"
+        }
+      ]
+    },
+    {
+      "qname": "printer.corp.example.",
+      "qtype": "AAAA",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "OUTCOME_DIFFERENCE",
+      "severity": "MEDIUM",
+      "summary": "office gets NOERROR with an empty answer (NODATA) but vpn gets NXDOMAIN.",
+      "interpretation": [
+        "NOERROR with an empty answer means the name exists but has no records of this type. NXDOMAIN means the name does not exist at all. These are different statements, so the two resolvers are consulting different data for this name, not merely returning different addresses.",
+        "office's negative answer came with SOA corp.example. serial 2026121201 (negative-cache TTL 10s).",
+        "vpn's negative answer came with SOA corp.example. serial 2026120801 (negative-cache TTL 10s).",
+        "The SOA serials differ, so the two resolvers are reading different versions or different views of the zone.",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive.",
+        "Zone corp.example. serials: office 2026121201 (negative answer), vpn 2026120801 (negative answer). They differ, so the two resolvers are reading different versions or views of the zone. A cache lag alone does not change the serial a resolver reports for the zone it is currently serving."
+      ],
+      "next_steps": [
+        "Compare the zone (or view) each resolver serves for this name; check for a missing record or a missing conditional forwarder.",
+        "Negative answers are cached for the SOA minimum; re-probe after that interval before concluding the difference is permanent."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.912353361Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nodata",
+          "rcode": "NOERROR",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026121201,
+            "ttl": 30,
+            "minimum": 10
+          },
+          "latency_ms": 0.242,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.912597674Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nxdomain",
+          "rcode": "NXDOMAIN",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026120801,
+            "ttl": 10,
+            "minimum": 10
+          },
+          "latency_ms": 0.286,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.917636352Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nodata",
+          "rcode": "NOERROR",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026121201,
+            "ttl": 27,
+            "minimum": 10
+          },
+          "latency_ms": 0.201,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.917839332Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nxdomain",
+          "rcode": "NXDOMAIN",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026120801,
+            "ttl": 7,
+            "minimum": 10
+          },
+          "latency_ms": 0.103,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921280468Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nodata",
+          "rcode": "NOERROR",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026121201,
+            "ttl": 24,
+            "minimum": 10
+          },
+          "latency_ms": 0.138,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921423008Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "printer.corp.example.",
+          "qtype": "AAAA",
+          "outcome": "nxdomain",
+          "rcode": "NXDOMAIN",
+          "answers": [],
+          "authority_soa": {
+            "zone": "corp.example.",
+            "serial": 2026120801,
+            "ttl": 4,
+            "minimum": 10
+          },
+          "latency_ms": 0.115,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.912353361Z",
+          "b_observed_at": "2026-12-12T02:01:40.912597674Z",
+          "kind": "different-outcome"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.917636352Z",
+          "b_observed_at": "2026-12-12T02:01:43.917839332Z",
+          "kind": "different-outcome"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.921280468Z",
+          "b_observed_at": "2026-12-12T02:01:46.921423008Z",
+          "kind": "different-outcome"
+        }
+      ]
+    },
+    {
+      "qname": "api.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "ORDER_ONLY",
+      "severity": "INFO",
+      "summary": "Both locations return the same 3 records, in a different order (in 2 of 3 paired observations).",
+      "interpretation": [
+        "Example at 02:01:46Z: office order 10.10.0.41, 10.10.0.42, 10.10.0.43; vpn order 10.10.0.42, 10.10.0.43, 10.10.0.41.",
+        "office returned one stable order across 3 observations.",
+        "vpn returned 3 different orders of the same records across 3 observations: its resolver rotates the order between queries (Unbound's rrset-roundrobin does this by default).",
+        "Record order within an answer carries no meaning in DNS and resolvers commonly rotate it. After normalisation the answers are identical, so this is not a resolution difference.",
+        "It can still matter if clients always connect to the first address; if one backend gets all of one location's traffic, look at client behaviour, not DNS data.",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.91172445Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.41"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.42"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.43"
+            }
+          ],
+          "latency_ms": 0.342,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.912099211Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.43"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.41"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.42"
+            }
+          ],
+          "latency_ms": 0.25,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.91729441Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.41"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.42"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.43"
+            }
+          ],
+          "latency_ms": 0.206,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.917519509Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.41"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.42"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.43"
+            }
+          ],
+          "latency_ms": 0.11,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.9210582Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.41"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.42"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.43"
+            }
+          ],
+          "latency_ms": 0.168,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921229225Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "api.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.42"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.43"
+            },
+            {
+              "name": "api.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.41"
+            }
+          ],
+          "latency_ms": 0.049,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.91172445Z",
+          "b_observed_at": "2026-12-12T02:01:40.912099211Z",
+          "kind": "order-only"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.91729441Z",
+          "b_observed_at": "2026-12-12T02:01:43.917519509Z",
+          "kind": "same"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.9210582Z",
+          "b_observed_at": "2026-12-12T02:01:46.921229225Z",
+          "kind": "order-only"
+        }
+      ]
+    },
+    {
+      "qname": "big.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "ORDER_ONLY",
+      "severity": "INFO",
+      "summary": "Both locations return the same 40 records, in a different order (in 3 of 3 paired observations).",
+      "interpretation": [
+        "Example at 02:01:46Z: office order 10.20.0.1, 10.20.0.2, 10.20.0.3, 10.20.0.4, 10.20.0.5, 10.20.0.6, 10.20.0.7, 10.20.0.8, 10.20.0.9, 10.20.0.10, 10.20.0.11, 10.20.0.12, 10.20.0.13, 10.20.0.14, 10.20.0.15, 10.20.0.16, 10.20.0.17, 10.20.0.18, 10.20.0.19, 10.20.0.20, 10.20.0.21, 10.20.0.22, 10.20.0.23, 10.20.0.24, 10.20.0.25, 10.20.0.26, 10.20.0.27, 10.20.0.28, 10.20.0.29, 10.20.0.30, 10.20.0.31, 10.20.0.32, 10.20.0.33, 10.20.0.34, 10.20.0.35, 10.20.0.36, 10.20.0.37, 10.20.0.38, 10.20.0.39, 10.20.0.40; vpn order 10.20.0.3, 10.20.0.4, 10.20.0.5, 10.20.0.6, 10.20.0.7, 10.20.0.8, 10.20.0.9, 10.20.0.10, 10.20.0.11, 10.20.0.12, 10.20.0.13, 10.20.0.14, 10.20.0.15, 10.20.0.16, 10.20.0.17, 10.20.0.18, 10.20.0.19, 10.20.0.20, 10.20.0.21, 10.20.0.22, 10.20.0.23, 10.20.0.24, 10.20.0.25, 10.20.0.26, 10.20.0.27, 10.20.0.28, 10.20.0.29, 10.20.0.30, 10.20.0.31, 10.20.0.32, 10.20.0.33, 10.20.0.34, 10.20.0.35, 10.20.0.36, 10.20.0.37, 10.20.0.38, 10.20.0.39, 10.20.0.40, 10.20.0.1, 10.20.0.2.",
+        "office returned one stable order across 3 observations.",
+        "vpn returned 3 different orders of the same records across 3 observations: its resolver rotates the order between queries (Unbound's rrset-roundrobin does this by default).",
+        "Record order within an answer carries no meaning in DNS and resolvers commonly rotate it. After normalisation the answers are identical, so this is not a resolution difference.",
+        "It can still matter if clients always connect to the first address; if one backend gets all of one location's traffic, look at client behaviour, not DNS data.",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.912887105Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.2"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.6"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.22"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.40"
+            }
+          ],
+          "latency_ms": 0.289,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.913211286Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.40"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.2"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.6"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.20.0.22"
+            }
+          ],
+          "latency_ms": 0.221,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.917944688Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.2"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.6"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.22"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.40"
+            }
+          ],
+          "latency_ms": 0.145,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.918103283Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.22"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.40"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.2"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.20.0.6"
+            }
+          ],
+          "latency_ms": 0.11,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921539606Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.2"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.6"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.22"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.40"
+            }
+          ],
+          "latency_ms": 0.17,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921733909Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "big.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.3"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.4"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.5"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.6"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.7"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.8"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.9"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.10"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.11"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.12"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.13"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.14"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.15"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.16"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.17"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.18"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.19"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.20"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.21"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.22"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.23"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.24"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.25"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.26"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.27"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.28"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.29"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.30"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.31"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.32"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.33"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.34"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.35"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.36"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.37"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.38"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.39"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.40"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.1"
+            },
+            {
+              "name": "big.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.20.0.2"
+            }
+          ],
+          "latency_ms": 0.07,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.912887105Z",
+          "b_observed_at": "2026-12-12T02:01:40.913211286Z",
+          "kind": "order-only"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.917944688Z",
+          "b_observed_at": "2026-12-12T02:01:43.918103283Z",
+          "kind": "order-only"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.921539606Z",
+          "b_observed_at": "2026-12-12T02:01:46.921733909Z",
+          "kind": "order-only"
+        }
+      ]
+    },
+    {
+      "qname": "huge.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "ORDER_ONLY",
+      "severity": "INFO",
+      "summary": "Both locations return the same 100 records, in a different order (in 3 of 3 paired observations).",
+      "interpretation": [
+        "Example at 02:01:46Z: office order 10.21.0.1, 10.21.0.2, 10.21.0.3, 10.21.0.4, 10.21.0.5, 10.21.0.6, 10.21.0.7, 10.21.0.8, 10.21.0.9, 10.21.0.10, 10.21.0.11, 10.21.0.12, 10.21.0.13, 10.21.0.14, 10.21.0.15, 10.21.0.16, 10.21.0.17, 10.21.0.18, 10.21.0.19, 10.21.0.20, 10.21.0.21, 10.21.0.22, 10.21.0.23, 10.21.0.24, 10.21.0.25, 10.21.0.26, 10.21.0.27, 10.21.0.28, 10.21.0.29, 10.21.0.30, 10.21.0.31, 10.21.0.32, 10.21.0.33, 10.21.0.34, 10.21.0.35, 10.21.0.36, 10.21.0.37, 10.21.0.38, 10.21.0.39, 10.21.0.40, 10.21.0.41, 10.21.0.42, 10.21.0.43, 10.21.0.44, 10.21.0.45, 10.21.0.46, 10.21.0.47, 10.21.0.48, 10.21.0.49, 10.21.0.50, 10.21.0.51, 10.21.0.52, 10.21.0.53, 10.21.0.54, 10.21.0.55, 10.21.0.56, 10.21.0.57, 10.21.0.58, 10.21.0.59, 10.21.0.60, 10.21.0.61, 10.21.0.62, 10.21.0.63, 10.21.0.64, 10.21.0.65, 10.21.0.66, 10.21.0.67, 10.21.0.68, 10.21.0.69, 10.21.0.70, 10.21.0.71, 10.21.0.72, 10.21.0.73, 10.21.0.74, 10.21.0.75, 10.21.0.76, 10.21.0.77, 10.21.0.78, 10.21.0.79, 10.21.0.80, 10.21.0.81, 10.21.0.82, 10.21.0.83, 10.21.0.84, 10.21.0.85, 10.21.0.86, 10.21.0.87, 10.21.0.88, 10.21.0.89, 10.21.0.90, 10.21.0.91, 10.21.0.92, 10.21.0.93, 10.21.0.94, 10.21.0.95, 10.21.0.96, 10.21.0.97, 10.21.0.98, 10.21.0.99, 10.21.0.100; vpn order 10.21.0.73, 10.21.0.74, 10.21.0.75, 10.21.0.76, 10.21.0.77, 10.21.0.78, 10.21.0.79, 10.21.0.80, 10.21.0.81, 10.21.0.82, 10.21.0.83, 10.21.0.84, 10.21.0.85, 10.21.0.86, 10.21.0.87, 10.21.0.88, 10.21.0.89, 10.21.0.90, 10.21.0.91, 10.21.0.92, 10.21.0.93, 10.21.0.94, 10.21.0.95, 10.21.0.96, 10.21.0.97, 10.21.0.98, 10.21.0.99, 10.21.0.100, 10.21.0.1, 10.21.0.2, 10.21.0.3, 10.21.0.4, 10.21.0.5, 10.21.0.6, 10.21.0.7, 10.21.0.8, 10.21.0.9, 10.21.0.10, 10.21.0.11, 10.21.0.12, 10.21.0.13, 10.21.0.14, 10.21.0.15, 10.21.0.16, 10.21.0.17, 10.21.0.18, 10.21.0.19, 10.21.0.20, 10.21.0.21, 10.21.0.22, 10.21.0.23, 10.21.0.24, 10.21.0.25, 10.21.0.26, 10.21.0.27, 10.21.0.28, 10.21.0.29, 10.21.0.30, 10.21.0.31, 10.21.0.32, 10.21.0.33, 10.21.0.34, 10.21.0.35, 10.21.0.36, 10.21.0.37, 10.21.0.38, 10.21.0.39, 10.21.0.40, 10.21.0.41, 10.21.0.42, 10.21.0.43, 10.21.0.44, 10.21.0.45, 10.21.0.46, 10.21.0.47, 10.21.0.48, 10.21.0.49, 10.21.0.50, 10.21.0.51, 10.21.0.52, 10.21.0.53, 10.21.0.54, 10.21.0.55, 10.21.0.56, 10.21.0.57, 10.21.0.58, 10.21.0.59, 10.21.0.60, 10.21.0.61, 10.21.0.62, 10.21.0.63, 10.21.0.64, 10.21.0.65, 10.21.0.66, 10.21.0.67, 10.21.0.68, 10.21.0.69, 10.21.0.70, 10.21.0.71, 10.21.0.72.",
+        "office returned one stable order across 3 observations.",
+        "vpn returned 3 different orders of the same records across 3 observations: its resolver rotates the order between queries (Unbound's rrset-roundrobin does this by default).",
+        "Record order within an answer carries no meaning in DNS and resolvers commonly rotate it. After normalisation the answers are identical, so this is not a resolution difference.",
+        "It can still matter if clients always connect to the first address; if one backend gets all of one location's traffic, look at client behaviour, not DNS data.",
+        "office's UDP answer was truncated (TC set, 74 of 100 answer records) at 02:01:40Z; dnsrel retried over TCP and compared the complete answer. A probe without TCP fallback sees the partial answer and can still report success (observed with blackbox_exporter 0.30.0: 29 and 0 of 40 records, probe_success=1).",
+        "vpn's UDP answer was truncated (TC set, 0 of 100 answer records) at 02:01:40Z; dnsrel retried over TCP and compared the complete answer. A probe without TCP fallback sees the partial answer and can still report success (observed with blackbox_exporter 0.30.0: 29 and 0 of 40 records, probe_success=1).",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.913893361Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.52"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.72"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.91"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.100"
+            }
+          ],
+          "latency_ms": 0.943,
+          "transport": "tcp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 74,
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.914865037Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.72"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.91"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.100"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.21.0.52"
+            }
+          ],
+          "latency_ms": 0.474,
+          "transport": "tcp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 0,
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.918484362Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.52"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.72"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.91"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.100"
+            }
+          ],
+          "latency_ms": 0.522,
+          "transport": "tcp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 74,
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.919037768Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.100"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.52"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.72"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.21.0.91"
+            }
+          ],
+          "latency_ms": 0.236,
+          "transport": "tcp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 0,
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.922023001Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.52"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.72"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.91"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.100"
+            }
+          ],
+          "latency_ms": 0.469,
+          "transport": "tcp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 74,
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.922519172Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "huge.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.73"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.74"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.75"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.76"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.77"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.78"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.79"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.80"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.81"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.82"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.83"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.84"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.85"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.86"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.87"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.88"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.89"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.90"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.91"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.92"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.93"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.94"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.95"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.96"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.97"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.98"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.99"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.100"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.1"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.2"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.3"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.4"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.5"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.6"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.7"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.8"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.9"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.10"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.11"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.12"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.13"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.14"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.15"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.16"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.17"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.18"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.19"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.20"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.21"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.22"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.23"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.24"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.25"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.26"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.27"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.28"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.29"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.30"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.31"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.32"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.33"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.34"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.35"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.36"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.37"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.38"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.39"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.40"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.41"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.42"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.43"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.44"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.45"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.46"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.47"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.48"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.49"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.50"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.51"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.52"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.53"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.54"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.55"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.56"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.57"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.58"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.59"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.60"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.61"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.62"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.63"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.64"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.65"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.66"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.67"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.68"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.69"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.70"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.71"
+            },
+            {
+              "name": "huge.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.21.0.72"
+            }
+          ],
+          "latency_ms": 0.253,
+          "transport": "tcp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "udp_truncated": true,
+          "udp_answer_count": 0,
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.913893361Z",
+          "b_observed_at": "2026-12-12T02:01:40.914865037Z",
+          "kind": "order-only"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.918484362Z",
+          "b_observed_at": "2026-12-12T02:01:43.919037768Z",
+          "kind": "order-only"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.922023001Z",
+          "b_observed_at": "2026-12-12T02:01:46.922519172Z",
+          "kind": "order-only"
+        }
+      ]
+    },
+    {
+      "qname": "intranet.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "DECLARED_SPLIT_HORIZON",
+      "severity": "OK",
+      "summary": "office returns 10.10.0.20 and vpn returns 172.16.0.20, as declared in policy.",
+      "interpretation": [
+        "Policy reason: VPN users reach the intranet through the VPN reverse proxy.",
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive.",
+        "Zone corp.example. serials: office 2026121201 (negative answer), vpn 2026120801 (negative answer). They differ, so the two resolvers are reading different versions or views of the zone. A cache lag alone does not change the serial a resolver reports for the zone it is currently serving."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.907736752Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "10.10.0.20"
+            }
+          ],
+          "latency_ms": 2.789,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.910533785Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 30,
+              "data": "172.16.0.20"
+            }
+          ],
+          "latency_ms": 0.453,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.916187447Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "10.10.0.20"
+            }
+          ],
+          "latency_ms": 0.498,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.916723249Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 27,
+              "data": "172.16.0.20"
+            }
+          ],
+          "latency_ms": 0.231,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.919920936Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "10.10.0.20"
+            }
+          ],
+          "latency_ms": 0.505,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.920434857Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "intranet.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "intranet.corp.example.",
+              "type": "A",
+              "ttl": 24,
+              "data": "172.16.0.20"
+            }
+          ],
+          "latency_ms": 0.171,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.907736752Z",
+          "b_observed_at": "2026-12-12T02:01:40.910533785Z",
+          "kind": "different-data"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.916187447Z",
+          "b_observed_at": "2026-12-12T02:01:43.916723249Z",
+          "kind": "different-data"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.919920936Z",
+          "b_observed_at": "2026-12-12T02:01:46.920434857Z",
+          "kind": "different-data"
+        }
+      ],
+      "policy": {
+        "reason": "VPN users reach the intranet through the VPN reverse proxy.",
+        "owner": "network-team",
+        "expected": {
+          "office": [
+            "10.10.0.0/24"
+          ],
+          "vpn": [
+            "172.16.0.20"
+          ]
+        }
+      }
+    },
+    {
+      "qname": "mail.corp.example.",
+      "qtype": "A",
+      "vantage_a": "office",
+      "vantage_b": "vpn",
+      "class": "MATCH",
+      "severity": "OK",
+      "summary": "Both locations return 10.10.0.80.",
+      "interpretation": [
+        "Header flags differ (office: qr aa rd; vpn: qr rd ra). Not treated as a resolution difference: flags such as AA (passed through by a forwarding resolver) and RA vary by implementation without changing the answer clients receive."
+      ],
+      "evidence": [
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.913449809Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 10,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.207,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:40.913659992Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 10,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.229,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 1
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.918223841Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 7,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.155,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:43.91838397Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 7,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.092,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 2
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.92181224Z",
+          "vantage": "office",
+          "resolver": "127.0.0.1:5320",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 4,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.111,
+          "transport": "udp",
+          "ra": false,
+          "flags": [
+            "qr",
+            "aa",
+            "rd"
+          ],
+          "round": 3
+        },
+        {
+          "schema": 1,
+          "observed_at": "2026-12-12T02:01:46.921924578Z",
+          "vantage": "vpn",
+          "resolver": "127.0.0.1:5310",
+          "qname": "mail.corp.example.",
+          "qtype": "A",
+          "outcome": "answer",
+          "rcode": "NOERROR",
+          "answers": [
+            {
+              "name": "mail.corp.example.",
+              "type": "A",
+              "ttl": 4,
+              "data": "10.10.0.80"
+            }
+          ],
+          "latency_ms": 0.093,
+          "transport": "udp",
+          "ra": true,
+          "flags": [
+            "qr",
+            "rd",
+            "ra"
+          ],
+          "round": 3
+        }
+      ],
+      "pairs": [
+        {
+          "a_observed_at": "2026-12-12T02:01:40.913449809Z",
+          "b_observed_at": "2026-12-12T02:01:40.913659992Z",
+          "kind": "same"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:43.918223841Z",
+          "b_observed_at": "2026-12-12T02:01:43.91838397Z",
+          "kind": "same"
+        },
+        {
+          "a_observed_at": "2026-12-12T02:01:46.92181224Z",
+          "b_observed_at": "2026-12-12T02:01:46.921924578Z",
+          "kind": "same"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "DECLARED_SPLIT_HORIZON": 1,
+    "MATCH": 1,
+    "ORDER_ONLY": 3,
+    "OUTCOME_DIFFERENCE": 1,
+    "UNEXPECTED_DIFFERENCE": 1
+  },
+  "zones": [
+    {
+      "zone": "corp.example.",
+      "serials": {
+        "office": 2026121201,
+        "vpn": 2026120801
+      },
+      "differ": true
+    }
+  ]
+}

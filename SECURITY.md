@@ -1,0 +1,21 @@
+# Security
+
+## Report a problem
+
+Please don't open a public issue for a security problem. Use **Report a
+vulnerability** on the repository's **Security** tab, which reaches only the
+owner. Say what you did, what happened, and which version (`dnsrel version`).
+
+Only the newest version gets fixes.
+
+## What the program does on your computer
+
+- The page listens on `127.0.0.1` only. It refuses requests that name another
+  host, and starting a check needs a secret that is made fresh each time.
+- The page loads nothing from the internet.
+- It sends DNS questions only to the servers you pick, including one random
+  name per round to see how missing names are handled.
+- It changes no settings and needs no administrator rights.
+- `dnsrel serve` and `dnsrel agent` are for networks: read the sections on
+  tokens and TLS in [docs/REFERENCE.md](docs/REFERENCE.md) before opening them
+  beyond one computer.

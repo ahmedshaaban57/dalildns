@@ -1,0 +1,144 @@
+### ordered 127.0.0.30 app.corp.example
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)
+musl getaddrinfo app.corp.example: 10.10.0.80
+musl getaddrinfo app.corp.example: 10.10.0.81
+musl getaddrinfo app.corp.example: 2 address(es)
+go getaddrinfo app.corp.example: 10.10.0.80
+go getaddrinfo app.corp.example: 10.10.0.81
+go getaddrinfo app.corp.example: 2 address(es)
+getent 10.10.0.80      STREAM app-lb.corp.example
+getent 10.10.0.80      DGRAM  
+getent 10.10.0.80      RAW    
+getent 10.10.0.81      STREAM 
+getent 10.10.0.81      DGRAM  
+getent 10.10.0.81      RAW    
+### ordered 127.0.0.30 chain.corp.example
+getaddrinfo chain.corp.example: 10.10.0.80
+getaddrinfo chain.corp.example: 10.10.0.81
+getaddrinfo chain.corp.example: 2 address(es)
+musl getaddrinfo chain.corp.example: 10.10.0.80
+musl getaddrinfo chain.corp.example: 10.10.0.81
+musl getaddrinfo chain.corp.example: 2 address(es)
+go getaddrinfo chain.corp.example: 10.10.0.80
+go getaddrinfo chain.corp.example: 10.10.0.81
+go getaddrinfo chain.corp.example: 2 address(es)
+getent 10.10.0.80      STREAM app-lb.corp.example
+getent 10.10.0.80      DGRAM  
+getent 10.10.0.80      RAW    
+getent 10.10.0.81      STREAM 
+getent 10.10.0.81      DGRAM  
+getent 10.10.0.81      RAW    
+### ordered 127.0.0.30 direct.corp.example
+getaddrinfo direct.corp.example: 10.10.0.90
+getaddrinfo direct.corp.example: 1 address(es)
+musl getaddrinfo direct.corp.example: 10.10.0.90
+musl getaddrinfo direct.corp.example: 1 address(es)
+go getaddrinfo direct.corp.example: 10.10.0.90
+go getaddrinfo direct.corp.example: 1 address(es)
+getent 10.10.0.90      STREAM direct.corp.example
+getent 10.10.0.90      DGRAM  
+getent 10.10.0.90      RAW    
+### reordering 127.0.0.31 app.corp.example
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+musl getaddrinfo app.corp.example: 10.10.0.80
+musl getaddrinfo app.corp.example: 10.10.0.81
+musl getaddrinfo app.corp.example: 2 address(es)
+go getaddrinfo app.corp.example: 10.10.0.80
+go getaddrinfo app.corp.example: 10.10.0.81
+go getaddrinfo app.corp.example: 2 address(es)
+getent exit 2
+### reordering 127.0.0.31 chain.corp.example
+getaddrinfo chain.corp.example: error -5 (No address associated with hostname)
+exit 2
+musl getaddrinfo chain.corp.example: 10.10.0.80
+musl getaddrinfo chain.corp.example: 10.10.0.81
+musl getaddrinfo chain.corp.example: 2 address(es)
+go getaddrinfo chain.corp.example: 10.10.0.80
+go getaddrinfo chain.corp.example: 10.10.0.81
+go getaddrinfo chain.corp.example: 2 address(es)
+getent exit 2
+### reordering 127.0.0.31 direct.corp.example
+getaddrinfo direct.corp.example: 10.10.0.90
+getaddrinfo direct.corp.example: 1 address(es)
+musl getaddrinfo direct.corp.example: 10.10.0.90
+musl getaddrinfo direct.corp.example: 1 address(es)
+go getaddrinfo direct.corp.example: 10.10.0.90
+go getaddrinfo direct.corp.example: 1 address(es)
+getent 10.10.0.90      STREAM direct.corp.example
+getent 10.10.0.90      DGRAM  
+getent 10.10.0.90      RAW    
+### coredns 127.0.0.32 app.corp.example
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+musl getaddrinfo app.corp.example: 10.10.0.80
+musl getaddrinfo app.corp.example: 10.10.0.81
+musl getaddrinfo app.corp.example: 2 address(es)
+go getaddrinfo app.corp.example: 10.10.0.80
+go getaddrinfo app.corp.example: 10.10.0.81
+go getaddrinfo app.corp.example: 2 address(es)
+getent exit 2
+### coredns 127.0.0.32 chain.corp.example
+getaddrinfo chain.corp.example: error -5 (No address associated with hostname)
+exit 2
+musl getaddrinfo chain.corp.example: 10.10.0.80
+musl getaddrinfo chain.corp.example: 10.10.0.81
+musl getaddrinfo chain.corp.example: 2 address(es)
+go getaddrinfo chain.corp.example: 10.10.0.80
+go getaddrinfo chain.corp.example: 10.10.0.81
+go getaddrinfo chain.corp.example: 2 address(es)
+getent exit 2
+### coredns 127.0.0.32 direct.corp.example
+getaddrinfo direct.corp.example: 10.10.0.90
+getaddrinfo direct.corp.example: 1 address(es)
+musl getaddrinfo direct.corp.example: 10.10.0.90
+musl getaddrinfo direct.corp.example: 1 address(es)
+go getaddrinfo direct.corp.example: 10.10.0.90
+go getaddrinfo direct.corp.example: 1 address(es)
+getent 10.10.0.90      STREAM direct.corp.example
+getent 10.10.0.90      DGRAM  
+getent 10.10.0.90      RAW    
+### unbound 127.0.0.33 app.corp.example
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 2 address(es)
+musl getaddrinfo app.corp.example: 10.10.0.80
+musl getaddrinfo app.corp.example: 10.10.0.81
+musl getaddrinfo app.corp.example: 2 address(es)
+go getaddrinfo app.corp.example: 10.10.0.80
+go getaddrinfo app.corp.example: 10.10.0.81
+go getaddrinfo app.corp.example: 2 address(es)
+getent 10.10.0.80      STREAM app-lb.corp.example
+getent 10.10.0.80      DGRAM  
+getent 10.10.0.80      RAW    
+getent 10.10.0.81      STREAM 
+getent 10.10.0.81      DGRAM  
+getent 10.10.0.81      RAW    
+### unbound 127.0.0.33 chain.corp.example
+getaddrinfo chain.corp.example: 10.10.0.80
+getaddrinfo chain.corp.example: 10.10.0.81
+getaddrinfo chain.corp.example: 2 address(es)
+musl getaddrinfo chain.corp.example: 10.10.0.80
+musl getaddrinfo chain.corp.example: 10.10.0.81
+musl getaddrinfo chain.corp.example: 2 address(es)
+go getaddrinfo chain.corp.example: 10.10.0.80
+go getaddrinfo chain.corp.example: 10.10.0.81
+go getaddrinfo chain.corp.example: 2 address(es)
+getent 10.10.0.81      STREAM app-lb.corp.example
+getent 10.10.0.81      DGRAM  
+getent 10.10.0.81      RAW    
+getent 10.10.0.80      STREAM 
+getent 10.10.0.80      DGRAM  
+getent 10.10.0.80      RAW    
+### unbound 127.0.0.33 direct.corp.example
+getaddrinfo direct.corp.example: 10.10.0.90
+getaddrinfo direct.corp.example: 1 address(es)
+musl getaddrinfo direct.corp.example: 10.10.0.90
+musl getaddrinfo direct.corp.example: 1 address(es)
+go getaddrinfo direct.corp.example: 10.10.0.90
+go getaddrinfo direct.corp.example: 1 address(es)
+getent 10.10.0.90      STREAM direct.corp.example
+getent 10.10.0.90      DGRAM  
+getent 10.10.0.90      RAW    

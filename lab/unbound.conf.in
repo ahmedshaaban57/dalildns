@@ -1,0 +1,34 @@
+# "VPN" resolver: Unbound caching forwarder. Sends its upstream queries from
+# 127.0.0.2, so the authoritative server answers with the VPN view.
+server:
+    interface: 127.0.0.1@5310
+    port: 5310
+    outgoing-interface: 127.0.0.2
+    access-control: 127.0.0.0/8 allow
+    # 127.0.0.3 may snoop (RD=0 answered from cache); everyone else gets
+    # Unbound's default treatment of RD=0 under "allow".
+    access-control: 127.0.0.3/32 allow_snoop
+    do-not-query-localhost: no
+    username: ""
+    chroot: ""
+    directory: "@WORK@"
+    pidfile: "@WORK@/unbound.pid"
+    logfile: "@WORK@/unbound.log"
+    use-syslog: no
+    verbosity: 1
+    log-queries: yes
+    log-replies: yes
+    module-config: "iterator"
+    do-ip6: no
+    num-threads: 1
+    outgoing-range: 64
+    # Stale serving (RFC 8767), so the capture shows what Unbound returns
+    # after expiry when the upstream is unreachable.
+    serve-expired: yes
+    serve-expired-ttl: 3600
+    # rrset-roundrobin is left at its default.
+remote-control:
+    control-enable: no
+forward-zone:
+    name: "corp.example."
+    forward-addr: 127.0.0.1@5301

@@ -1,0 +1,478 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 24, from 2026-12-12 14:50:14 to 2026-12-12 14:50:15 (UTC)
+Vantage points:
+  - coredns  (not described in policy)
+             resolver 127.0.0.32:53, 6 observations, 0 timeouts
+  - ordered  (not described in policy)
+             resolver 127.0.0.30:53, 6 observations, 0 timeouts
+  - reordering (not described in policy)
+             resolver 127.0.0.31:53, 6 observations, 0 timeouts
+  - unbound  (not described in policy)
+             resolver 127.0.0.33:53, 6 observations, 0 timeouts
+
+SUMMARY
+  #   SEVERITY  FINDING           NAME                  TYPE  VANTAGES
+  1   HIGH      CNAME_ORDER_RISK  app.corp.example.     A     coredns vs ordered
+  2   HIGH      CNAME_ORDER_RISK  app.corp.example.     A     coredns vs reordering
+  3   HIGH      CNAME_ORDER_RISK  app.corp.example.     A     coredns vs unbound
+  4   HIGH      CNAME_ORDER_RISK  app.corp.example.     A     ordered vs reordering
+  5   HIGH      CNAME_ORDER_RISK  app.corp.example.     A     reordering vs unbound
+  6   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     coredns vs ordered
+  7   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     coredns vs reordering
+  8   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     coredns vs unbound
+  9   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     ordered vs reordering
+  10  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     reordering vs unbound
+  11  INFO      ORDER_ONLY        app.corp.example.     A     ordered vs unbound
+  12  OK        MATCH             chain.corp.example.   A     ordered vs unbound
+  13  OK        MATCH             direct.corp.example.  A     coredns vs ordered
+  14  OK        MATCH             direct.corp.example.  A     coredns vs reordering
+  15  OK        MATCH             direct.corp.example.  A     coredns vs unbound
+  16  OK        MATCH             direct.corp.example.  A     ordered vs reordering
+  17  OK        MATCH             direct.corp.example.  A     ordered vs unbound
+  18  OK        MATCH             direct.corp.example.  A     reordering vs unbound
+
+------------------------------------------------------------------------------
+1. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (coredns vs ordered)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.5ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME app-lb.corp.example. (299)  0.5ms
+
+Interpretation:
+  - Example at 14:50:15Z: coredns order 10.10.0.80, 10.10.0.81,
+    app-lb.corp.example.; ordered order app-lb.corp.example., 10.10.0.80,
+    10.10.0.81.
+  - coredns returned one stable order across 2 observations.
+  - ordered returned one stable order across 2 observations.
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. dnsrel and
+    order-insensitive stubs (systemd-resolved, Go) still find the address, so
+    a plain lookup tool reports success. On 8 Jan 2026 the same ordering from
+    1.1.1.1 made glibc clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+2. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (coredns vs reordering)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns and reordering returns the CNAME
+after the records it points to: glibc-based clients there (getaddrinfo) get no
+address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:14  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME app-lb.corp.example. (299)  0.5ms
+
+Interpretation:
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records; reordering
+    (127.0.0.31:53) answered in the order [A app-lb.corp.example, A
+    app-lb.corp.example, CNAME app.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. dnsrel and order-insensitive stubs (systemd-resolved, Go) still
+    find the address, so a plain lookup tool reports success. On 8 Jan 2026
+    the same ordering from 1.1.1.1 made glibc clients fail and some Cisco
+    switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+3. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (coredns vs unbound)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  0.9ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME app-lb.corp.example. (299)  0.5ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.2ms
+
+Interpretation:
+  - Example at 14:50:15Z: coredns order 10.10.0.80, 10.10.0.81,
+    app-lb.corp.example.; unbound order app-lb.corp.example., 10.10.0.80,
+    10.10.0.81.
+  - coredns returned one stable order across 2 observations.
+  - unbound returned 2 different orders of the same records across 2
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. dnsrel and
+    order-insensitive stubs (systemd-resolved, Go) still find the address, so
+    a plain lookup tool reports success. On 8 Jan 2026 the same ordering from
+    1.1.1.1 made glibc clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+4. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (ordered vs reordering)
+------------------------------------------------------------------------------
+Same data at both locations, but reordering returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  ordered     127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  ordered     127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.5ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+
+Interpretation:
+  - Example at 14:50:15Z: ordered order app-lb.corp.example., 10.10.0.80,
+    10.10.0.81; reordering order 10.10.0.80, 10.10.0.81, app-lb.corp.example..
+  - ordered returned one stable order across 2 observations.
+  - reordering returned one stable order across 2 observations.
+  - CNAME after the records it points to: reordering (127.0.0.31:53) answered
+    in the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. dnsrel and
+    order-insensitive stubs (systemd-resolved, Go) still find the address, so
+    a plain lookup tool reports success. On 8 Jan 2026 the same ordering from
+    1.1.1.1 made glibc clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+5. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (reordering vs unbound)
+------------------------------------------------------------------------------
+Same data at both locations, but reordering returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:14  unbound     127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  0.9ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  unbound     127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.2ms
+
+Interpretation:
+  - Example at 14:50:15Z: reordering order 10.10.0.80, 10.10.0.81,
+    app-lb.corp.example.; unbound order app-lb.corp.example., 10.10.0.80,
+    10.10.0.81.
+  - reordering returned one stable order across 2 observations.
+  - unbound returned 2 different orders of the same records across 2
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: reordering (127.0.0.31:53) answered
+    in the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. dnsrel and
+    order-insensitive stubs (systemd-resolved, Go) still find the address, so
+    a plain lookup tool reports success. On 8 Jan 2026 the same ordering from
+    1.1.1.1 made glibc clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+6. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (coredns vs ordered)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.3ms
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.2ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.2ms
+
+Interpretation:
+  - Example at 14:50:15Z: coredns order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; ordered order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - coredns returned one stable order across 2 observations.
+  - ordered returned one stable order across 2 observations.
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. dnsrel and order-insensitive stubs (systemd-resolved, Go) still
+    find the address, so a plain lookup tool reports success. On 8 Jan 2026
+    the same ordering from 1.1.1.1 made glibc clients fail and some Cisco
+    switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+7. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (coredns vs reordering)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns and reordering returns the CNAME
+after the records it points to: glibc-based clients there (getaddrinfo) get no
+address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:14  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.1ms
+  2026-12-12 14:50:15  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.2ms
+
+Interpretation:
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records; reordering (127.0.0.31:53) answered in the order [A
+    app-lb.corp.example, A app-lb.corp.example, CNAME chain.corp.example,
+    CNAME hop.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. dnsrel and
+    order-insensitive stubs (systemd-resolved, Go) still find the address, so
+    a plain lookup tool reports success. On 8 Jan 2026 the same ordering from
+    1.1.1.1 made glibc clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+8. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (coredns vs unbound)
+------------------------------------------------------------------------------
+Same data at both locations, but coredns returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.2ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.1ms
+
+Interpretation:
+  - Example at 14:50:15Z: coredns order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; unbound order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - coredns returned one stable order across 2 observations.
+  - unbound returned one stable order across 2 observations.
+  - CNAME after the records it points to: coredns (127.0.0.32:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. dnsrel and order-insensitive stubs (systemd-resolved, Go) still
+    find the address, so a plain lookup tool reports success. On 8 Jan 2026
+    the same ordering from 1.1.1.1 made glibc clients fail and some Cisco
+    switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+9. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (ordered vs reordering)
+------------------------------------------------------------------------------
+Same data at both locations, but reordering returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  ordered     127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.3ms
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:15  ordered     127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.2ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.1ms
+
+Interpretation:
+  - Example at 14:50:15Z: ordered order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81; reordering order 10.10.0.80,
+    10.10.0.81, hop.corp.example., app-lb.corp.example..
+  - ordered returned one stable order across 2 observations.
+  - reordering returned one stable order across 2 observations.
+  - CNAME after the records it points to: reordering (127.0.0.31:53) answered
+    in the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. dnsrel and order-insensitive stubs (systemd-resolved, Go) still
+    find the address, so a plain lookup tool reports success. On 8 Jan 2026
+    the same ordering from 1.1.1.1 made glibc clients fail and some Cisco
+    switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+10. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (reordering vs unbound)
+------------------------------------------------------------------------------
+Same data at both locations, but reordering returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-12 14:50:14  unbound     127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.1ms
+  2026-12-12 14:50:15  unbound     127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.1ms
+
+Interpretation:
+  - Example at 14:50:15Z: reordering order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; unbound order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - reordering returned one stable order across 2 observations.
+  - unbound returned one stable order across 2 observations.
+  - CNAME after the records it points to: reordering (127.0.0.31:53) answered
+    in the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. dnsrel and order-insensitive stubs (systemd-resolved, Go) still
+    find the address, so a plain lookup tool reports success. On 8 Jan 2026
+    the same ordering from 1.1.1.1 made glibc clients fail and some Cisco
+    switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+11. [INFO] ORDER_ONLY  app.corp.example. A  (ordered vs unbound)
+------------------------------------------------------------------------------
+Both locations return the same 3 records, in a different order (in 1 of 2
+paired observations).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  0.9ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.5ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.2ms
+
+Interpretation:
+  - Example at 14:50:14Z: ordered order app-lb.corp.example., 10.10.0.80,
+    10.10.0.81; unbound order app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - ordered returned one stable order across 2 observations.
+  - unbound returned 2 different orders of the same records across 2
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - Record order within an answer carries no meaning in DNS and resolvers
+    commonly rotate it. After normalisation the answers are identical, so this
+    is not a resolution difference.
+  - It can still matter if clients always connect to the first address; if one
+    backend gets all of one location's traffic, look at client behaviour, not
+    DNS data.
+
+------------------------------------------------------------------------------
+12. [OK] MATCH  chain.corp.example. A  (ordered vs unbound)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.80, 10.10.0.81.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.3ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.4ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.2ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.1ms
+
+------------------------------------------------------------------------------
+13. [OK] MATCH  direct.corp.example. A  (coredns vs ordered)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.90 (300)  0.3ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+
+------------------------------------------------------------------------------
+14. [OK] MATCH  direct.corp.example. A  (coredns vs reordering)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:14  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.90 (300)  0.3ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+  2026-12-12 14:50:15  coredns     127.0.0.32:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+
+------------------------------------------------------------------------------
+15. [OK] MATCH  direct.corp.example. A  (coredns vs unbound)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.90 (300)  0.3ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:15  coredns  127.0.0.32:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+
+------------------------------------------------------------------------------
+16. [OK] MATCH  direct.corp.example. A  (ordered vs reordering)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  ordered     127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:15  ordered     127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+
+------------------------------------------------------------------------------
+17. [OK] MATCH  direct.corp.example. A  (ordered vs unbound)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  ordered  127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:14  unbound  127.0.0.33:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:15  ordered  127.0.0.30:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+  2026-12-12 14:50:15  unbound  127.0.0.33:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+
+------------------------------------------------------------------------------
+18. [OK] MATCH  direct.corp.example. A  (reordering vs unbound)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE     RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:50:14  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:14  unbound     127.0.0.33:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-12 14:50:15  reordering  127.0.0.31:53  NOERROR  answer   10.10.0.90 (300)  0.1ms
+  2026-12-12 14:50:15  unbound     127.0.0.33:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

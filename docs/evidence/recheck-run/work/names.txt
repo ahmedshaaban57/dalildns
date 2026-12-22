@@ -1,0 +1,4 @@
+git.corp.example A
+pool.corp.example A
+blip.corp.example A
+mail.corp.example A

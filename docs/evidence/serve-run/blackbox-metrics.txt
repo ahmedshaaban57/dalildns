@@ -1,0 +1,56 @@
+### office intranet.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 5.87e-06
+probe_success 1
+### vpn intranet.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 2.802e-06
+probe_success 1
+### office git.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 2.718e-06
+probe_success 1
+### vpn git.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 2.246e-06
+probe_success 1
+### office api.corp.example A
+probe_dns_answer_rrs 3
+probe_dns_lookup_time_seconds 2.199e-06
+probe_success 1
+### vpn api.corp.example A
+probe_dns_answer_rrs 3
+probe_dns_lookup_time_seconds 2.821e-06
+probe_success 1
+### office printer.corp.example AAAA
+probe_dns_answer_rrs 0
+probe_dns_lookup_time_seconds 2.946e-06
+probe_success 1
+### vpn printer.corp.example AAAA
+probe_dns_answer_rrs 0
+probe_dns_lookup_time_seconds 2.711e-06
+probe_success 0
+### office big.corp.example A
+probe_dns_answer_rrs 29
+probe_dns_lookup_time_seconds 1.98e-06
+probe_success 1
+### vpn big.corp.example A
+probe_dns_answer_rrs 0
+probe_dns_lookup_time_seconds 2.899e-06
+probe_success 1
+### office mail.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 2.188e-06
+probe_success 1
+### vpn mail.corp.example A
+probe_dns_answer_rrs 1
+probe_dns_lookup_time_seconds 2.721e-06
+probe_success 1
+### office huge.corp.example A
+probe_dns_answer_rrs 29
+probe_dns_lookup_time_seconds 2.151e-06
+probe_success 1
+### vpn huge.corp.example A
+probe_dns_answer_rrs 0
+probe_dns_lookup_time_seconds 2.748e-06
+probe_success 1

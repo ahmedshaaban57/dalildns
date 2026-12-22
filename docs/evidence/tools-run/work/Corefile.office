@@ -1,0 +1,10 @@
+# "Office" resolver: CoreDNS caching forwarder. Queries the authoritative
+# server from 127.0.0.1, so it receives the office view.
+corp.example.:5320 {
+    bind 127.0.0.1
+    forward . 127.0.0.1:5301
+    cache 3600 {
+        serve_stale 1h
+    }
+    log
+}

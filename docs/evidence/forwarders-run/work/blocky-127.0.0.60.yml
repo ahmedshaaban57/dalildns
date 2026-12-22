@@ -1,0 +1,8 @@
+upstreams:
+  init: {strategy: fast}
+  groups:
+    default:
+      - 127.0.0.40
+ports:
+  dns: 127.0.0.60:53
+log: {level: info}

@@ -1,0 +1,3409 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome"
+   },
+   "evidence_id": "ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9",
+   "is_error": false,
+   "label": "300-adguardhome-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL"
+   },
+   "evidence_id": "ev_8992a4e00d5ff1d2cb3173b296e25905392ec7b291c6655f8e4869883f73c751",
+   "is_error": false,
+   "label": "301-pihole-FTL-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/kresd"
+   },
+   "evidence_id": "ev_2c9f96dbf8f37ceb1d0340e01c73a3b89c17f8e4db3ed37b89c50682ca2ed74c",
+   "is_error": false,
+   "label": "302-kresd-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/named"
+   },
+   "evidence_id": "ev_fd126d701e9020fe1382cdf2c1b9ad46af5d02aeee05aa31dc66e5c0eda07ea6",
+   "is_error": false,
+   "label": "303-named-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/lib/systemd/systemd-resolved"
+   },
+   "evidence_id": "ev_99410d5ec79bceab4badc7cc241c6f1d2cea175cd0c224239f14cab1bf019aba",
+   "is_error": false,
+   "label": "304-systemd-resolved-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && (ip.src in {127.0.0.53, 127.0.0.70, 127.0.0.71, 127.0.0.72, 127.0.0.73} || (ip.src == 127.0.0.40 && ip.dst == 127.0.0.1)) && dns.qry.name in {\"app.corp.example\", \"chain.corp.example\"}",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a",
+     "dns.time"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/evidence/resolvers-run/resolvers.pcap"
+   },
+   "evidence_id": "ev_d4b4c73ad8ae7245782a03f718a5485670840ad2527d993848d6b5232b749aa9",
+   "is_error": false,
+   "label": "310-q1-cname-order",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.53, 127.0.0.70, 127.0.0.71, 127.0.0.72, 127.0.0.73} && dns.qry.name in {\"pool.corp.example\", \"same.corp.example\"}",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a",
+     "dns.time"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/evidence/resolvers-run/resolvers.pcap"
+   },
+   "evidence_id": "ev_50b0795f98aa55e109556bf61cf0762cc56c70ab34edaa0526a85882554ff5bd",
+   "is_error": false,
+   "label": "311-q2-pool-answers",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && dns.qry.name == \"stale.corp.example\" && ip.src in {127.0.0.53, 127.0.0.70, 127.0.0.71, 127.0.0.72, 127.0.0.73}",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a",
+     "dns.time"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/evidence/resolvers-run/resolvers.pcap"
+   },
+   "evidence_id": "ev_e12f886ae121a3aa1eb9b9aa4db2ae283b096965cbf09f5e5f01cc9e5ac0b74d",
+   "is_error": false,
+   "label": "312-q3-upstream-down",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "identity": {
+   "adguard": {
+    "CGO_ENABLED": "0",
+    "dnsproxy": "v0.83.2",
+    "evidence_id": "ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9",
+    "go_version": "go1.27.3",
+    "module": "(devel)",
+    "module_path": "github.com/AdguardTeam/AdGuardHome",
+    "sha256": "6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1",
+    "trimpath": "true",
+    "vcs.modified": null,
+    "vcs.revision": null,
+    "vcs.time": null
+   },
+   "kresd": {
+    "build_id": "e24f0aee6070f0b22b727edfc93c7439daa02ed1",
+    "evidence_id": "ev_2c9f96dbf8f37ceb1d0340e01c73a3b89c17f8e4db3ed37b89c50682ca2ed74c",
+    "fdo_package": null,
+    "sha256": "353dfc0b6fc4b46cab90332582d6b889f6097e26a6a9f55002df738f84bef559"
+   },
+   "named": {
+    "build_id": "5549195c98e78fd2532c2e953198c4822950a0a9",
+    "evidence_id": "ev_fd126d701e9020fe1382cdf2c1b9ad46af5d02aeee05aa31dc66e5c0eda07ea6",
+    "fdo_package": null,
+    "sha256": "8885c5325cd00f8593b58dc624502fb395b38aa5ee5549706e3af37e3d1b6721"
+   },
+   "pihole-FTL": {
+    "build_id": "56ea379cac28421efc7ce96671786d52c5a1504a",
+    "evidence_id": "ev_8992a4e00d5ff1d2cb3173b296e25905392ec7b291c6655f8e4869883f73c751",
+    "fdo_package": null,
+    "sha256": "8203d625fa1ee889710471b8f9b8a991fd6dddb4ca6a923d1ff43db47660865d"
+   },
+   "systemd-resolved": {
+    "build_id": "c551112595843b843f89c08fa7360592967c0480",
+    "evidence_id": "ev_99410d5ec79bceab4badc7cc241c6f1d2cea175cd0c224239f14cab1bf019aba",
+    "fdo_package": {
+     "issue": null,
+     "metadata": {
+      "architecture": "amd64",
+      "debugInfoUrl": "https://debuginfod.ubuntu.com",
+      "name": "systemd",
+      "os": "Ubuntu",
+      "type": "deb",
+      "version": "255.4-1ubuntu8.19"
+     }
+    },
+    "sha256": "e4682326732a5272947d61bee23cf4e195dcd7d04f34bbe7eb6dee6bc7ae60db"
+   }
+  },
+  "q1_cname_order": {
+   "evidence_id": "ev_d4b4c73ad8ae7245782a03f718a5485670840ad2527d993848d6b5232b749aa9",
+   "note": "dns.resp.type is TShark's numeric type: 1 = A, 5 = CNAME. Responses from the five servers (they answer only clients) and from the upstream to 127.0.0.1 (clients and forwarders share that address, so the upstream list is longer); app.corp.example was first asked by the glibc client, chain.corp.example first by dnsrel.",
+   "per_server": {
+    "adguard": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.617665
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.623918
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.701001
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344791.702482
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344792.703897
+      }
+     ]
+    },
+    "bind": {
+     "app.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.643661
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.649776
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.701423
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344791.702567
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344792.703427
+      }
+     ]
+    },
+    "knot": {
+     "app.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.630471
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.636566
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.701375
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344791.702285
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344792.7038
+      }
+     ]
+    },
+    "pihole": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.604229
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.610232
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700946
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344791.70215
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344792.703556
+      }
+     ]
+    },
+    "resolved": {
+     "app.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.656131
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.662234
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344790.701067
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344791.702264
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797344792.703604
+      }
+     ]
+    },
+    "upstream-cname-last": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.604123
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.617496
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.643123
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.655874
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.656039
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797344790.662161
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700562
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700851
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700901
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700905
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344790.700922
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344791.701989
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344791.702157
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344792.703381
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797344792.703485
+      }
+     ]
+    }
+   },
+   "question": "With an upstream that sends the CNAME after its target's records, what order reaches clients of each server, query by query?"
+  },
+  "q2_disagreeing_upstreams": {
+   "evidence_id": "ev_50b0795f98aa55e109556bf61cf0762cc56c70ab34edaa0526a85882554ff5bd",
+   "note": "Responses from the five servers only (member-a direct answers are in q2-observations.jsonl). Includes dnsrel's quick re-asks (-recheck 3). Published TTL is 1 everywhere; a larger TTL comes from the server.",
+   "question": "Two upstreams disagree on pool.corp.example and agree on same.corp.example (TTL 1 at both). What does each server answer, query after query, with which TTL?",
+   "sequence": {
+    "pool.corp.example": {
+     "adguard": [
+      {
+       "a": "10.99.0.95",
+       "t": 1797344794.845769,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.046828,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344795.247464,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344795.447502,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344797.449556,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.651324,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.851798,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344798.051886,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.053819,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.255103,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.455145,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.656243,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344802.657605,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344802.858973,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344803.060196,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344803.260344,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.261881,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.46317,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.664257,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.865487,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344807.867397,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.068556,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344808.268492,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344808.469508,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344810.471182,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.67254,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.873496,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344811.073589,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344813.075902,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.281051,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.479392,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.679156,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.68746,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.88911,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.090459,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.290744,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.293016,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.494028,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.695074,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.896212,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344820.898207,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.099174,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344821.299453,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344821.500335,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.50224,
+       "ttl": 30
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.703915,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.904834,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344824.104842,
+       "ttl": 30
+      }
+     ],
+     "bind": [
+      {
+       "a": "10.99.0.95",
+       "t": 1797344794.844859,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.046916,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.247498,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.447685,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.449985,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.650937,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.851942,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344798.052148,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.054222,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.255009,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.455137,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.65603,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.657815,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.858818,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.060363,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.260221,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.26201,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.463218,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.664128,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.865099,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344807.867515,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.068774,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.26839,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.469335,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.471613,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.672565,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.873529,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344811.073895,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.076048,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.281382,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.479038,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.679192,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.688277,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.889429,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.090789,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.29078,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.292866,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.494153,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.695165,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.896083,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344820.898368,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.099751,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.299666,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.500419,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.502354,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.703545,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.904642,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344824.105158,
+       "ttl": 1
+      }
+     ],
+     "knot": [
+      {
+       "a": "10.99.0.95",
+       "t": 1797344794.845205,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.047175,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.247384,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.447538,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.449719,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.651136,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.851715,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344798.051803,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.053658,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.255257,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.455072,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.656207,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.657439,
+       "ttl": 3
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.859056,
+       "ttl": 3
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.060032,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.260242,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.261943,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.463064,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.664003,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.86504,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344807.867089,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.0686,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.268455,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.469404,
+       "ttl": 4
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.471095,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.6724,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.873692,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344811.073691,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.076335,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.280847,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.47889,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.678958,
+       "ttl": 5
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.687664,
+       "ttl": 3
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.889255,
+       "ttl": 3
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.090372,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.290642,
+       "ttl": 2
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.292614,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.494006,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.695047,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.896058,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344820.898326,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.099129,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.29928,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.500468,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.502036,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.703482,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.90455,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344824.104657,
+       "ttl": 1
+      }
+     ],
+     "pihole": [
+      {
+       "a": "10.99.0.95",
+       "t": 1797344794.844845,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.046815,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.247133,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344795.447448,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.449275,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.650753,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344797.851476,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344798.05164,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.053965,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.254858,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.454966,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344800.656033,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.657226,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344802.858815,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.059873,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344803.260053,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.261672,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.463249,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.663989,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344805.865135,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344807.866971,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.068389,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.268525,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344808.469289,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.471058,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.672336,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344810.873488,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344811.073499,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.075545,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.281243,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.478988,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344813.679072,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.686848,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344815.889137,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.090389,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344816.290698,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.292504,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.493903,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.69497,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344818.895984,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344820.897685,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344821.099059,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344821.299238,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344821.500327,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.502086,
+       "ttl": 0
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.703605,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344823.90463,
+       "ttl": 1
+      },
+      {
+       "a": "10.99.0.95",
+       "t": 1797344824.104625,
+       "ttl": 0
+      }
+     ],
+     "resolved": [
+      {
+       "a": "10.10.0.95",
+       "t": 1797344794.845387,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344795.047009,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344795.247589,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344795.447835,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344797.449577,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344797.651627,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344797.851757,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344798.052181,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.053641,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.255135,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.455218,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344800.656529,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344802.657982,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344802.859051,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344803.060249,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344803.260156,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.261971,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.4633,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.664226,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344805.865349,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344807.867536,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344808.068675,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344808.268671,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344808.469655,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344810.471464,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344810.672478,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344810.873765,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344811.074022,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344813.075912,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344813.282639,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344813.478967,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344813.679284,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344815.687959,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344815.889475,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344816.090662,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344816.29096,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.292811,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.494343,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.695263,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344818.896134,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344820.89795,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.099338,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.299585,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344821.50052,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.502793,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.703945,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344823.905009,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.95",
+       "t": 1797344824.105069,
+       "ttl": 1
+      }
+     ]
+    },
+    "same.corp.example": {
+     "adguard": [
+      {
+       "a": "10.10.0.97",
+       "t": 1797344794.845279,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.449667,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.651243,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.851853,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344798.051786,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.053703,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.255073,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.455173,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.656378,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.657523,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.858941,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.06037,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.260439,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.261773,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.463147,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.664231,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.865292,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344807.86722,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.06858,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.26847,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.469514,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.471275,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.67252,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.873325,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344811.073519,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.075627,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.282988,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.482002,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.682884,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.688078,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.889035,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.090647,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.290789,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.293128,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.494068,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.695095,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.896262,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344820.898181,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.099841,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.299406,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.500308,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.502324,
+       "ttl": 30
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.703842,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.904913,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344824.104931,
+       "ttl": 30
+      }
+     ],
+     "bind": [
+      {
+       "a": "10.10.0.97",
+       "t": 1797344794.844836,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.449988,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.650931,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.851604,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344798.052367,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.05425,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.255026,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.455059,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.656067,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.658048,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.858896,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.060357,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.260169,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.262279,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.463217,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.664115,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.8651,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344807.867495,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.068542,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.268423,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.469428,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.471411,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.672582,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.873326,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344811.073892,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.076072,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.281916,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.482048,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.682983,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.688142,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.889455,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.090842,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.290753,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.293097,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.494033,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.695133,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.89607,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344820.8981,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.09989,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.299511,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.500388,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.502554,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.703545,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.904617,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344824.105037,
+       "ttl": 1
+      }
+     ],
+     "knot": [
+      {
+       "a": "10.10.0.97",
+       "t": 1797344794.845168,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.449716,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.651117,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.851718,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344798.051806,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.053661,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.255261,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.455075,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.656215,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.658008,
+       "ttl": 3
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.859058,
+       "ttl": 3
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.060038,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.260403,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.261948,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.463096,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.664342,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.865035,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344807.867091,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.068603,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.268457,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.469402,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.471093,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.672402,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.873344,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344811.07367,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.075876,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.281977,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.482258,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.682796,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.68766,
+       "ttl": 3
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.889258,
+       "ttl": 3
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.090369,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.290637,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.29263,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.493993,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.695045,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.896056,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344820.898343,
+       "ttl": 5
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.099653,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.299283,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.500471,
+       "ttl": 4
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.502176,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.703485,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.904545,
+       "ttl": 2
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344824.104552,
+       "ttl": 1
+      }
+     ],
+     "pihole": [
+      {
+       "a": "10.10.0.97",
+       "t": 1797344794.844861,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.449243,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.650737,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.851497,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344798.051623,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.053522,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.254873,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.454987,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.656047,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.657263,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.858835,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.059851,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.26003,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.261628,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.463264,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.664006,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.865119,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344807.867014,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.06837,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.268353,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.469272,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.471023,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.672353,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.873295,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344811.07348,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.075508,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.281906,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.481995,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.682716,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.686489,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.88926,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.090354,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.290719,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.292698,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.493887,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.694954,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.89591,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344820.897635,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.099077,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.299514,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.50031,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.502013,
+       "ttl": 0
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.703623,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.904686,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344824.104641,
+       "ttl": 0
+      }
+     ],
+     "resolved": [
+      {
+       "a": "10.10.0.97",
+       "t": 1797344794.845429,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.449608,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.65173,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344797.85173,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344798.05221,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.053662,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.255113,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.455342,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344800.656275,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.657906,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344802.859081,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.060201,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344803.260135,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.261994,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.463505,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.664253,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344805.865327,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344807.86756,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.068714,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.268637,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344808.469692,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.47138,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.672498,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344810.873725,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344811.074125,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.075886,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.2827,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.482303,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344813.68297,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.687992,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344815.889451,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.090578,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344816.290921,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.29285,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.494312,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.695091,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344818.896085,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344820.897984,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.099317,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.299615,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344821.500564,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.502396,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.703909,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344823.905043,
+       "ttl": 1
+      },
+      {
+       "a": "10.10.0.97",
+       "t": 1797344824.105027,
+       "ttl": 1
+      }
+     ]
+    }
+   },
+   "summary": {
+    "pool.corp.example": {
+     "adguard": {
+      "answers_changed_while_ttl_held": 3,
+      "distinct": [
+       "10.10.0.95",
+       "10.99.0.95"
+      ],
+      "max_ttl": 30,
+      "responses": 48,
+      "switches": 10,
+      "ttls": [
+       1,
+       30
+      ]
+     },
+     "bind": {
+      "answers_changed_while_ttl_held": 1,
+      "distinct": [
+       "10.10.0.95",
+       "10.99.0.95"
+      ],
+      "max_ttl": 1,
+      "responses": 48,
+      "switches": 1,
+      "ttls": [
+       1
+      ]
+     },
+     "knot": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.95",
+       "10.99.0.95"
+      ],
+      "max_ttl": 5,
+      "responses": 48,
+      "switches": 1,
+      "ttls": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "pihole": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.99.0.95"
+      ],
+      "max_ttl": 1,
+      "responses": 48,
+      "switches": 0,
+      "ttls": [
+       0,
+       1
+      ]
+     },
+     "resolved": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.95"
+      ],
+      "max_ttl": 1,
+      "responses": 48,
+      "switches": 0,
+      "ttls": [
+       1
+      ]
+     }
+    },
+    "same.corp.example": {
+     "adguard": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.97"
+      ],
+      "max_ttl": 30,
+      "responses": 45,
+      "switches": 0,
+      "ttls": [
+       1,
+       30
+      ]
+     },
+     "bind": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.97"
+      ],
+      "max_ttl": 1,
+      "responses": 45,
+      "switches": 0,
+      "ttls": [
+       1
+      ]
+     },
+     "knot": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.97"
+      ],
+      "max_ttl": 5,
+      "responses": 45,
+      "switches": 0,
+      "ttls": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "pihole": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.97"
+      ],
+      "max_ttl": 1,
+      "responses": 45,
+      "switches": 0,
+      "ttls": [
+       0,
+       1
+      ]
+     },
+     "resolved": {
+      "answers_changed_while_ttl_held": 0,
+      "distinct": [
+       "10.10.0.97"
+      ],
+      "max_ttl": 1,
+      "responses": 45,
+      "switches": 0,
+      "ttls": [
+       1
+      ]
+     }
+    }
+   }
+  },
+  "q3_upstream_down": {
+   "evidence_id": "ev_e12f886ae121a3aa1eb9b9aa4db2ae283b096965cbf09f5e5f01cc9e5ac0b74d",
+   "note": "rcode 0 = NOERROR, 2 = SERVFAIL. dns.time is TShark's query-to-response time. A query with no response in the capture timed out at the client (6 s); it does not appear here. Serve-stale was switched on in every product (see lab/resolvers/).",
+   "per_server": {
+    "adguard": [
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.6,
+      "phase": "before",
+      "rcode": 0,
+      "t": 1797344826.23925,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.3,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344832.276794,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.2,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344837.301094,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.2,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344843.354334,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.3,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344858.384057,
+      "ttls": [
+       30
+      ]
+     }
+    ],
+    "bind": [
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.6,
+      "phase": "before",
+      "rcode": 0,
+      "t": 1797344826.246112,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.6,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344836.288774,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.4,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344841.313854,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 10001.9,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344855.364687,
+      "ttls": [
+       30
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.2,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344860.392562,
+      "ttls": [
+       30
+      ]
+     }
+    ],
+    "knot": [
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.3,
+      "phase": "before",
+      "rcode": 0,
+      "t": 1797344826.242695,
+      "ttls": [
+       5
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 4004.2,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344836.284306,
+      "ttls": [
+       1
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 4004.7,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344841.309478,
+      "ttls": [
+       1
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 2001.2,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344845.359051,
+      "ttls": [
+       1
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 2000.5,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344860.388715,
+      "ttls": [
+       1
+      ]
+     }
+    ],
+    "pihole": [
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.4,
+      "phase": "before",
+      "rcode": 0,
+      "t": 1797344826.235409,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.1,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344832.273261,
+      "ttls": [
+       0
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.1,
+      "phase": "refused",
+      "rcode": 0,
+      "t": 1797344837.297611,
+      "ttls": [
+       0
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.1,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344843.35053,
+      "ttls": [
+       0
+      ]
+     },
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.2,
+      "phase": "silent",
+      "rcode": 0,
+      "t": 1797344858.380543,
+      "ttls": [
+       0
+      ]
+     }
+    ],
+    "resolved": [
+     {
+      "answers": [
+       "10.10.0.60"
+      ],
+      "delay_ms": 0.6,
+      "phase": "before",
+      "rcode": 0,
+      "t": 1797344826.249774,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "answers": [],
+      "delay_ms": 0.2,
+      "phase": "refused",
+      "rcode": 2,
+      "t": 1797344836.29244,
+      "ttls": []
+     },
+     {
+      "answers": [],
+      "delay_ms": 0.2,
+      "phase": "refused",
+      "rcode": 2,
+      "t": 1797344841.317193,
+      "ttls": []
+     }
+    ]
+   },
+   "phase_edges": {
+    "end": 1797344867.422185,
+    "start": 1797344826.2286794,
+    "upstream-refusing": 1797344826.2657595,
+    "upstream-silent": 1797344843.3428767
+   },
+   "question": "The upstream stops (port closed: refused), later goes silent (timeouts); the 3 s TTL has run out. What does each server answer, with which rcode, TTL and delay?"
+  }
+ },
+ "lab_versions": [
+  "pihole-FTL v6.9",
+  "AdGuard Home, version v0.107.80",
+  "systemd-resolved systemd 255 (255.4-1ubuntu8.19)",
+  "Knot Resolver, version 5.7.2",
+  "BIND 9.18.39-0ubuntu0.24.04.9-Ubuntu (Extended Support Version) <id:>"
+ ],
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

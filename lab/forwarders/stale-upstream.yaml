@@ -1,0 +1,11 @@
+# Upstream for the serve-stale question (stopped mid-run by the lab).
+zone: corp.example.
+start: 2026-12-14T09:00:00Z
+queries:
+  - {name: stale.corp.example, type: A}
+resolvers:
+  - vantage: stale-upstream
+    listen: 127.0.0.41:53
+    serial: 2026121401
+    records:
+      - {name: stale.corp.example, type: A, ttl: 3, data: 10.10.0.60}

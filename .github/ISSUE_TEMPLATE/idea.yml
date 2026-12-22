@@ -1,0 +1,10 @@
+name: Idea / اقتراح
+description: Something that would make it better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what would it help you do? / عايز إيه، وهيفيدك في إيه؟
+    validations:
+      required: true

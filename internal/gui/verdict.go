@@ -1,0 +1,406 @@
+package gui
+
+import (
+	"fmt"
+	"net/netip"
+	"sort"
+	"strings"
+
+	"dnsrel/internal/compare"
+	"dnsrel/internal/probe"
+)
+
+// Server is one DNS server in a check: Label is the name people see (and the
+// vantage name in the report), Addr is host:port.
+type Server struct {
+	Label string `json:"label"`
+	Addr  string `json:"addr"`
+	Kind  string `json:"kind,omitempty"` // what the page offered it as; used to name it in Arabic
+}
+
+// Problem is one plain-words problem with what to do about it.
+type Problem struct {
+	Class    compare.Class    `json:"class,omitempty"` // empty when it is not about one label
+	Servers  []string         `json:"servers"`         // labels of the servers involved
+	Text     string           `json:"text"`
+	Advice   string           `json:"advice"`
+	TextAR   string           `json:"text_ar"`
+	AdviceAR string           `json:"advice_ar"`
+	Severity compare.Severity `json:"severity"`
+}
+
+// Verdict is the answer shown in the big coloured box.
+type Verdict struct {
+	Color      string    `json:"color"` // green, yellow or red
+	Headline   string    `json:"headline"`
+	HeadlineAR string    `json:"headline_ar"`
+	Problems   []Problem `json:"problems"`
+}
+
+// Entry explains one finding label in plain words.
+type Entry struct {
+	Meaning  string `json:"meaning"`
+	WhatToDo string `json:"what_to_do"`
+}
+
+// Glossary explains every class in plain words, keyed by the class name.
+func Glossary() map[compare.Class]Entry {
+	return map[compare.Class]Entry{
+		compare.ClassUnexpected:      {"Two DNS servers gave different addresses for the same name, and nothing says that is expected.", "Run the check again. If it keeps happening, one of the servers is giving a wrong or outdated address; try a different DNS server."},
+		compare.ClassPolicyViolation: {"A name that is meant to differ between places has an address that was not allowed.", "Ask whoever runs your network which address is right."},
+		compare.ClassOutcome:         {"One server found the name and the other said it does not exist (or has no address of that kind).", "Run the check again. If it stays, the server that cannot find the name is the one to fix or avoid."},
+		compare.ClassInconclusive:    {"One server did not give a usable answer, so the two could not be compared.", "Check that the server's address is right and reachable, then run the check again."},
+		compare.ClassStaleCache:      {"One server was probably still remembering an old address and then caught up.", "Usually nothing. If sites keep opening the wrong place, restart the router or flush this computer's DNS cache."},
+		compare.ClassTransient:       {"The servers disagreed for a moment and then agreed again.", "Nothing to do unless it keeps coming back."},
+		compare.ClassServingStale:    {"A server kept giving an old address after it should have fetched a new one.", "Restart that server (often your router) or switch to another DNS server."},
+		compare.ClassOptimisticCache: {"A server gave a remembered answer while fetching a fresh one. This is a normal speed-up.", "Nothing."},
+		compare.ClassDeclared:        {"The servers differ on purpose (for example, office and VPN show different addresses).", "Nothing."},
+		compare.ClassCDN:             {"Big sites give each DNS server the address of a copy of the site near it, so addresses differ. This is normal.", "Nothing."},
+		compare.ClassOrderOnly:       {"Both servers gave the same addresses in a different order. This is harmless.", "Nothing."},
+		compare.ClassMatch:           {"Both servers gave the same answer.", "Nothing."},
+		compare.ClassIntermittent:    {"A server's answer flips back and forth between asks.", "Try another DNS server; if the problem goes away, the first one is unreliable."},
+		compare.ClassNXRewriting:     {"A server sends you to an address when you type a name that does not exist (often an ads or search page).", "Switch to a DNS server that does not do this, or turn off \"DNS assist\" or \"error redirect\" in the router."},
+		compare.ClassMissingNoAnswer: {"A server answers real names, but for names that do not exist it stays silent (so programs wait) or replies with an error, instead of saying 'not found'.", "Update the router or choose another DNS server."},
+		compare.ClassDNSSECFailure:   {"A server refused to answer because the name's security signatures did not check out (DNSSEC).", "The site's DNS setup may be broken. Try another DNS server; do not turn off security checks unless you know why."},
+		compare.ClassCNAMEOrderRisk:  {"A server sends its answer in an unusual order that some older programs cannot read.", "Use another DNS server, or update the router."},
+		compare.ClassEDNSDropped:     {"Something between you and a server drops modern DNS questions, so answers are slow until the old style is used.", "Update the router or firewall firmware and turn off any DNS filtering feature on it."},
+	}
+}
+
+type group struct {
+	class   compare.Class
+	a, b    string // server labels; b is empty for single-server findings
+	names   []string
+	sev     compare.Severity
+	allPub  bool // every address in the evidence is public
+	nameSet map[string]bool
+	// others counts the servers a disagrees with, when a is the odd one out.
+	others int
+	// failure is how an INCONCLUSIVE server failed: "silent", "error" or, when
+	// neither server could answer, "both".
+	failure string
+	// For MISSING_NAME_NO_ANSWER: tests without a reply, and with an error.
+	silent, replied int
+}
+
+// Summarize turns a report into the plain verdict. Servers supplies the
+// addresses, used to recognise two public resolvers.
+func Summarize(rep compare.Report, servers []Server) Verdict {
+	addr, names := map[string]string{}, map[string]string{}
+	for _, s := range servers {
+		addr[s.Label], names[s.Label] = s.Addr, labelAR(s)
+	}
+	ar := func(label string) string {
+		if n := names[label]; n != "" || label == "" {
+			return n
+		}
+		return ltr(label)
+	}
+	// A server that answered nothing at all gets one problem; its
+	// per-name "no answer" findings would only repeat it.
+	silent := map[string]bool{}
+	var problems []Problem
+	for _, v := range rep.Vantages {
+		if v.Count > 0 && max(v.NoReply, v.Timeouts) >= v.Count {
+			silent[v.Name] = true
+			problems = append(problems, Problem{
+				Text:     v.Name + " did not answer at all",
+				Advice:   "Check that this server's address is right and that you are online, then try again. If it is your router, restart it.",
+				Servers:  []string{v.Name},
+				TextAR:   ar(v.Name) + " ما ردش خالص",
+				AdviceAR: "اتأكد إن عنوان السيرفر ده صح وإن النت شغال، وبعدين جرّب تاني. لو ده الراوتر، اقفله وافتحه.",
+				Severity: compare.SevMedium,
+			})
+		}
+	}
+	var groups []*group
+	idx := map[string]*group{}
+	odd := oddOnesOut(rep)
+	answered := map[string]bool{} // names at least one server could answer
+	for _, f := range rep.Findings {
+		for _, o := range f.Evidence {
+			if usable(o) {
+				answered[f.QName+" "+f.QType] = true
+			}
+		}
+	}
+	for _, f := range rep.Findings {
+		if f.Severity < compare.SevLow {
+			continue
+		}
+		if f.Class == compare.ClassInconclusive && (silent[f.VantageA] || silent[f.VantageB]) {
+			continue
+		}
+		a, b := f.VantageA, f.VantageB
+		failure, others := "", 0
+		if f.Class == compare.ClassInconclusive {
+			a, failure = failedServer(f)
+			b = ""
+			if failure == "both" {
+				if answered[f.QName+" "+f.QType] {
+					continue // each failing server is named by its pair with one that answered
+				}
+				a = "" // about the names, not about one server
+			}
+		} else if o, ok := odd[oddKey(f)]; ok {
+			a, b, others = o.server, "", o.others
+		}
+		key := fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%d", f.Class, a, b, failure, others)
+		g := idx[key]
+		if g == nil {
+			g = &group{class: f.Class, a: a, b: b, failure: failure, others: others, sev: f.Severity, allPub: true, nameSet: map[string]bool{}}
+			idx[key] = g
+			groups = append(groups, g)
+		}
+		if f.Class == compare.ClassMissingNoAnswer {
+			s, r := compare.MissingNameFailures(f)
+			g.silent, g.replied = g.silent+s, g.replied+r
+		}
+		if !g.nameSet[f.QName] {
+			g.nameSet[f.QName] = true
+			g.names = append(g.names, strings.TrimSuffix(f.QName, "."))
+		}
+		for _, o := range f.Evidence {
+			for _, ad := range probe.Addresses(o.Answers) {
+				if !publicAddr(ad) {
+					g.allPub = false
+				}
+			}
+		}
+	}
+	for _, g := range groups {
+		text, advice := describe(g, addr)
+		textAR, adviceAR := describeAR(g, ar(g.a), ar(g.b), g.isCDNLike(addr))
+		involved := []string{}
+		for _, l := range []string{g.a, g.b} {
+			if l != "" {
+				involved = append(involved, l)
+			}
+		}
+		problems = append(problems, Problem{Class: g.class, Servers: involved, Text: text, Advice: advice, TextAR: textAR, AdviceAR: adviceAR, Severity: g.sev})
+	}
+	problems = append(problems, notCompared(rep, ar)...)
+	if len(problems) == 0 && rep.Compared() == 0 {
+		problems = append(problems, Problem{Text: "Nothing was compared", Advice: "Pick at least two DNS servers and one website, then run the check again.",
+			Servers: []string{}, TextAR: "ما اتقارنش حاجة", AdviceAR: "اختار على الأقل سيرفرين DNS وموقع واحد، وبعدين أعد الفحص.", Severity: compare.SevMedium})
+	}
+	sort.SliceStable(problems, func(i, j int) bool { return problems[i].Severity > problems[j].Severity })
+
+	v := Verdict{Problems: problems, Color: "green", Headline: "Your DNS is fine", HeadlineAR: headlineAR(problems)}
+	if v.Problems == nil {
+		v.Problems = []Problem{}
+	}
+	if len(problems) == 0 {
+		return v
+	}
+	v.Color = "yellow"
+	if problems[0].Severity >= compare.SevHigh {
+		v.Color = "red"
+	}
+	if len(problems) == 1 {
+		v.Headline = "1 problem: " + problems[0].Text
+	} else {
+		v.Headline = fmt.Sprintf("%d problems found", len(problems))
+	}
+	return v
+}
+
+// notCompared turns names that were left out of the comparison into problems:
+// a check that skipped something must not come out green.
+func notCompared(rep compare.Report, ar func(string) string) []Problem {
+	names := map[string][]string{}
+	first := map[string]compare.NotCompared{}
+	var pairs []string
+	for _, x := range rep.NotCompared {
+		k := "Could not compare " + x.VantageA + " and " + x.VantageB
+		if x.VantageB == "" {
+			k = "Only " + x.VantageA + " was asked"
+		}
+		if names[k] == nil {
+			pairs = append(pairs, k)
+			first[k] = x
+		}
+		names[k] = append(names[k], strings.TrimSuffix(x.QName, "."))
+	}
+	var out []Problem
+	for _, k := range pairs {
+		x := first[k]
+		textAR, involved := "ماقدرناش نقارن بين "+ar(x.VantageA)+" و"+ar(x.VantageB), []string{x.VantageA, x.VantageB}
+		if x.VantageB == "" {
+			textAR, involved = "ما سألناش غير "+ar(x.VantageA), involved[:1]
+		}
+		out = append(out, Problem{
+			Servers:  involved,
+			TextAR:   textAR + " في " + namesTextAR(names[k]),
+			AdviceAR: "الردود جت بعيد عن بعض في الوقت. أعد الفحص، وقلل عدد المواقع لو كان بطيء.",
+			Text:     k + " for " + namesText(names[k]),
+			Advice:   "The answers came too far apart in time. Run the check again, with fewer websites if it was slow.",
+			Severity: compare.SevMedium,
+		})
+	}
+	return out
+}
+
+type oddOne struct {
+	server string
+	others int
+}
+
+func oddKey(f compare.Finding) string { return string(f.Class) + "\x00" + f.QName + "\x00" + f.QType }
+
+// oddOnesOut finds the names on which one server disagrees with two or more
+// others that do not disagree among themselves. Saying that once is clearer
+// than listing every pair.
+func oddOnesOut(rep compare.Report) map[string]oddOne {
+	pairs := map[string][]compare.Finding{}
+	for _, f := range rep.Findings {
+		if (f.Class == compare.ClassUnexpected || f.Class == compare.ClassOutcome) && f.VantageB != "" {
+			pairs[oddKey(f)] = append(pairs[oddKey(f)], f)
+		}
+	}
+	out := map[string]oddOne{}
+	for k, fs := range pairs {
+		if len(fs) < 2 {
+			continue
+		}
+		for _, s := range []string{fs[0].VantageA, fs[0].VantageB} {
+			inAll := true
+			for _, f := range fs {
+				inAll = inAll && (f.VantageA == s || f.VantageB == s)
+			}
+			if inAll {
+				out[k] = oddOne{s, len(fs)}
+			}
+		}
+	}
+	return out
+}
+
+// failedServer is the server of an INCONCLUSIVE finding that gave no usable
+// answer (its last observation is not an answer, NODATA or NXDOMAIN), and how
+// it failed: "silent" (no reply), "error" (a reply without an answer), or
+// "both" when neither server could answer.
+func failedServer(f compare.Finding) (string, string) {
+	last := map[string]probe.Result{}
+	for _, o := range f.Evidence {
+		if o.Mode == "" || o.Mode == probe.ModeRecheck {
+			last[o.Vantage] = o
+		}
+	}
+	server, how := "", ""
+	for _, v := range []string{f.VantageA, f.VantageB} {
+		o, ok := last[v]
+		if !ok || usable(o) {
+			continue
+		}
+		if server != "" {
+			return server, "both"
+		}
+		server, how = v, "error"
+		if o.RCode == "" && o.Outcome != probe.OutcomeServFail && o.Outcome != probe.OutcomeRefused {
+			how = "silent"
+		}
+	}
+	if server == "" {
+		return f.VantageA, "silent"
+	}
+	return server, how
+}
+
+func usable(o probe.Result) bool {
+	return o.Outcome == probe.OutcomeAnswer || o.Outcome == probe.OutcomeNoData || o.Outcome == probe.OutcomeNXDomain
+}
+
+func publicAddr(s string) bool {
+	a, err := netip.ParseAddr(s)
+	if err != nil {
+		return false
+	}
+	return a.IsGlobalUnicast() && !a.IsPrivate()
+}
+
+func publicServer(addr string) bool {
+	if ap, err := netip.ParseAddrPort(addr); err == nil {
+		return publicAddr(ap.Addr().String())
+	}
+	return publicAddr(addr)
+}
+
+func namesText(names []string) string {
+	switch {
+	case len(names) == 1:
+		return names[0]
+	case len(names) <= 3:
+		return fmt.Sprintf("%d names (%s)", len(names), strings.Join(names, ", "))
+	}
+	return fmt.Sprintf("%d names (%s and %d more)", len(names), strings.Join(names[:3], ", "), len(names)-3)
+}
+
+// isCDNLike: two public servers gave different public addresses, which for a big
+// site is usually its nearest copy.
+func (g *group) isCDNLike(addr map[string]string) bool {
+	return g.allPub && g.b != "" && publicServer(addr[g.a]) && publicServer(addr[g.b])
+}
+
+func describe(g *group, addr map[string]string) (text, advice string) {
+	a, b, n := g.a, g.b, namesText(g.names)
+	gl := Glossary()[g.class]
+	advice = gl.WhatToDo
+	switch g.class {
+	case compare.ClassMissingNoAnswer:
+		text = a + " doesn't answer names that don't exist"
+		if g.silent == 0 && g.replied > 0 {
+			text = a + " replies with an error for names that don't exist"
+		}
+	case compare.ClassNXRewriting:
+		text = a + " sends you to an address for names that don't exist (it rewrites mistakes, often to an ads page)"
+	case compare.ClassInconclusive:
+		text = a + " did not answer " + n
+		switch g.failure {
+		case "error":
+			text = a + " replied with an error for " + n
+		case "both":
+			text = "The servers could not answer " + n
+			advice = "When no server can answer, the problem is usually the website's own DNS, or your connection. Check the spelling and try again later."
+		}
+	case compare.ClassUnexpected:
+		text = fmt.Sprintf("%s and %s give different addresses for %s", a, b, n)
+		if g.others > 0 {
+			text = fmt.Sprintf("%s gives a different address for %s than the other %d servers", a, n, g.others)
+			advice = "Be careful with this server: the others agree with each other. Run the check again, and if it stays, use one of the others. For a name inside your own office or VPN, a difference can be on purpose."
+		}
+		if g.isCDNLike(addr) {
+			advice = "Different addresses for a big site are often normal (CDN): large sites hand out the address of the copy nearest to each server. If the site works for you, ignore this."
+		}
+	case compare.ClassPolicyViolation:
+		text = fmt.Sprintf("%s and %s give an address that is not allowed for %s", a, b, n)
+	case compare.ClassOutcome:
+		text = fmt.Sprintf("%s and %s disagree about whether %s exists", a, b, n)
+		if g.others > 0 {
+			text = fmt.Sprintf("%s and the other %d servers disagree about whether %s exists", a, g.others, n)
+		}
+	case compare.ClassDNSSECFailure:
+		text = fmt.Sprintf("%s refuses to answer for %s because its security check (DNSSEC) fails", a, n)
+		if b != "" {
+			text = fmt.Sprintf("%s or %s refuses to answer for %s because the security check (DNSSEC) fails", a, b, n)
+		}
+	case compare.ClassCNAMEOrderRisk:
+		text = fmt.Sprintf("%s sends its answer for %s in an order some programs cannot read", a, n)
+	case compare.ClassServingStale:
+		text = fmt.Sprintf("%s keeps giving an old address for %s", a, n)
+	case compare.ClassStaleCache:
+		text = fmt.Sprintf("%s and %s briefly disagreed about %s because one remembered an old address", a, b, n)
+	case compare.ClassTransient:
+		text = fmt.Sprintf("%s and %s briefly disagreed about %s and then agreed", a, b, n)
+	case compare.ClassIntermittent:
+		text = fmt.Sprintf("%s and %s keep giving different answers for %s", a, b, n)
+	case compare.ClassEDNSDropped:
+		text = a + " is slow because something drops modern DNS questions on the way to it"
+	default:
+		text = fmt.Sprintf("%s: %s", g.class, n)
+		if b != "" {
+			text = fmt.Sprintf("%s and %s differ for %s", a, b, n)
+		}
+	}
+	return text, advice
+}

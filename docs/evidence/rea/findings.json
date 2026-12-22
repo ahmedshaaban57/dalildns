@@ -1,0 +1,740 @@
+{
+ "artifacts": {
+  "capture": {
+   "evidence_id": "ev_157cbeb48f4415a02b23946858a215151140d460ff9e8f7469af4782fadab343",
+   "sha256": "228c54660b3ebf79c2ecdfb6dfcb89c9d070a2d27772634bf337bd8171f97a88"
+  },
+  "coredns": {
+   "build_settings": {
+    "-buildmode": "exe",
+    "-compiler": "gc",
+    "-ldflags": "\"-s -w -X github.com/coredns/coredns/coremain.GitCommit=a6fde3f\"",
+    "-tags": "grpcnotrace",
+    "CGO_ENABLED": "0",
+    "DefaultGODEBUG": "tracebacklabels=0,x509sslcertoverrideplatform=0",
+    "GOAMD64": "v1",
+    "GOARCH": "amd64",
+    "GOOS": "linux",
+    "vcs": "git",
+    "vcs.modified": "false",
+    "vcs.revision": "a6fde3fe339c6ec848447e11cc9796be8c97b4e0",
+    "vcs.time": "2026-10-21T02:17:32Z"
+   },
+   "dependency_count": 195,
+   "evidence_id": "ev_1b138d4b18084d30e60ada6768b337019b2791ca8c091c0ec1b048a3a71c849a",
+   "go_version": "go1.27.3",
+   "has_expr_lang": true,
+   "main_module": "github.com/coredns/coredns@v0.0.0-20261021021732-a6fde3fe339c",
+   "sha256": "190dccd1d78f0f9df015076457c88cf3e92600667523282de942caaba86d2f59"
+  },
+  "unbound": {
+   "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+   "sha256": "86b0ed770ea6726bb4573f13c45f29331a4730216e8d54d9194d52ad8cdc2b6b"
+  }
+ },
+ "calls": [
+  {
+   "arguments": {
+    "detail": "complete",
+    "path": "/root/dnsrel/tools/bin/coredns"
+   },
+   "evidence_id": "ev_1b138d4b18084d30e60ada6768b337019b2791ca8c091c0ec1b048a3a71c849a",
+   "is_error": false,
+   "label": "10-coredns-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/unbound"
+   },
+   "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+   "is_error": false,
+   "label": "11-unbound-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "detail": "complete",
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_157cbeb48f4415a02b23946858a215151140d460ff9e8f7469af4782fadab343",
+   "is_error": false,
+   "label": "12-pcap-summary",
+   "tool": "inspect_pcap_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 5301 && (dns.qry.name == \"intranet.corp.example\" || dns.qry.name == \"git.corp.example\")",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_18861cb3b833e409e5916884afe51f69a53bc977592fc725b079cbbd0179870a",
+   "is_error": false,
+   "label": "20-coredns-view",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 5320 && dns.qry.name == \"api.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_83ea1cff7b41be2b8d2054795cd6bbd3ca0d4d8ae7a172a0f52c853a44b2530f",
+   "is_error": false,
+   "label": "30-order-coredns",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 5310 && dns.qry.name == \"api.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_96768eb61a565e4f0aaac3a9f66d5a2c833f9935ad860f53f0e8b64816bda2c6",
+   "is_error": false,
+   "label": "30-order-unbound",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.qry.name == \"wiki.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_276418d6546de1a56daca9c9a9b8a2b5f936e2fb0b39778bc2b219a6ad102a63",
+   "is_error": false,
+   "label": "40-wiki-all",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.qry.name == \"mail.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_72ae2b6e73384abe38b9f7d5a60e1d710387a12f9d0b64b2a17c4a59c83d4c24",
+   "is_error": false,
+   "label": "41-mail-all",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 5301",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_0b748320181f4ad001ff04a225fa1a37da7d6dd55cc6461453ea0ffa2687487d",
+   "is_error": false,
+   "label": "42-authoritative-responses",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.recdesired == 0 && (udp.srcport == 5310 || udp.srcport == 5320 || udp.dstport == 5310 || udp.dstport == 5320)",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_a863a9311ef674bdb91acc4b1cdf888a87a188455f2682e621dba499872785e4",
+   "is_error": false,
+   "label": "50-snoop-rd0",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "udp.dstport == 5301 && dns.flags.response == 0 && dns.qry.name contains \"dnsrel-snoop-control\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_395ecb742fb991498659d4c6a4375fa39f1bf6744200f998a349c5a794831c96",
+   "is_error": false,
+   "label": "51-snoop-control-upstream",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && dns.qry.type == 6",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+   },
+   "evidence_id": "ev_600b0a25b3ec7d47ac848f55f2543e4f245f258ab379f9373a504767760d8c34",
+   "is_error": false,
+   "label": "60-soa-serials",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "answer_order": {
+   "observed": {
+    "coredns": {
+     "distinct_orders": [
+      "10.10.0.41,10.10.0.42,10.10.0.43"
+     ],
+     "distinct_sets": [
+      "10.10.0.41,10.10.0.42,10.10.0.43"
+     ],
+     "responses": 9,
+     "sequence": [
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.41,10.10.0.42,10.10.0.43"
+     ]
+    },
+    "unbound": {
+     "distinct_orders": [
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.42,10.10.0.43,10.10.0.41",
+      "10.10.0.43,10.10.0.41,10.10.0.42"
+     ],
+     "distinct_sets": [
+      "10.10.0.41,10.10.0.42,10.10.0.43"
+     ],
+     "responses": 9,
+     "sequence": [
+      "10.10.0.42,10.10.0.43,10.10.0.41",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.43,10.10.0.41,10.10.0.42",
+      "10.10.0.43,10.10.0.41,10.10.0.42",
+      "10.10.0.41,10.10.0.42,10.10.0.43",
+      "10.10.0.42,10.10.0.43,10.10.0.41",
+      "10.10.0.43,10.10.0.41,10.10.0.42",
+      "10.10.0.42,10.10.0.43,10.10.0.41",
+      "10.10.0.43,10.10.0.41,10.10.0.42"
+     ]
+    }
+   },
+   "question": "Does each resolver keep a stable order for a multi-record answer across repeated queries?"
+  },
+  "coredns_view_by_client": {
+   "observed": {
+    "127.0.0.1": {
+     "git.corp.example": [
+      "10.10.0.30"
+     ],
+     "intranet.corp.example": [
+      "10.10.0.20"
+     ]
+    },
+    "127.0.0.2": {
+     "git.corp.example": [
+      "10.99.0.30"
+     ],
+     "intranet.corp.example": [
+      "172.16.0.20"
+     ]
+    }
+   },
+   "question": "With the CoreDNS view plugin, does the answer depend on the querying client's address?",
+   "responses": 10
+  },
+  "published_ttls": {
+   "mail.corp.example": 10,
+   "wiki.corp.example": 20
+  },
+  "snoop_rd0": {
+   "control_names_forwarded_upstream": [
+    [
+     "127.0.0.1",
+     "dnsrel-snoop-control-3ccb4f54.corp.example"
+    ]
+   ],
+   "question": "Can RD=0 queries show what each resolver has cached?",
+   "responses": {
+    "coredns": {
+     "127.0.0.1": [
+      {
+       "a": [
+        "10.10.0.51"
+       ],
+       "control": false,
+       "qname": "wiki.corp.example",
+       "ra": false,
+       "rcode": "0"
+      },
+      {
+       "a": [
+        "10.10.0.30"
+       ],
+       "control": false,
+       "qname": "git.corp.example",
+       "ra": false,
+       "rcode": "0"
+      },
+      {
+       "a": [
+        "10.10.0.60"
+       ],
+       "control": false,
+       "qname": "printer.corp.example",
+       "ra": false,
+       "rcode": "0"
+      },
+      {
+       "a": [],
+       "control": false,
+       "qname": "nosuch.corp.example",
+       "ra": false,
+       "rcode": "3"
+      },
+      {
+       "a": [],
+       "control": true,
+       "qname": "dnsrel-snoop-control-3ccb4f54.corp.example",
+       "ra": false,
+       "rcode": "3"
+      }
+     ]
+    },
+    "unbound": {
+     "127.0.0.1": [
+      {
+       "a": [],
+       "control": false,
+       "qname": "wiki.corp.example",
+       "ra": true,
+       "rcode": "5"
+      },
+      {
+       "a": [],
+       "control": false,
+       "qname": "git.corp.example",
+       "ra": true,
+       "rcode": "5"
+      },
+      {
+       "a": [],
+       "control": false,
+       "qname": "printer.corp.example",
+       "ra": true,
+       "rcode": "5"
+      },
+      {
+       "a": [],
+       "control": false,
+       "qname": "nosuch.corp.example",
+       "ra": true,
+       "rcode": "5"
+      },
+      {
+       "a": [],
+       "control": true,
+       "qname": "dnsrel-snoop-control-bffbb795.corp.example",
+       "ra": true,
+       "rcode": "5"
+      }
+     ],
+     "127.0.0.3": [
+      {
+       "a": [],
+       "control": false,
+       "qname": "printer.corp.example",
+       "ra": true,
+       "rcode": "2"
+      },
+      {
+       "a": [],
+       "control": false,
+       "qname": "nosuch.corp.example",
+       "ra": true,
+       "rcode": "2"
+      },
+      {
+       "a": [],
+       "control": true,
+       "qname": "dnsrel-snoop-control-46bf4fbc.corp.example",
+       "ra": true,
+       "rcode": "2"
+      }
+     ]
+    }
+   }
+  },
+  "soa_serials": {
+   "authoritative->127.0.0.1": [
+    2026121202
+   ],
+   "authoritative->127.0.0.2": [
+    2026120802
+   ],
+   "coredns(office)": [
+    2026121202
+   ],
+   "unbound(vpn)": [
+    2026120802
+   ]
+  },
+  "stale_ttl_upstream_down": {
+   "authoritative_last_packet_epoch": 1797040451.746133,
+   "observed": {
+    "coredns": {
+     "answers": [
+      "10.10.0.51",
+      "10.10.0.80"
+     ],
+     "responses": 6,
+     "ttls": [
+      0
+     ]
+    },
+    "unbound": {
+     "answers": [
+      "10.10.0.51",
+      "10.10.0.80"
+     ],
+     "responses": 6,
+     "ttls": [
+      30
+     ]
+    }
+   },
+   "question": "When the upstream is unreachable after expiry, what TTL does each resolver put on the stale answer?"
+  },
+  "unbound_change_sequence": {
+   "client_responses": [
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040409.131,
+     "ttl": 20
+    },
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040411.655,
+     "ttl": 18
+    },
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040416.665,
+     "ttl": 13
+    },
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040421.674,
+     "ttl": 8
+    },
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040426.684,
+     "ttl": 3
+    },
+    {
+     "a": [
+      "10.10.0.50"
+     ],
+     "t": 1797040431.699,
+     "ttl": 30
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040436.709,
+     "ttl": 15
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040441.719,
+     "ttl": 10
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040446.729,
+     "ttl": 5
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040451.739,
+     "ttl": 0
+    },
+    {
+     "a": [],
+     "t": 1797040451.749,
+     "ttl": null
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040451.752,
+     "ttl": 0
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040476.767,
+     "ttl": 30
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040479.777,
+     "ttl": 30
+    },
+    {
+     "a": [
+      "10.10.0.51"
+     ],
+     "t": 1797040482.786,
+     "ttl": 30
+    }
+   ],
+   "first_new_answer": {
+    "a": [
+     "10.10.0.51"
+    ],
+    "t": 1797040436.709,
+    "ttl": 15
+   },
+   "last_old_answer": {
+    "a": [
+     "10.10.0.50"
+    ],
+    "t": 1797040431.699,
+    "ttl": 30
+   },
+   "question": "After a cached record expires and the source has changed, what does Unbound return next, and with what TTL?",
+   "upstream_queries_from_unbound": [
+    {
+     "from": "127.0.0.2",
+     "t": 1797040409.131
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040431.699
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040476.767
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040476.817
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040476.869
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040476.97
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040477.07
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040477.274
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040477.475
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040477.876
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040478.28
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040479.081
+    },
+    {
+     "from": "127.0.0.2",
+     "t": 1797040482.786
+    }
+   ]
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

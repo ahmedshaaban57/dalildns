@@ -1,0 +1,253 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_157cbeb48f4415a02b23946858a215151140d460ff9e8f7469af4782fadab343\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"228c54660b3ebf79c2ecdfb6dfcb89c9d070a2d27772634bf337bd8171f97a88\",\"selection\":null,\"format\":\"file\",\"architecture\":null},\"name\":\"lab.pcap\",\"local_path\":\"/root/dnsrel/evidence/lab-run/lab.pcap\"},\"provider\":{\"id\":\"pcap\",\"name\":\"Packet capture analysis\",\"version\":\"TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_pcap_capture\",\"parameters\":{\"path\":\"/root/dnsrel/evidence/lab-run/lab.pcap\"},\"raw_result\":null,\"normalized_result\":{\"client\":{\"tshark_command\":\"/usr/bin/tshark\",\"tshark_source\":\"path\",\"tshark_version\":\"TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\",\"tshark_resolved_path\":\"/usr/bin/tshark\",\"tshark_sha256\":\"1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668\",\"tshark_identity_status\":\"verified\",\"capinfos_command\":\"/usr/bin/capinfos\",\"capinfos_source\":\"path\",\"capinfos_version\":\"Capinfos (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\",\"capinfos_resolved_path\":\"/usr/bin/capinfos\",\"capinfos_sha256\":\"efa5c97f5b991bf29700e8cb285eb178a7dd406a0d5a82229a899bb5d485caeb\",\"capinfos_identity_status\":\"verified\"},\"target\":{\"path\":\"/root/dnsrel/evidence/lab-run/lab.pcap\",\"bytes\":49640,\"sha256\":\"228c54660b3ebf79c2ecdfb6dfcb89c9d070a2d27772634bf337bd8171f97a88\"},\"file_type\":\"pcap\",\"encapsulation\":\"ether\",\"packet_count\":403,\"capture_start\":\"2026-12-12T01:53:29.117510Z\",\"capture_end\":\"2026-12-12T01:54:42.786090Z\",\"capture_duration_seconds\":73.66858,\"snapshot_length\":262144,\"endpoints\":[{\"address\":\"127.0.0.1\",\"port\":null,\"packet_count\":403},{\"address\":\"127.0.0.2\",\"port\":null,\"packet_count\":58},{\"address\":\"127.0.0.3\",\"port\":null,\"packet_count\":10}],\"endpoint_count\":3,\"dns_queries\":[{\"query\":\"intranet.corp.example\",\"query_labels_hex\":[\"696e7472616e6574\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.20\",\"172.16.0.20\"],\"response_address_count\":2},{\"query\":\"git.corp.example\",\"query_labels_hex\":[\"676974\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.30\",\"10.99.0.30\"],\"response_address_count\":2},{\"query\":\"wiki.corp.example\",\"query_labels_hex\":[\"77696b69\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.50\",\"10.10.0.51\"],\"response_address_count\":2},{\"query\":\"api.corp.example\",\"query_labels_hex\":[\"617069\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.41\",\"10.10.0.42\",\"10.10.0.43\"],\"response_address_count\":3},{\"query\":\"printer.corp.example\",\"query_labels_hex\":[\"7072696e746572\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.60\"],\"response_address_count\":1},{\"query\":\"mail.corp.example\",\"query_labels_hex\":[\"6d61696c\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[\"10.10.0.80\"],\"response_address_count\":1},{\"query\":\"corp.example\",\"query_labels_hex\":[\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[],\"response_address_count\":0},{\"query\":\"nosuch.corp.example\",\"query_labels_hex\":[\"6e6f73756368\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[],\"response_address_count\":0},{\"query\":\"dnsrel-snoop-control-3ccb4f54.corp.example\",\"query_labels_hex\":[\"646e7372656c2d736e6f6f702d636f6e74726f6c2d3363636234663534\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[],\"response_address_count\":0},{\"query\":\"dnsrel-snoop-control-bffbb795.corp.example\",\"query_labels_hex\":[\"646e7372656c2d736e6f6f702d636f6e74726f6c2d6266666262373935\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[],\"response_address_count\":0},{\"query\":\"dnsrel-snoop-control-46bf4fbc.corp.example\",\"query_labels_hex\":[\"646e7372656c2d736e6f6f702d636f6e74726f6c2d3436626634666263\",\"636f7270\",\"6578616d706c65\"],\"response_addresses\":[],\"response_address_count\":0}],\"dns_query_count\":11,\"tls_sni_values\":[],\"tls_sni_count\":0,\"protocol_distribution\":[{\"protocol\":\"eth:ethertype:ip:udp:dns\",\"packet_count\":390},{\"protocol\":\"eth:ethertype:ip:udp:data\",\"packet_count\":13}],\"protocol_count\":2,\"http_request_uris\":[],\"http_request_uri_count\":0,\"http_uri_redaction_count\":0,\"unattributed_dns_addresses\":[],\"unattributed_dns_address_count\":0,\"unattributed_dns_packet_count\":0,\"coverage\":\"complete\",\"diagnostics\":{\"capinfos_stderr\":\"\",\"tshark_stderr\":\"Running as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\\nRunning as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\"}},\"confidence\":\"derived\",\"authority\":\"historical-reference\",\"environment\":null,\"limitations\":[\"Linux prlimit preserves stricter inherited ceilings: 1073741824 bytes of per-process address space, 67108864 bytes per file and 300 CPU seconds; core dumps are disabled. These are not aggregate machine quotas.\",\"Both tools read one owned snapshot; target identity comes from its admitted source descriptor\",\"DNS address attribution requires one wire-identified question in one decoded DNS message; declared truncation marks coverage partial. Only matching answer owners or unambiguous answer-section CNAME chains are associated. Authority, additional, unrelated and ambiguous addresses are retained separately as unattributed; these packet-local relationships do not prove final resolution\",\"Only bytes present in the saved capture are examined; encryption and capture truncation can hide higher-level fields\",\"HTTP URI inventory examines decoded HTTP/1 and HTTP/2 request fields; HTTP/3 URI semantics are outside this profile\"],\"relationship_coverage\":null,\"locations\":[],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_157cbeb48f4415a02b23946858a215151140d460ff9e8f7469af4782fadab343",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "228c54660b3ebf79c2ecdfb6dfcb89c9d070a2d27772634bf337bd8171f97a88",
+    "selection": null,
+    "format": "file",
+    "architecture": null
+   },
+   "name": "lab.pcap",
+   "local_path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+  },
+  "provider": {
+   "id": "pcap",
+   "name": "Packet capture analysis",
+   "version": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3)."
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_pcap_capture",
+  "parameters": {
+   "path": "/root/dnsrel/evidence/lab-run/lab.pcap"
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "client": {
+    "tshark_command": "/usr/bin/tshark",
+    "tshark_source": "path",
+    "tshark_version": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).",
+    "tshark_resolved_path": "/usr/bin/tshark",
+    "tshark_sha256": "1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668",
+    "tshark_identity_status": "verified",
+    "capinfos_command": "/usr/bin/capinfos",
+    "capinfos_source": "path",
+    "capinfos_version": "Capinfos (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).",
+    "capinfos_resolved_path": "/usr/bin/capinfos",
+    "capinfos_sha256": "efa5c97f5b991bf29700e8cb285eb178a7dd406a0d5a82229a899bb5d485caeb",
+    "capinfos_identity_status": "verified"
+   },
+   "target": {
+    "path": "/root/dnsrel/evidence/lab-run/lab.pcap",
+    "bytes": 49640,
+    "sha256": "228c54660b3ebf79c2ecdfb6dfcb89c9d070a2d27772634bf337bd8171f97a88"
+   },
+   "file_type": "pcap",
+   "encapsulation": "ether",
+   "packet_count": 403,
+   "capture_start": "2026-12-12T01:53:29.117510Z",
+   "capture_end": "2026-12-12T01:54:42.786090Z",
+   "capture_duration_seconds": 73.66858,
+   "snapshot_length": 262144,
+   "endpoints": [
+    {
+     "address": "127.0.0.1",
+     "port": null,
+     "packet_count": 403
+    },
+    {
+     "address": "127.0.0.2",
+     "port": null,
+     "packet_count": 58
+    },
+    {
+     "address": "127.0.0.3",
+     "port": null,
+     "packet_count": 10
+    }
+   ],
+   "endpoint_count": 3,
+   "dns_queries": [
+    {
+     "query": "intranet.corp.example",
+     "query_labels_hex": [
+      "696e7472616e6574",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.20",
+      "172.16.0.20"
+     ],
+     "response_address_count": 2
+    },
+    {
+     "query": "git.corp.example",
+     "query_labels_hex": [
+      "676974",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.30",
+      "10.99.0.30"
+     ],
+     "response_address_count": 2
+    },
+    {
+     "query": "wiki.corp.example",
+     "query_labels_hex": [
+      "77696b69",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.50",
+      "10.10.0.51"
+     ],
+     "response_address_count": 2
+    },
+    {
+     "query": "api.corp.example",
+     "query_labels_hex": [
+      "617069",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.41",
+      "10.10.0.42",
+      "10.10.0.43"
+     ],
+     "response_address_count": 3
+    },
+    {
+     "query": "printer.corp.example",
+     "query_labels_hex": [
+      "7072696e746572",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.60"
+     ],
+     "response_address_count": 1
+    },
+    {
+     "query": "mail.corp.example",
+     "query_labels_hex": [
+      "6d61696c",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [
+      "10.10.0.80"
+     ],
+     "response_address_count": 1
+    },
+    {
+     "query": "corp.example",
+     "query_labels_hex": [
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [],
+     "response_address_count": 0
+    },
+    {
+     "query": "nosuch.corp.example",
+     "query_labels_hex": [
+      "6e6f73756368",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [],
+     "response_address_count": 0
+    },
+    {
+     "query": "dnsrel-snoop-control-3ccb4f54.corp.example",
+     "query_labels_hex": [
+      "646e7372656c2d736e6f6f702d636f6e74726f6c2d3363636234663534",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [],
+     "response_address_count": 0
+    },
+    {
+     "query": "dnsrel-snoop-control-bffbb795.corp.example",
+     "query_labels_hex": [
+      "646e7372656c2d736e6f6f702d636f6e74726f6c2d6266666262373935",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [],
+     "response_address_count": 0
+    },
+    {
+     "query": "dnsrel-snoop-control-46bf4fbc.corp.example",
+     "query_labels_hex": [
+      "646e7372656c2d736e6f6f702d636f6e74726f6c2d3436626634666263",
+      "636f7270",
+      "6578616d706c65"
+     ],
+     "response_addresses": [],
+     "response_address_count": 0
+    }
+   ],
+   "dns_query_count": 11,
+   "tls_sni_values": [],
+   "tls_sni_count": 0,
+   "protocol_distribution": [
+    {
+     "protocol": "eth:ethertype:ip:udp:dns",
+     "packet_count": 390
+    },
+    {
+     "protocol": "eth:ethertype:ip:udp:data",
+     "packet_count": 13
+    }
+   ],
+   "protocol_count": 2,
+   "http_request_uris": [],
+   "http_request_uri_count": 0,
+   "http_uri_redaction_count": 0,
+   "unattributed_dns_addresses": [],
+   "unattributed_dns_address_count": 0,
+   "unattributed_dns_packet_count": 0,
+   "coverage": "complete",
+   "diagnostics": {
+    "capinfos_stderr": "",
+    "tshark_stderr": "Running as user \"root\" and group \"root\". This could be dangerous.\n\nRunning as user \"root\" and group \"root\". This could be dangerous.\n"
+   }
+  },
+  "confidence": "derived",
+  "authority": "historical-reference",
+  "environment": null,
+  "limitations": [
+   "Linux prlimit preserves stricter inherited ceilings: 1073741824 bytes of per-process address space, 67108864 bytes per file and 300 CPU seconds; core dumps are disabled. These are not aggregate machine quotas.",
+   "Both tools read one owned snapshot; target identity comes from its admitted source descriptor",
+   "DNS address attribution requires one wire-identified question in one decoded DNS message; declared truncation marks coverage partial. Only matching answer owners or unambiguous answer-section CNAME chains are associated. Authority, additional, unrelated and ambiguous addresses are retained separately as unattributed; these packet-local relationships do not prove final resolution",
+   "Only bytes present in the saved capture are examined; encryption and capture truncation can hide higher-level fields",
+   "HTTP URI inventory examines decoded HTTP/1 and HTTP/2 request fields; HTTP/3 URI semantics are outside this profile"
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+ }
+}

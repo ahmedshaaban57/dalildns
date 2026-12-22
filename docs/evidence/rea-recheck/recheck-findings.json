@@ -1,0 +1,184 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "arguments": [
+     "/root/dnsrel/tools/upstream/respdiff/diffrepro.py",
+     "-c",
+     "/root/dnsrel/out/recheck/work/respdiff/respdiff.cfg",
+     "/root/dnsrel/out/recheck/work/respdiff/env"
+    ],
+    "executable": "/root/dnsrel/tools/upstream/respdiff/.venv/bin/python",
+    "idle_timeout_ms": 30000,
+    "terminal": {
+     "columns": 160,
+     "rows": 60,
+     "scrollback": 1000
+    },
+    "timeout_ms": 60000,
+    "working_directory": "/root/dnsrel/tools/upstream/respdiff"
+   },
+   "evidence_id": "ev_ecd12b13c30b04359c98f2e17f0604b90ae0349e2c18a66415c9ffade7ccf381",
+   "is_error": false,
+   "label": "100-respdiff-diffrepro",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "/root/dnsrel/tools/upstream/respdiff/diffsum.py",
+     "-c",
+     "/root/dnsrel/out/recheck/work/respdiff/respdiff.cfg",
+     "/root/dnsrel/out/recheck/work/respdiff/env"
+    ],
+    "executable": "/root/dnsrel/tools/upstream/respdiff/.venv/bin/python",
+    "idle_timeout_ms": 30000,
+    "terminal": {
+     "columns": 160,
+     "rows": 60,
+     "scrollback": 1000
+    },
+    "timeout_ms": 60000,
+    "working_directory": "/root/dnsrel/tools/upstream/respdiff"
+   },
+   "evidence_id": "ev_b6c8802b75e959f5e15155a80f0c159bc7f0cbd91dddc99e525c24271b8fde8a",
+   "is_error": false,
+   "label": "101-respdiff-diffsum-after-repro",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns && (udp.port == 5341 || udp.port == 5342)",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/out/recheck/recheck.pcap"
+   },
+   "evidence_id": "ev_ce94681be2cce2d105b4acb097400dc9d76e602ac8e0818ce828a34f51919d0d",
+   "is_error": false,
+   "label": "102-recheck-vpn-answers",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "answers_per_tool": {
+   "evidence_id": "ev_ce94681be2cce2d105b4acb097400dc9d76e602ac8e0818ce828a34f51919d0d",
+   "per_tool": {
+    "dnsrel": {
+     "office": {
+      "blip.corp.example": [
+       "10.10.0.96",
+       "10.10.0.96",
+       "10.10.0.96",
+       "10.10.0.96"
+      ],
+      "git.corp.example": [
+       "10.10.0.30",
+       "10.10.0.30",
+       "10.10.0.30",
+       "10.10.0.30"
+      ],
+      "mail.corp.example": [
+       "10.10.0.80"
+      ],
+      "pool.corp.example": [
+       "10.10.0.95",
+       "10.10.0.95",
+       "10.10.0.95",
+       "10.10.0.95"
+      ]
+     },
+     "vpn": {
+      "blip.corp.example": [
+       "10.99.0.96",
+       "10.10.0.96",
+       "10.10.0.96",
+       "10.10.0.96"
+      ],
+      "git.corp.example": [
+       "10.99.0.30",
+       "10.99.0.30",
+       "10.99.0.30",
+       "10.99.0.30"
+      ],
+      "mail.corp.example": [
+       "10.10.0.80"
+      ],
+      "pool.corp.example": [
+       "10.99.0.95",
+       "10.10.0.95",
+       "10.99.0.95",
+       "10.10.0.95"
+      ]
+     }
+    },
+    "respdiff": {
+     "office": {
+      "blip.corp.example": [
+       "10.10.0.96",
+       "10.10.0.96"
+      ],
+      "git.corp.example": [
+       "10.10.0.30",
+       "10.10.0.30"
+      ],
+      "mail.corp.example": [
+       "10.10.0.80"
+      ],
+      "pool.corp.example": [
+       "10.10.0.95",
+       "10.10.0.95"
+      ]
+     },
+     "vpn": {
+      "blip.corp.example": [
+       "10.99.0.96",
+       "10.10.0.96"
+      ],
+      "git.corp.example": [
+       "10.99.0.30",
+       "10.99.0.30"
+      ],
+      "mail.corp.example": [
+       "10.10.0.80"
+      ],
+      "pool.corp.example": [
+       "10.99.0.95",
+       "10.10.0.95"
+      ]
+     }
+    }
+   },
+   "question": "How often did each tool ask each name, and what did each resolver answer, in order?"
+  },
+  "respdiff_after_diffrepro": {
+   "diffrepro_exit": 0,
+   "diffsum_exit": 0,
+   "evidence_ids": [
+    "ev_ecd12b13c30b04359c98f2e17f0604b90ae0349e2c18a66415c9ffade7ccf381",
+    "ev_b6c8802b75e959f5e15155a80f0c159bc7f0cbd91dddc99e525c24271b8fde8a"
+   ],
+   "names_listed_in_details": [
+    "git.corp.example."
+   ],
+   "question": "After diffrepro, what does diffsum report for git (stable), pool (intermittent) and blip (one-off)?",
+   "statistics": {
+    "manually ignored": 0,
+    "not 100% reproducible": 2,
+    "target disagrees": 1,
+    "upstream unstable": 0
+   }
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

@@ -1,0 +1,372 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 180, from 2026-12-14 19:12:56 to 2026-12-14 19:13:25 (UTC)
+Vantage points:
+  - blocky   (not described in policy)
+             resolver 127.0.0.62:53, 24 observations, 0 timeouts
+  - dnsmasq  (not described in policy)
+             resolver 127.0.0.52:53, 24 observations, 0 timeouts
+  - member-a (not described in policy)
+             resolver 127.0.0.42:53, 24 observations, 0 timeouts
+
+SUMMARY
+  #  SEVERITY  FINDING                      NAME                TYPE  VANTAGES
+  1  HIGH      UNEXPECTED_DIFFERENCE        pool.corp.example.  A     dnsmasq vs member-a
+  2  MEDIUM    INTERMITTENT_DIFFERENCE      pool.corp.example.  A     blocky vs dnsmasq
+  3  LOW       RESOLVED_STALE_CACHE_LIKELY  pool.corp.example.  A     blocky vs member-a
+  4  OK        MATCH                        same.corp.example.  A     blocky vs dnsmasq
+  5  OK        MATCH                        same.corp.example.  A     blocky vs member-a
+  6  OK        MATCH                        same.corp.example.  A     dnsmasq vs member-a
+
+------------------------------------------------------------------------------
+1. [HIGH] UNEXPECTED_DIFFERENCE  pool.corp.example. A  (dnsmasq vs member-a)
+------------------------------------------------------------------------------
+dnsmasq returns 10.99.0.95 but member-a returns 10.10.0.95, and no
+split-horizon declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-14 19:12:56  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-14 19:12:59  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-14 19:12:59  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:02  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:02  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:04  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-14 19:13:04  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:07  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-14 19:13:07  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:09  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-14 19:13:09  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:12  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-14 19:13:12  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:15  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:15  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:17  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:17  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-14 19:13:20  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:20  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:22  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-14 19:13:22  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:25  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-14 19:13:25  dnsmasq   127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+
+How answers and TTLs changed over time:
+  - dnsmasq: 10.99.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1, 19:13:02Z ttl=1,
+    19:13:04Z ttl=1, 19:13:07Z ttl=1, 19:13:09Z ttl=1, 19:13:12Z ttl=1,
+    19:13:15Z ttl=1, 19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1,
+    19:13:25Z ttl=1] — re-fetched after expiry at 19:12:57Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:00Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:03Z (TTL reset to 1); re-fetched after expiry at 19:13:05Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:08Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:10Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:13Z (TTL reset to 1); re-fetched after expiry at 19:13:16Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:18Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:21Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:23Z (TTL reset to 1)
+  - member-a: 10.10.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1, 19:13:02Z ttl=1,
+    19:13:04Z ttl=1, 19:13:07Z ttl=1, 19:13:09Z ttl=1, 19:13:12Z ttl=1,
+    19:13:15Z ttl=1, 19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1,
+    19:13:25Z ttl=1] — re-fetched after expiry at 19:12:57Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:00Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:03Z (TTL reset to 1); re-fetched after expiry at 19:13:05Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:08Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:10Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:13Z (TTL reset to 1); re-fetched after expiry at 19:13:16Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:18Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:21Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:23Z (TTL reset to 1)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - dnsmasq kept returning 10.99.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 19:13:22Z with TTL 1s expired at
+    19:13:23Z; at 19:13:25Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - member-a kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 19:13:22Z with TTL 1s expired at
+    19:13:23Z; at 19:13:25Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): dnsmasq: 10.99.0.95
+    ×4 | member-a: 10.10.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Intermittent: the difference came back in 1 of 3 immediate re-asks. Some
+queries get the other answer, so some clients fail some of the time.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  1.0ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-14 19:12:59  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:12:59  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:02  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:02  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-14 19:13:04  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-14 19:13:04  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:07  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:07  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:09  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-14 19:13:09  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:12  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-14 19:13:12  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.3ms
+  2026-12-14 19:13:15  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:15  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-14 19:13:17  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:17  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:13:20  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+  2026-12-14 19:13:20  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:13:22  blocky   127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  1.0ms
+  2026-12-14 19:13:22  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:25  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-14 19:13:25  dnsmasq  127.0.0.52:53  NOERROR  answer   10.99.0.95 (1)  0.4ms
+
+How answers and TTLs changed over time:
+  - blocky: 10.99.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1] — re-fetched after
+    expiry at 19:12:57Z (TTL reset to 1) ⇒ 10.10.0.95 [19:13:02Z ttl=1,
+    19:13:04Z ttl=1] — re-fetched after expiry at 19:13:03Z (TTL reset to 1) ⇒
+    10.99.0.95 [19:13:07Z ttl=1, 19:13:09Z ttl=1] — re-fetched after expiry at
+    19:13:08Z (TTL reset to 1) ⇒ 10.10.0.95 [19:13:12Z ttl=1, 19:13:15Z ttl=1]
+    — re-fetched after expiry at 19:13:13Z (TTL reset to 1) ⇒ 10.99.0.95
+    [19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1] — re-fetched after
+    expiry at 19:13:18Z (TTL reset to 1); re-fetched after expiry at 19:13:21Z
+    (TTL reset to 1) ⇒ 10.10.0.95 [19:13:25Z ttl=1]
+  - dnsmasq: 10.99.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1, 19:13:02Z ttl=1,
+    19:13:04Z ttl=1, 19:13:07Z ttl=1, 19:13:09Z ttl=1, 19:13:12Z ttl=1,
+    19:13:15Z ttl=1, 19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1,
+    19:13:25Z ttl=1] — re-fetched after expiry at 19:12:57Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:00Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:03Z (TTL reset to 1); re-fetched after expiry at 19:13:05Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:08Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:10Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:13Z (TTL reset to 1); re-fetched after expiry at 19:13:16Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:18Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:21Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:23Z (TTL reset to 1)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - blocky has a single observation of 10.10.0.95 (TTL 1). One TTL value
+    cannot distinguish a cached answer from configured data; re-probe after
+    19:13:26Z.
+  - dnsmasq kept returning 10.99.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 19:13:22Z with TTL 1s expired at
+    19:13:23Z; at 19:13:25Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 1/3. Answers seen (first query + re-asks): blocky: 10.10.0.95
+    ×2; 10.99.0.95 ×2 | dnsmasq: 10.99.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - Look for a resolver pool or anycast group behind this address where
+    members disagree; probe each member directly with dnsrel probe.
+  - Do not treat this as noise: a tool that keeps only fully reproducible
+    differences (respdiff diffsum's default) hides it.
+
+------------------------------------------------------------------------------
+3. [LOW] RESOLVED_STALE_CACHE_LIKELY  pool.corp.example. A  (blocky vs member-a)
+------------------------------------------------------------------------------
+blocky returned 10.99.0.95 while member-a returned 10.10.0.95, until
+19:13:25Z; since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  1.0ms
+  2026-12-14 19:12:56  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-14 19:12:59  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:12:59  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-14 19:13:02  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:02  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-14 19:13:04  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-14 19:13:04  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-14 19:13:07  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-14 19:13:07  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.6ms
+  2026-12-14 19:13:09  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-14 19:13:09  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-14 19:13:12  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-14 19:13:12  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-14 19:13:15  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:15  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-14 19:13:17  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-14 19:13:17  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:13:20  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-14 19:13:20  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-14 19:13:22  blocky    127.0.0.62:53  NOERROR  answer   10.99.0.95 (1)  1.0ms
+  2026-12-14 19:13:22  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-14 19:13:25  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-14 19:13:25  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+How answers and TTLs changed over time:
+  - blocky: 10.99.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1] — re-fetched after
+    expiry at 19:12:57Z (TTL reset to 1) ⇒ 10.10.0.95 [19:13:02Z ttl=1,
+    19:13:04Z ttl=1] — re-fetched after expiry at 19:13:03Z (TTL reset to 1) ⇒
+    10.99.0.95 [19:13:07Z ttl=1, 19:13:09Z ttl=1] — re-fetched after expiry at
+    19:13:08Z (TTL reset to 1) ⇒ 10.10.0.95 [19:13:12Z ttl=1, 19:13:15Z ttl=1]
+    — re-fetched after expiry at 19:13:13Z (TTL reset to 1) ⇒ 10.99.0.95
+    [19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1] — re-fetched after
+    expiry at 19:13:18Z (TTL reset to 1); re-fetched after expiry at 19:13:21Z
+    (TTL reset to 1) ⇒ 10.10.0.95 [19:13:25Z ttl=1]
+  - member-a: 10.10.0.95 [19:12:56Z ttl=1, 19:12:59Z ttl=1, 19:13:02Z ttl=1,
+    19:13:04Z ttl=1, 19:13:07Z ttl=1, 19:13:09Z ttl=1, 19:13:12Z ttl=1,
+    19:13:15Z ttl=1, 19:13:17Z ttl=1, 19:13:20Z ttl=1, 19:13:22Z ttl=1,
+    19:13:25Z ttl=1] — re-fetched after expiry at 19:12:57Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:00Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:03Z (TTL reset to 1); re-fetched after expiry at 19:13:05Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:08Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:10Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:13Z (TTL reset to 1); re-fetched after expiry at 19:13:16Z
+    (TTL reset to 1); re-fetched after expiry at 19:13:18Z (TTL reset to 1);
+    re-fetched after expiry at 19:13:21Z (TTL reset to 1); re-fetched after
+    expiry at 19:13:23Z (TTL reset to 1)
+
+Interpretation:
+  - The old answer was observed fresh 3 times and its TTL counted down in step
+    with the clock (1s at 19:13:17Z to 1s at 19:13:22Z), so the resolver was
+    serving one stored copy.
+  - That countdown predicts the copy would expire at 19:13:23Z.
+  - The new answer was first seen at 19:13:25Z, after the predicted expiry,
+    with TTL 1s.
+  - This sequence is consistent with a stale cache entry that expired and was
+    re-fetched. It is strong circumstantial evidence, not proof: a
+    configuration change made at the same moment would look identical from
+    outside. The next steps below can settle it.
+
+Next steps:
+  - To confirm caching: on blocky's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask blocky's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+4. [OK] MATCH  same.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:59  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:12:59  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:02  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-14 19:13:02  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-14 19:13:04  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-14 19:13:04  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:07  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:07  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:09  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-14 19:13:09  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:12  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:12  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:15  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:15  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:17  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:17  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:20  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:20  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:22  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:13:22  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:25  blocky   127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.1ms
+  2026-12-14 19:13:25  dnsmasq  127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+
+------------------------------------------------------------------------------
+5. [OK] MATCH  same.corp.example. A  (blocky vs member-a)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:56  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:59  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:12:59  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:02  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-14 19:13:02  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:04  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-14 19:13:04  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:07  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:07  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:09  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-14 19:13:09  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-14 19:13:12  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:12  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:15  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:15  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:17  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:17  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-14 19:13:20  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:20  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-14 19:13:22  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:13:22  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:25  blocky    127.0.0.62:53  NOERROR  answer   10.10.0.97 (1)  1.1ms
+  2026-12-14 19:13:25  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+
+------------------------------------------------------------------------------
+6. [OK] MATCH  same.corp.example. A  (dnsmasq vs member-a)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-14 19:12:56  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:56  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  1.0ms
+  2026-12-14 19:12:59  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:12:59  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:02  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:02  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-14 19:13:04  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:04  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:07  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:07  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:09  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-14 19:13:09  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:12  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:12  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:15  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-14 19:13:15  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:17  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-14 19:13:17  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-14 19:13:20  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-14 19:13:20  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:22  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-14 19:13:22  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-14 19:13:25  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-14 19:13:25  dnsmasq   127.0.0.52:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

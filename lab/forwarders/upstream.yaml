@@ -1,0 +1,32 @@
+# Simulated upstreams for the forwarders lab (loopback only, no public DNS).
+#   127.0.0.40  CNAME-last upstream (the order 1.1.1.1 sent on 8 Jan 2026)
+#   127.0.0.42  pool member A, 127.0.0.43 pool member B: they disagree on
+#               pool.corp.example (TTL 1) and agree on same.corp.example.
+zone: corp.example.
+start: 2026-12-14T09:00:00Z
+queries:
+  - {name: app.corp.example, type: A}
+resolvers:
+  - vantage: reordering
+    listen: 127.0.0.40:53
+    cname_order: last
+    serial: 2026121401
+    records:
+      - {name: app.corp.example, type: CNAME, ttl: 300, data: app-lb.corp.example.}
+      - {name: app-lb.corp.example, type: A, ttl: 300, data: 10.10.0.80}
+      - {name: app-lb.corp.example, type: A, ttl: 300, data: 10.10.0.81}
+      - {name: chain.corp.example, type: CNAME, ttl: 300, data: hop.corp.example.}
+      - {name: hop.corp.example, type: CNAME, ttl: 300, data: app-lb.corp.example.}
+      - {name: direct.corp.example, type: A, ttl: 300, data: 10.10.0.90}
+  - vantage: pool-a
+    listen: 127.0.0.42:53
+    serial: 2026121401
+    records:
+      - {name: pool.corp.example, type: A, ttl: 1, data: 10.10.0.95}
+      - {name: same.corp.example, type: A, ttl: 1, data: 10.10.0.97}
+  - vantage: pool-b
+    listen: 127.0.0.43:53
+    serial: 2026121401
+    records:
+      - {name: pool.corp.example, type: A, ttl: 1, data: 10.99.0.95}
+      - {name: same.corp.example, type: A, ttl: 1, data: 10.10.0.97}

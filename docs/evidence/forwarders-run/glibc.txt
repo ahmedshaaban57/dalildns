@@ -1,0 +1,13 @@
+### dnsmasq 127.0.0.50 app.corp.example miss
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+### dnsmasq 127.0.0.50 app.corp.example hit
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)
+### blocky 127.0.0.60 app.corp.example miss
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+### blocky 127.0.0.60 app.corp.example hit
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2

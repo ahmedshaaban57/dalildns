@@ -1,0 +1,28 @@
+DalilDNS for Windows - read me
+==============================
+
+1. Extract the zip first
+   Right-click dnsrel-windows.zip, choose "Extract All...", then open the
+   extracted folder. It does not work from inside the zip.
+
+2. Double-click START_DNSREL.bat (or dnsrel.exe)
+   A black window opens and your browser shows the page "Is my DNS working?".
+   Pick the websites and the DNS servers to compare, then click "Check my DNS".
+   You get one answer in green, yellow or red, what each problem means and what
+   to do. The other tabs show every answer, expert details, and what the words
+   mean. The button at the top switches between Arabic and English.
+   To see what problems look like first, click "Try a practice check".
+   Close the black window to stop.
+
+3. "Windows protected your PC"
+   dnsrel.exe is not signed, so Windows SmartScreen may show this the first
+   time. Click "More info", then "Run anyway". If Windows Security asks
+   whether dnsrel may use the network, "Private networks" is enough.
+
+Nothing here changes Windows settings, installs anything or needs admin.
+To remove dnsrel, delete the folder.
+
+For experts (Command Prompt in this folder):
+   dnsrel.exe selftest     checks this computer
+   dnsrel.exe demo         offline demo with simulated servers
+   dnsrel.exe help         every command

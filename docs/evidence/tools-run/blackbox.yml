@@ -1,0 +1,64 @@
+modules:
+  dns_intranet_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "intranet.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_git_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "git.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_api_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "api.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_printer_AAAA:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "printer.corp.example"
+      query_type: "AAAA"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_big_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "big.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_mail_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "mail.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_huge_A:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: "huge.corp.example"
+      query_type: "A"
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false

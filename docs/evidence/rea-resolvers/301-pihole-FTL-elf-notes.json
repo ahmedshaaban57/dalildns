@@ -1,0 +1,271 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_8992a4e00d5ff1d2cb3173b296e25905392ec7b291c6655f8e4869883f73c751\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"8203d625fa1ee889710471b8f9b8a991fd6dddb4ca6a923d1ff43db47660865d\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"pihole-FTL\",\"local_path\":\"/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL\"},\"provider\":{\"id\":\"rea-elf-notes\",\"name\":\"REA ELF note parser\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_elf_notes\",\"parameters\":{\"path\":\"/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL\",\"max_file_bytes\":67108864,\"max_entries\":128},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL\",\"sha256\":\"8203d625fa1ee889710471b8f9b8a991fd6dddb4ca6a923d1ff43db47660865d\",\"bytes\":29536385},\"format\":\"elf64\",\"byte_order\":\"little\",\"machine\":62,\"type\":3,\"type_name\":\"shared\",\"tables\":[{\"kind\":\"program\",\"index\":5,\"name\":null,\"location\":{\"offset\":736,\"bytes\":48},\"alignment\":8},{\"kind\":\"program\",\"index\":6,\"name\":null,\"location\":{\"offset\":784,\"bytes\":36},\"alignment\":4},{\"kind\":\"section\",\"index\":1,\"name\":\".note.gnu.property\",\"location\":{\"offset\":736,\"bytes\":48},\"alignment\":8},{\"kind\":\"section\",\"index\":2,\"name\":\".note.gnu.build-id\",\"location\":{\"offset\":784,\"bytes\":36},\"alignment\":4}],\"entries\":[{\"index\":0,\"table_kind\":\"program\",\"table_index\":5,\"location\":{\"offset\":736,\"bytes\":48},\"namesz\":4,\"descsz\":32,\"type\":5,\"type_name\":\"gnu_property\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":752,\"bytes\":32},\"bytes\":32,\"sha256\":\"9dd21f9ee516087bc43c674452b2cc7a6fe5b4ab6e02b967c4baf97319125036\",\"hex\":\"010001c0040000000b00000000000000020001c0040000000300000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":1,\"table_kind\":\"program\",\"table_index\":6,\"location\":{\"offset\":784,\"bytes\":36},\"namesz\":4,\"descsz\":20,\"type\":3,\"type_name\":\"gnu_build_id\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":800,\"bytes\":20},\"bytes\":20,\"sha256\":\"eaf50f377676fab5758c87cc62ab89ecb8094e848fc7422333c3805607f1d26a\",\"hex\":\"56ea379cac28421efc7ce96671786d52c5a1504a\"},\"gnu\":{\"build_id_hex\":\"56ea379cac28421efc7ce96671786d52c5a1504a\",\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":2,\"table_kind\":\"section\",\"table_index\":1,\"location\":{\"offset\":736,\"bytes\":48},\"namesz\":4,\"descsz\":32,\"type\":5,\"type_name\":\"gnu_property\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":752,\"bytes\":32},\"bytes\":32,\"sha256\":\"9dd21f9ee516087bc43c674452b2cc7a6fe5b4ab6e02b967c4baf97319125036\",\"hex\":\"010001c0040000000b00000000000000020001c0040000000300000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":3,\"table_kind\":\"section\",\"table_index\":2,\"location\":{\"offset\":784,\"bytes\":36},\"namesz\":4,\"descsz\":20,\"type\":3,\"type_name\":\"gnu_build_id\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":800,\"bytes\":20},\"bytes\":20,\"sha256\":\"eaf50f377676fab5758c87cc62ab89ecb8094e848fc7422333c3805607f1d26a\",\"hex\":\"56ea379cac28421efc7ce96671786d52c5a1504a\"},\"gnu\":{\"build_id_hex\":\"56ea379cac28421efc7ce96671786d52c5a1504a\",\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null}],\"coverage\":{\"status\":\"complete\",\"examined_tables\":4,\"examined_entries\":4},\"limitations\":[\"This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.\",\"PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.\",\"PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL\"},{\"kind\":\"file-offset-range\",\"start\":736,\"end\":784},{\"kind\":\"file-offset-range\",\"start\":784,\"end\":820},{\"kind\":\"file-offset-range\",\"start\":736,\"end\":784},{\"kind\":\"file-offset-range\",\"start\":784,\"end\":820}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_8992a4e00d5ff1d2cb3173b296e25905392ec7b291c6655f8e4869883f73c751",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "8203d625fa1ee889710471b8f9b8a991fd6dddb4ca6a923d1ff43db47660865d",
+    "selection": null,
+    "format": "elf",
+    "architecture": "x86_64"
+   },
+   "name": "pihole-FTL",
+   "local_path": "/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL"
+  },
+  "provider": {
+   "id": "rea-elf-notes",
+   "name": "REA ELF note parser",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_elf_notes",
+  "parameters": {
+   "path": "/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL",
+   "max_file_bytes": 67108864,
+   "max_entries": 128
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL",
+    "sha256": "8203d625fa1ee889710471b8f9b8a991fd6dddb4ca6a923d1ff43db47660865d",
+    "bytes": 29536385
+   },
+   "format": "elf64",
+   "byte_order": "little",
+   "machine": 62,
+   "type": 3,
+   "type_name": "shared",
+   "tables": [
+    {
+     "kind": "program",
+     "index": 5,
+     "name": null,
+     "location": {
+      "offset": 736,
+      "bytes": 48
+     },
+     "alignment": 8
+    },
+    {
+     "kind": "program",
+     "index": 6,
+     "name": null,
+     "location": {
+      "offset": 784,
+      "bytes": 36
+     },
+     "alignment": 4
+    },
+    {
+     "kind": "section",
+     "index": 1,
+     "name": ".note.gnu.property",
+     "location": {
+      "offset": 736,
+      "bytes": 48
+     },
+     "alignment": 8
+    },
+    {
+     "kind": "section",
+     "index": 2,
+     "name": ".note.gnu.build-id",
+     "location": {
+      "offset": 784,
+      "bytes": 36
+     },
+     "alignment": 4
+    }
+   ],
+   "entries": [
+    {
+     "index": 0,
+     "table_kind": "program",
+     "table_index": 5,
+     "location": {
+      "offset": 736,
+      "bytes": 48
+     },
+     "namesz": 4,
+     "descsz": 32,
+     "type": 5,
+     "type_name": "gnu_property",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 752,
+       "bytes": 32
+      },
+      "bytes": 32,
+      "sha256": "9dd21f9ee516087bc43c674452b2cc7a6fe5b4ab6e02b967c4baf97319125036",
+      "hex": "010001c0040000000b00000000000000020001c0040000000300000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 1,
+     "table_kind": "program",
+     "table_index": 6,
+     "location": {
+      "offset": 784,
+      "bytes": 36
+     },
+     "namesz": 4,
+     "descsz": 20,
+     "type": 3,
+     "type_name": "gnu_build_id",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 800,
+       "bytes": 20
+      },
+      "bytes": 20,
+      "sha256": "eaf50f377676fab5758c87cc62ab89ecb8094e848fc7422333c3805607f1d26a",
+      "hex": "56ea379cac28421efc7ce96671786d52c5a1504a"
+     },
+     "gnu": {
+      "build_id_hex": "56ea379cac28421efc7ce96671786d52c5a1504a",
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 2,
+     "table_kind": "section",
+     "table_index": 1,
+     "location": {
+      "offset": 736,
+      "bytes": 48
+     },
+     "namesz": 4,
+     "descsz": 32,
+     "type": 5,
+     "type_name": "gnu_property",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 752,
+       "bytes": 32
+      },
+      "bytes": 32,
+      "sha256": "9dd21f9ee516087bc43c674452b2cc7a6fe5b4ab6e02b967c4baf97319125036",
+      "hex": "010001c0040000000b00000000000000020001c0040000000300000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 3,
+     "table_kind": "section",
+     "table_index": 2,
+     "location": {
+      "offset": 784,
+      "bytes": 36
+     },
+     "namesz": 4,
+     "descsz": 20,
+     "type": 3,
+     "type_name": "gnu_build_id",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 800,
+       "bytes": 20
+      },
+      "bytes": 20,
+      "sha256": "eaf50f377676fab5758c87cc62ab89ecb8094e848fc7422333c3805607f1d26a",
+      "hex": "56ea379cac28421efc7ce96671786d52c5a1504a"
+     },
+     "gnu": {
+      "build_id_hex": "56ea379cac28421efc7ce96671786d52c5a1504a",
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    }
+   ],
+   "coverage": {
+    "status": "complete",
+    "examined_tables": 4,
+    "examined_entries": 4
+   },
+   "limitations": [
+    "This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.",
+    "PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.",
+   "PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/tools/upstream/pihole-2026.11.0/pihole-FTL"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 736,
+    "end": 784
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 784,
+    "end": 820
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 736,
+    "end": 784
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 784,
+    "end": 820
+   }
+  ],
+  "evidence_links": []
+ }
+}

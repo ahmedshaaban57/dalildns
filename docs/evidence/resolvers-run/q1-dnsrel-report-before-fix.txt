@@ -1,0 +1,860 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 36, from 2026-12-15 14:19:34 to 2026-12-15 14:19:36 (UTC)
+Vantage points:
+  - adguard  (not described in policy)
+             resolver 127.0.0.71:53, 6 observations, 0 timeouts
+  - bind     (not described in policy)
+             resolver 127.0.0.73:53, 6 observations, 0 timeouts
+  - direct   (not described in policy)
+             resolver 127.0.0.40:53, 6 observations, 0 timeouts
+  - knot     (not described in policy)
+             resolver 127.0.0.72:53, 6 observations, 0 timeouts
+  - pihole   (not described in policy)
+             resolver 127.0.0.70:53, 6 observations, 0 timeouts
+  - resolved (not described in policy)
+             resolver 127.0.0.53:53, 6 observations, 0 timeouts
+
+SUMMARY
+  #   SEVERITY  FINDING           NAME                  TYPE  VANTAGES
+  1   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     adguard vs bind
+  2   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     adguard vs direct
+  3   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     adguard vs knot
+  4   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     adguard vs pihole
+  5   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     adguard vs resolved
+  6   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     bind vs direct
+  7   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     bind vs pihole
+  8   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     direct vs knot
+  9   HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     direct vs pihole
+  10  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     direct vs resolved
+  11  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     knot vs pihole
+  12  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     pihole vs resolved
+  13  INFO      ORDER_ONLY        chain.corp.example.   A     bind vs knot
+  14  INFO      ORDER_ONLY        chain.corp.example.   A     bind vs resolved
+  15  INFO      ORDER_ONLY        chain.corp.example.   A     knot vs resolved
+  16  OK        MATCH             direct.corp.example.  A     adguard vs bind
+  17  OK        MATCH             direct.corp.example.  A     adguard vs direct
+  18  OK        MATCH             direct.corp.example.  A     adguard vs knot
+  19  OK        MATCH             direct.corp.example.  A     adguard vs pihole
+  20  OK        MATCH             direct.corp.example.  A     adguard vs resolved
+  21  OK        MATCH             direct.corp.example.  A     bind vs direct
+  22  OK        MATCH             direct.corp.example.  A     bind vs knot
+  23  OK        MATCH             direct.corp.example.  A     bind vs pihole
+  24  OK        MATCH             direct.corp.example.  A     bind vs resolved
+  25  OK        MATCH             direct.corp.example.  A     direct vs knot
+  26  OK        MATCH             direct.corp.example.  A     direct vs pihole
+  27  OK        MATCH             direct.corp.example.  A     direct vs resolved
+  28  OK        MATCH             direct.corp.example.  A     knot vs pihole
+  29  OK        MATCH             direct.corp.example.  A     knot vs resolved
+  30  OK        MATCH             direct.corp.example.  A     pihole vs resolved
+
+------------------------------------------------------------------------------
+1. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Same data at both locations, but adguard returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.1ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.4ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.6ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:36Z: adguard order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; bind order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - adguard returned one stable order across 3 observations.
+  - bind returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: adguard (127.0.0.71:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+2. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+Same data at both locations, but adguard and direct returns the CNAME after
+the records it points to: glibc-based clients there (getaddrinfo) get no
+address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.1ms
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.6ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.5ms
+
+Interpretation:
+  - CNAME after the records it points to: adguard (127.0.0.71:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records; direct (127.0.0.40:53) answered in the order [A
+    app-lb.corp.example, A app-lb.corp.example, CNAME chain.corp.example,
+    CNAME hop.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. Measured in
+    the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order;
+    musl 1.2.4 (Alpine) and Go's built-in resolver still returned the
+    addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+3. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (adguard vs knot)
+------------------------------------------------------------------------------
+Same data at both locations, but adguard returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.1ms
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  1.1ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.6ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:36Z: adguard order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; knot order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - adguard returned one stable order across 3 observations.
+  - knot returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: adguard (127.0.0.71:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+4. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (adguard vs pihole)
+------------------------------------------------------------------------------
+Same data at both locations, but adguard and pihole returns the CNAME after
+the records it points to: glibc-based clients there (getaddrinfo) get no
+address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.1ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.3ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.6ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.3ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:36Z: adguard order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; pihole order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - adguard returned one stable order across 3 observations.
+  - pihole returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: adguard (127.0.0.71:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records; pihole (127.0.0.70:53) answered in the order [A
+    app-lb.corp.example, A app-lb.corp.example, CNAME chain.corp.example,
+    CNAME hop.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records (1 of 3
+    answers had this order, not the latest one: a forwarder that relays the
+    upstream's order on a cache miss and rebuilds it from cache, as dnsmasq
+    does, breaks only the first lookup after each expiry). Measured in the
+    dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order; musl
+    1.2.4 (Alpine) and Go's built-in resolver still returned the addresses. So
+    glibc-based hosts (most Debian, Ubuntu, RHEL servers and desktops) are
+    affected, Alpine containers and pure-Go services are not. A plain lookup
+    tool (dig, blackbox_exporter, respdiff) reports success. On 8 Jan 2026 the
+    same ordering from 1.1.1.1 made glibc clients fail and some Cisco switches
+    reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+5. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (adguard vs resolved)
+------------------------------------------------------------------------------
+Same data at both locations, but adguard returns the CNAME after the records
+it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.7ms
+  2026-12-15 14:19:34  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.1ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.0ms
+  2026-12-15 14:19:35  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299)  0.6ms
+  2026-12-15 14:19:36  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.5ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.6ms
+
+Interpretation:
+  - Example at 14:19:36Z: adguard order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; resolved order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - adguard returned one stable order across 3 observations.
+  - resolved returned one stable order across 3 observations.
+  - CNAME after the records it points to: adguard (127.0.0.71:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+6. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+Same data at both locations, but direct returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.4ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:36Z: bind order hop.corp.example., app-lb.corp.example.,
+    10.10.0.81, 10.10.0.80; direct order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example..
+  - bind returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - direct returned one stable order across 3 observations.
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+7. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (bind vs pihole)
+------------------------------------------------------------------------------
+Same data at both locations, but pihole returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.4ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.3ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.3ms
+
+Interpretation:
+  - Example at 14:19:34Z: bind order hop.corp.example., app-lb.corp.example.,
+    10.10.0.80, 10.10.0.81; pihole order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example..
+  - bind returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - pihole returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: pihole (127.0.0.70:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records (1 of 3 answers had this order, not the latest one: a forwarder
+    that relays the upstream's order on a cache miss and rebuilds it from
+    cache, as dnsmasq does, breaks only the first lookup after each expiry).
+    Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on
+    this order; musl 1.2.4 (Alpine) and Go's built-in resolver still returned
+    the addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+8. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (direct vs knot)
+------------------------------------------------------------------------------
+Same data at both locations, but direct returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  1.1ms
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:36Z: direct order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; knot order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - direct returned one stable order across 3 observations.
+  - knot returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+9. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (direct vs pihole)
+------------------------------------------------------------------------------
+Same data at both locations, but direct and pihole returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.3ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.3ms
+
+Interpretation:
+  - Example at 14:19:36Z: direct order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; pihole order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - direct returned one stable order across 3 observations.
+  - pihole returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records; pihole (127.0.0.70:53) answered in the order [A
+    app-lb.corp.example, A app-lb.corp.example, CNAME chain.corp.example,
+    CNAME hop.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records (1 of 3
+    answers had this order, not the latest one: a forwarder that relays the
+    upstream's order on a cache miss and rebuilds it from cache, as dnsmasq
+    does, breaks only the first lookup after each expiry). Measured in the
+    dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order; musl
+    1.2.4 (Alpine) and Go's built-in resolver still returned the addresses. So
+    glibc-based hosts (most Debian, Ubuntu, RHEL servers and desktops) are
+    affected, Alpine containers and pure-Go services are not. A plain lookup
+    tool (dig, blackbox_exporter, respdiff) reports success. On 8 Jan 2026 the
+    same ordering from 1.1.1.1 made glibc clients fail and some Cisco switches
+    reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+10. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (direct vs resolved)
+------------------------------------------------------------------------------
+Same data at both locations, but direct returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.7ms
+  2026-12-15 14:19:34  direct    127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.0ms
+  2026-12-15 14:19:35  direct    127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  direct    127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.7ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.6ms
+
+Interpretation:
+  - Example at 14:19:36Z: direct order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; resolved order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - direct returned one stable order across 3 observations.
+  - resolved returned one stable order across 3 observations.
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+11. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (knot vs pihole)
+------------------------------------------------------------------------------
+Same data at both locations, but pihole returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  1.1ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.3ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.3ms
+
+Interpretation:
+  - Example at 14:19:34Z: knot order hop.corp.example., app-lb.corp.example.,
+    10.10.0.81, 10.10.0.80; pihole order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example..
+  - knot returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - pihole returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: pihole (127.0.0.70:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records (1 of 3 answers had this order, not the latest one: a forwarder
+    that relays the upstream's order on a cache miss and rebuilds it from
+    cache, as dnsmasq does, breaks only the first lookup after each expiry).
+    Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on
+    this order; musl 1.2.4 (Alpine) and Go's built-in resolver still returned
+    the addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+12. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (pihole vs resolved)
+------------------------------------------------------------------------------
+Same data at both locations, but pihole returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.7ms
+  2026-12-15 14:19:34  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-15 14:19:35  pihole    127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.3ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.0ms
+  2026-12-15 14:19:36  pihole    127.0.0.70:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.3ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.6ms
+
+Interpretation:
+  - Example at 14:19:36Z: pihole order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80; resolved order
+    hop.corp.example., app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - pihole returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - resolved returned one stable order across 3 observations.
+  - CNAME after the records it points to: pihole (127.0.0.70:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records (1 of 3 answers had this order, not the latest one: a forwarder
+    that relays the upstream's order on a cache miss and rebuilds it from
+    cache, as dnsmasq does, breaks only the first lookup after each expiry).
+    Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on
+    this order; musl 1.2.4 (Alpine) and Go's built-in resolver still returned
+    the addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+13. [INFO] ORDER_ONLY  chain.corp.example. A  (bind vs knot)
+------------------------------------------------------------------------------
+Both locations return the same 4 records, in a different order (in 1 of 3
+paired observations).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  1.1ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.4ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+
+Interpretation:
+  - Example at 14:19:34Z: bind order hop.corp.example., app-lb.corp.example.,
+    10.10.0.80, 10.10.0.81; knot order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.81, 10.10.0.80.
+  - bind returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - knot returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - Record order within an answer carries no meaning in DNS and resolvers
+    commonly rotate it. After normalisation the answers are identical, so this
+    is not a resolution difference.
+  - It can still matter if clients always connect to the first address; if one
+    backend gets all of one location's traffic, look at client behaviour, not
+    DNS data.
+
+------------------------------------------------------------------------------
+14. [INFO] ORDER_ONLY  chain.corp.example. A  (bind vs resolved)
+------------------------------------------------------------------------------
+Both locations return the same 4 records, in a different order (in 1 of 3
+paired observations).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.7ms
+  2026-12-15 14:19:34  bind      127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.4ms
+  2026-12-15 14:19:35  bind      127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.0ms
+  2026-12-15 14:19:36  bind      127.0.0.73:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.6ms
+
+Interpretation:
+  - Example at 14:19:36Z: bind order hop.corp.example., app-lb.corp.example.,
+    10.10.0.81, 10.10.0.80; resolved order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - bind returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - resolved returned one stable order across 3 observations.
+  - Record order within an answer carries no meaning in DNS and resolvers
+    commonly rotate it. After normalisation the answers are identical, so this
+    is not a resolution difference.
+  - It can still matter if clients always connect to the first address; if one
+    backend gets all of one location's traffic, look at client behaviour, not
+    DNS data.
+
+------------------------------------------------------------------------------
+15. [INFO] ORDER_ONLY  chain.corp.example. A  (knot vs resolved)
+------------------------------------------------------------------------------
+Both locations return the same 4 records, in a different order (in 2 of 3
+paired observations).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.7ms
+  2026-12-15 14:19:34  knot      127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  1.1ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  1.0ms
+  2026-12-15 14:19:35  knot      127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.5ms
+  2026-12-15 14:19:36  knot      127.0.0.72:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.5ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300), 10.10.0.80 (300), 10.10.0.81 (300)  0.6ms
+
+Interpretation:
+  - Example at 14:19:36Z: knot order hop.corp.example., app-lb.corp.example.,
+    10.10.0.81, 10.10.0.80; resolved order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - knot returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - resolved returned one stable order across 3 observations.
+  - Record order within an answer carries no meaning in DNS and resolvers
+    commonly rotate it. After normalisation the answers are identical, so this
+    is not a resolution difference.
+  - It can still matter if clients always connect to the first address; if one
+    backend gets all of one location's traffic, look at client behaviour, not
+    DNS data.
+
+------------------------------------------------------------------------------
+16. [OK] MATCH  direct.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (300)  1.3ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (299)  0.8ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (298)  0.5ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+
+------------------------------------------------------------------------------
+17. [OK] MATCH  direct.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (300)  1.3ms
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (298)  0.5ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+18. [OK] MATCH  direct.corp.example. A  (adguard vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (300)  1.3ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (298)  0.5ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (298)  0.3ms
+
+------------------------------------------------------------------------------
+19. [OK] MATCH  direct.corp.example. A  (adguard vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (300)  1.3ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+  2026-12-15 14:19:36  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.90 (298)  0.5ms
+
+------------------------------------------------------------------------------
+20. [OK] MATCH  direct.corp.example. A  (adguard vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.6ms
+  2026-12-15 14:19:34  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.90 (300)  1.3ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.90 (298)  0.5ms
+
+------------------------------------------------------------------------------
+21. [OK] MATCH  direct.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (299)  0.8ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+22. [OK] MATCH  direct.corp.example. A  (bind vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (299)  0.8ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (298)  0.3ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+
+------------------------------------------------------------------------------
+23. [OK] MATCH  direct.corp.example. A  (bind vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-15 14:19:35  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (299)  0.8ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+  2026-12-15 14:19:36  bind     127.0.0.73:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+
+------------------------------------------------------------------------------
+24. [OK] MATCH  direct.corp.example. A  (bind vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.6ms
+  2026-12-15 14:19:34  bind      127.0.0.73:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  bind      127.0.0.73:53  NOERROR  answer   10.10.0.90 (299)  0.8ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  bind      127.0.0.73:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+
+------------------------------------------------------------------------------
+25. [OK] MATCH  direct.corp.example. A  (direct vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (298)  0.3ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+26. [OK] MATCH  direct.corp.example. A  (direct vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+  2026-12-15 14:19:36  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+27. [OK] MATCH  direct.corp.example. A  (direct vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.6ms
+  2026-12-15 14:19:34  direct    127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  direct    127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  direct    127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+28. [OK] MATCH  direct.corp.example. A  (knot vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:35  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-15 14:19:36  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+  2026-12-15 14:19:36  knot     127.0.0.72:53  NOERROR  answer   10.10.0.90 (298)  0.3ms
+
+------------------------------------------------------------------------------
+29. [OK] MATCH  direct.corp.example. A  (knot vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  knot      127.0.0.72:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.6ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  knot      127.0.0.72:53  NOERROR  answer   10.10.0.90 (299)  0.6ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  knot      127.0.0.72:53  NOERROR  answer   10.10.0.90 (298)  0.3ms
+
+------------------------------------------------------------------------------
+30. [OK] MATCH  direct.corp.example. A  (pihole vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-15 14:19:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.6ms
+  2026-12-15 14:19:34  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  1.0ms
+  2026-12-15 14:19:35  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.90 (299)  0.1ms
+  2026-12-15 14:19:36  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.90 (300)  0.7ms
+  2026-12-15 14:19:36  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.90 (298)  0.4ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

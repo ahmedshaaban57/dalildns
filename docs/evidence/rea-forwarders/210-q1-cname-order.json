@@ -1,0 +1,1982 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_4cee255323e2ca8d4959705225b6315ab0e37a38149d57882a4d4a47b60c3c3c\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"65ee31001476a50ca4733e7b1a5b783f341350e11e0c89fe9a5b136e185ffab5\",\"selection\":null,\"format\":\"file\",\"architecture\":null},\"name\":\"forwarders.pcap\",\"local_path\":\"/home/user/dns-reliability/out/forwarders/forwarders.pcap\"},\"provider\":{\"id\":\"tshark-capture\",\"name\":\"REA TShark capture adapter\",\"version\":\"tshark@4\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_packet_capture\",\"parameters\":{\"path\":\"/home/user/dns-reliability/out/forwarders/forwarders.pcap\",\"fields\":[\"frame.number\",\"frame.time_epoch\",\"ip.src\",\"ip.dst\",\"udp.dstport\",\"dns.id\",\"dns.flags.rcode\",\"dns.qry.name\",\"dns.count.answers\",\"dns.resp.type\",\"dns.resp.name\",\"dns.resp.ttl\",\"dns.a\"],\"display_filter\":\"dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1\",\"decode_as\":[],\"packet_limit\":null,\"two_pass\":true,\"match_offset\":0,\"match_limit\":null},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/out/forwarders/forwarders.pcap\",\"sha256\":\"65ee31001476a50ca4733e7b1a5b783f341350e11e0c89fe9a5b136e185ffab5\",\"bytes\":97508},\"selection\":{\"path\":\"/home/user/dns-reliability/out/forwarders/forwarders.pcap\",\"fields\":[\"frame.number\",\"frame.time_epoch\",\"ip.src\",\"ip.dst\",\"udp.dstport\",\"dns.id\",\"dns.flags.rcode\",\"dns.qry.name\",\"dns.count.answers\",\"dns.resp.type\",\"dns.resp.name\",\"dns.resp.ttl\",\"dns.a\"],\"display_filter\":\"dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1\",\"decode_as\":[],\"packet_limit\":null,\"two_pass\":true,\"match_offset\":0,\"match_limit\":null},\"packets\":[{\"frame.number\":[\"4\"],\"frame.time_epoch\":[\"1797275717.058653000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"45872\"],\"dns.id\":[\"0x0cde\"],\"dns.flags.rcode\":[\"5\"],\"dns.qry.name\":[\"example.com\"],\"dns.count.answers\":[\"0\"]},{\"frame.number\":[\"11\"],\"frame.time_epoch\":[\"1797275720.057823000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"53195\"],\"dns.id\":[\"0x54ab\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"12\"],\"frame.time_epoch\":[\"1797275720.057904000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"51691\"],\"dns.id\":[\"0xb364\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"14\"],\"frame.time_epoch\":[\"1797275720.066992000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"48710\"],\"dns.id\":[\"0xfd7e\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"5\",\"1\",\"1\"],\"dns.resp.name\":[\"app.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"17\"],\"frame.time_epoch\":[\"1797275720.076969000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"59929\"],\"dns.id\":[\"0xcf54\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"18\"],\"frame.time_epoch\":[\"1797275720.077183000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"57786\"],\"dns.id\":[\"0xcf54\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"20\"],\"frame.time_epoch\":[\"1797275720.086539000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"44306\"],\"dns.id\":[\"0x794b\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"299\",\"299\",\"299\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"32\"],\"frame.time_epoch\":[\"1797275720.151265000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"47036\"],\"dns.id\":[\"0x98b7\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"5\",\"1\",\"1\",\"41\"],\"dns.resp.name\":[\"app.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.81\",\"10.10.0.80\"]},{\"frame.number\":[\"34\"],\"frame.time_epoch\":[\"1797275720.151292000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"59472\"],\"dns.id\":[\"0x72c4\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"299\",\"299\",\"299\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"36\"],\"frame.time_epoch\":[\"1797275720.151396000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"44171\"],\"dns.id\":[\"0xaf2c\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"37\"],\"frame.time_epoch\":[\"1797275720.151424000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"44657\"],\"dns.id\":[\"0xfc09\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"38\"],\"frame.time_epoch\":[\"1797275720.151539000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"52510\"],\"dns.id\":[\"0x6bfb\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"39\"],\"frame.time_epoch\":[\"1797275720.151566000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"36580\"],\"dns.id\":[\"0xfe42\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"40\"],\"frame.time_epoch\":[\"1797275720.151588000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"40355\"],\"dns.id\":[\"0x1f05\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"41\"],\"frame.time_epoch\":[\"1797275720.151614000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"56557\"],\"dns.id\":[\"0x182a\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"42\"],\"frame.time_epoch\":[\"1797275720.151615000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"47561\"],\"dns.id\":[\"0x90c5\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"43\"],\"frame.time_epoch\":[\"1797275720.151623000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"40835\"],\"dns.id\":[\"0xb323\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"44\"],\"frame.time_epoch\":[\"1797275720.151723000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"50842\"],\"dns.id\":[\"0x90c5\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\",\"41\"],\"dns.resp.name\":[\"direct.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"45\"],\"frame.time_epoch\":[\"1797275720.151776000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"34724\"],\"dns.id\":[\"0xf4dc\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"46\"],\"frame.time_epoch\":[\"1797275720.151875000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"35197\"],\"dns.id\":[\"0xfc09\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"52\"],\"frame.time_epoch\":[\"1797275721.152757000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"38423\"],\"dns.id\":[\"0xa6f1\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"5\",\"5\",\"1\",\"1\",\"41\"],\"dns.resp.name\":[\"chain.corp.example\",\"hop.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"299\",\"299\",\"299\",\"299\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"56\"],\"frame.time_epoch\":[\"1797275721.152836000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"39284\"],\"dns.id\":[\"0x44d4\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"5\",\"1\",\"1\",\"41\"],\"dns.resp.name\":[\"app.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"299\",\"299\",\"299\"],\"dns.a\":[\"10.10.0.81\",\"10.10.0.80\"]},{\"frame.number\":[\"58\"],\"frame.time_epoch\":[\"1797275721.152905000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"45620\"],\"dns.id\":[\"0x3aa3\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\",\"41\"],\"dns.resp.name\":[\"direct.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"299\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"59\"],\"frame.time_epoch\":[\"1797275721.152951000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"44221\"],\"dns.id\":[\"0xc05a\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"60\"],\"frame.time_epoch\":[\"1797275721.153005000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"56406\"],\"dns.id\":[\"0xfcf5\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"61\"],\"frame.time_epoch\":[\"1797275721.153041000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"44992\"],\"dns.id\":[\"0xf5e9\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"62\"],\"frame.time_epoch\":[\"1797275721.153240000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"55747\"],\"dns.id\":[\"0x2561\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\",\"298\",\"298\",\"298\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"63\"],\"frame.time_epoch\":[\"1797275721.153358000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"56667\"],\"dns.id\":[\"0xd649\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\",\"41\"],\"dns.resp.name\":[\"direct.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"64\"],\"frame.time_epoch\":[\"1797275721.153420000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"55253\"],\"dns.id\":[\"0xa694\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\",\"298\",\"298\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"70\"],\"frame.time_epoch\":[\"1797275722.154268000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"60559\"],\"dns.id\":[\"0xe981\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\"],\"dns.resp.name\":[\"direct.corp.example\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"71\"],\"frame.time_epoch\":[\"1797275722.154278000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"35972\"],\"dns.id\":[\"0x2775\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"76\"],\"frame.time_epoch\":[\"1797275722.154360000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"57829\"],\"dns.id\":[\"0x81dd\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"5\",\"5\",\"1\",\"1\",\"41\"],\"dns.resp.name\":[\"chain.corp.example\",\"hop.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\",\"298\",\"298\",\"298\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"77\"],\"frame.time_epoch\":[\"1797275722.154370000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"54348\"],\"dns.id\":[\"0x1235\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"5\",\"1\",\"1\",\"41\"],\"dns.resp.name\":[\"app.corp.example\",\"app-lb.corp.example\",\"app-lb.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\",\"298\",\"298\"],\"dns.a\":[\"10.10.0.81\",\"10.10.0.80\"]},{\"frame.number\":[\"78\"],\"frame.time_epoch\":[\"1797275722.154375000\"],\"ip.src\":[\"127.0.0.50\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"46149\"],\"dns.id\":[\"0xe282\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\",\"41\"],\"dns.resp.name\":[\"direct.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"298\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"79\"],\"frame.time_epoch\":[\"1797275722.154464000\"],\"ip.src\":[\"127.0.0.40\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"32938\"],\"dns.id\":[\"0x26dd\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\"],\"dns.resp.ttl\":[\"300\",\"300\",\"300\",\"300\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"80\"],\"frame.time_epoch\":[\"1797275722.154510000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"40709\"],\"dns.id\":[\"0x6d8b\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"direct.corp.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.type\":[\"1\",\"41\"],\"dns.resp.name\":[\"direct.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"297\"],\"dns.a\":[\"10.10.0.90\"]},{\"frame.number\":[\"81\"],\"frame.time_epoch\":[\"1797275722.154548000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"59221\"],\"dns.id\":[\"0xefd4\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"app.corp.example\"],\"dns.count.answers\":[\"3\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"app.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"297\",\"297\",\"297\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]},{\"frame.number\":[\"82\"],\"frame.time_epoch\":[\"1797275722.154591000\"],\"ip.src\":[\"127.0.0.60\"],\"ip.dst\":[\"127.0.0.1\"],\"udp.dstport\":[\"38840\"],\"dns.id\":[\"0x0161\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"chain.corp.example\"],\"dns.count.answers\":[\"4\"],\"dns.resp.type\":[\"1\",\"1\",\"5\",\"5\",\"41\"],\"dns.resp.name\":[\"app-lb.corp.example\",\"app-lb.corp.example\",\"chain.corp.example\",\"hop.corp.example\",\"<Root>\"],\"dns.resp.ttl\":[\"297\",\"297\",\"297\",\"297\"],\"dns.a\":[\"10.10.0.80\",\"10.10.0.81\"]}],\"output_window\":{\"matching_packets\":38,\"returned_packets\":38,\"has_more\":false},\"read_scope\":\"to-eof\",\"diagnostics\":\"Running as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\",\"tool\":{\"configured_path\":\"/usr/bin/tshark\",\"selection_source\":\"path\",\"path\":\"/usr/bin/tshark\",\"sha256\":\"1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668\",\"version_banner\":\"TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\\n\\nCopyright 1998-2024 Gerald Combs <gerald@wireshark.org> and contributors.\\nLicensed under the terms of the GNU General Public License (version 2 or later).\\nThis is free software; see the file named COPYING in the distribution. There is\\nNO WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\\n\\nCompiled (64-bit) using GCC 13.2.0, with GLib 2.80.0, with libpcap, with POSIX\\ncapabilities (Linux), with libnl 3, with zlib 1.3, with PCRE2, with Lua 5.2.4,\\nwith GnuTLS 3.8.3 and PKCS #11 support, with Gcrypt 1.10.3, with Kerberos (MIT),\\nwith MaxMind, with nghttp2 1.59.0, with nghttp3 0.8.0, with brotli, with LZ4,\\nwith Zstandard, with Snappy, with libxml2 2.9.14, with libsmi 0.4.8, with binary\\nplugins.\\n\\nRunning on Linux 6.18.44-fc-v1607, with Intel(R) Xeon(R) Processor @ 2.30GHz\\n(with SSE4.2), with 16087 MB of physical memory, with GLib 2.80.0, with libpcap\\n1.10.4 (with TPACKET_V3), with zlib 1.3, with PCRE2 10.42 2022-12-11, with\\nc-ares 1.27.0, with GnuTLS 3.8.3, with Gcrypt 1.10.3, with nghttp2 1.59.0, with\\nnghttp3 0.8.0, with brotli 1.1.0, with LZ4 1.9.4, with Zstandard 1.5.5, with\\nlibsmi 0.4.8, with LC_TYPE=C.UTF-8, binary plugins supported.\\n\",\"version_diagnostics\":\"Running as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\",\"arguments\":[\"-n\",\"-r\",\"capture\",\"-T\",\"json\",\"--no-duplicate-keys\",\"--temp-dir=.\",\"-2\",\"-Y\",\"dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1\",\"-e\",\"frame.number\",\"-e\",\"frame.time_epoch\",\"-e\",\"ip.src\",\"-e\",\"ip.dst\",\"-e\",\"udp.dstport\",\"-e\",\"dns.id\",\"-e\",\"dns.flags.rcode\",\"-e\",\"dns.qry.name\",\"-e\",\"dns.count.answers\",\"-e\",\"dns.resp.type\",\"-e\",\"dns.resp.name\",\"-e\",\"dns.resp.ttl\",\"-e\",\"dns.a\"]},\"configuration\":\"private-empty-personal-profile\",\"resource_limiter\":{\"configured_path\":\"/usr/bin/prlimit\",\"path\":\"/usr/bin/prlimit\",\"sha256\":\"17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069\",\"arguments\":[\"--as=1073741824:1073741824\",\"--fsize=67108864:67108864\",\"--cpu=30:30\",\"--core=0:0\",\"--\",\"/usr/bin/tshark\"]},\"limits\":{\"input_bytes\":33554432,\"output_bytes\":4194304,\"command_timeout_ms\":30000,\"address_space_bytes\":1073741824,\"file_bytes\":67108864,\"cpu_seconds\":30},\"hardware_acquisition\":\"not-performed\"},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Fields are TShark dissector observations under the selected filter/decode-as/pass settings, not independently verified protocol semantics. Missing fields are absent from the producer output, not known zero or empty values.\",\"Packet limits count input packets before display filtering. Filtered results do not establish whole-capture or device traffic absence. Two-pass reassembly cannot recover bytes missing from the recording or beyond the read limit.\",\"Repeated field values remain ordered string arrays; raw packet bytes are included only when explicitly selected as a supported field. Export index/score metadata are omitted. All stderr, including warnings on exit zero, is retained.\",\"A private empty personal configuration is used. Installed libraries, global configuration and dissector plugins are trusted and not fully fingerprinted. File-only analysis and disabled name resolution do not constitute an OS sandbox.\",\"Linux prlimit enforces the reported per-process address-space, per-file and CPU limits before execution with no core dumps, preserving tighter inherited soft and hard limits. Input, command deadline and retained output budgets are reported in limits; producer_limits can change their requested defaults on the next call without restart. Output overflow fails. Parser and transport bounds remain independent. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/out/forwarders/forwarders.pcap\"}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_4cee255323e2ca8d4959705225b6315ab0e37a38149d57882a4d4a47b60c3c3c",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "65ee31001476a50ca4733e7b1a5b783f341350e11e0c89fe9a5b136e185ffab5",
+    "selection": null,
+    "format": "file",
+    "architecture": null
+   },
+   "name": "forwarders.pcap",
+   "local_path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap"
+  },
+  "provider": {
+   "id": "tshark-capture",
+   "name": "REA TShark capture adapter",
+   "version": "tshark@4"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_packet_capture",
+  "parameters": {
+   "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap",
+   "fields": [
+    "frame.number",
+    "frame.time_epoch",
+    "ip.src",
+    "ip.dst",
+    "udp.dstport",
+    "dns.id",
+    "dns.flags.rcode",
+    "dns.qry.name",
+    "dns.count.answers",
+    "dns.resp.type",
+    "dns.resp.name",
+    "dns.resp.ttl",
+    "dns.a"
+   ],
+   "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1",
+   "decode_as": [],
+   "packet_limit": null,
+   "two_pass": true,
+   "match_offset": 0,
+   "match_limit": null
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap",
+    "sha256": "65ee31001476a50ca4733e7b1a5b783f341350e11e0c89fe9a5b136e185ffab5",
+    "bytes": 97508
+   },
+   "selection": {
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1",
+    "decode_as": [],
+    "packet_limit": null,
+    "two_pass": true,
+    "match_offset": 0,
+    "match_limit": null
+   },
+   "packets": [
+    {
+     "frame.number": [
+      "4"
+     ],
+     "frame.time_epoch": [
+      "1797275717.058653000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "45872"
+     ],
+     "dns.id": [
+      "0x0cde"
+     ],
+     "dns.flags.rcode": [
+      "5"
+     ],
+     "dns.qry.name": [
+      "example.com"
+     ],
+     "dns.count.answers": [
+      "0"
+     ]
+    },
+    {
+     "frame.number": [
+      "11"
+     ],
+     "frame.time_epoch": [
+      "1797275720.057823000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "53195"
+     ],
+     "dns.id": [
+      "0x54ab"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "12"
+     ],
+     "frame.time_epoch": [
+      "1797275720.057904000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "51691"
+     ],
+     "dns.id": [
+      "0xb364"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "14"
+     ],
+     "frame.time_epoch": [
+      "1797275720.066992000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "48710"
+     ],
+     "dns.id": [
+      "0xfd7e"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "5",
+      "1",
+      "1"
+     ],
+     "dns.resp.name": [
+      "app.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "17"
+     ],
+     "frame.time_epoch": [
+      "1797275720.076969000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "59929"
+     ],
+     "dns.id": [
+      "0xcf54"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "18"
+     ],
+     "frame.time_epoch": [
+      "1797275720.077183000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "57786"
+     ],
+     "dns.id": [
+      "0xcf54"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "20"
+     ],
+     "frame.time_epoch": [
+      "1797275720.086539000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "44306"
+     ],
+     "dns.id": [
+      "0x794b"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "299",
+      "299",
+      "299"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "32"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151265000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "47036"
+     ],
+     "dns.id": [
+      "0x98b7"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "5",
+      "1",
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.81",
+      "10.10.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "34"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151292000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "59472"
+     ],
+     "dns.id": [
+      "0x72c4"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "299",
+      "299",
+      "299"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "36"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151396000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "44171"
+     ],
+     "dns.id": [
+      "0xaf2c"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "37"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151424000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "44657"
+     ],
+     "dns.id": [
+      "0xfc09"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "38"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151539000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "52510"
+     ],
+     "dns.id": [
+      "0x6bfb"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "39"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151566000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "36580"
+     ],
+     "dns.id": [
+      "0xfe42"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "40"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151588000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "40355"
+     ],
+     "dns.id": [
+      "0x1f05"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "41"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151614000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "56557"
+     ],
+     "dns.id": [
+      "0x182a"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "42"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151615000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "47561"
+     ],
+     "dns.id": [
+      "0x90c5"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "43"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151623000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "40835"
+     ],
+     "dns.id": [
+      "0xb323"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "44"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151723000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "50842"
+     ],
+     "dns.id": [
+      "0x90c5"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "45"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151776000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "34724"
+     ],
+     "dns.id": [
+      "0xf4dc"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "46"
+     ],
+     "frame.time_epoch": [
+      "1797275720.151875000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "35197"
+     ],
+     "dns.id": [
+      "0xfc09"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "52"
+     ],
+     "frame.time_epoch": [
+      "1797275721.152757000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "38423"
+     ],
+     "dns.id": [
+      "0xa6f1"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "5",
+      "5",
+      "1",
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "chain.corp.example",
+      "hop.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "299",
+      "299",
+      "299",
+      "299"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "56"
+     ],
+     "frame.time_epoch": [
+      "1797275721.152836000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "39284"
+     ],
+     "dns.id": [
+      "0x44d4"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "5",
+      "1",
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "299",
+      "299",
+      "299"
+     ],
+     "dns.a": [
+      "10.10.0.81",
+      "10.10.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "58"
+     ],
+     "frame.time_epoch": [
+      "1797275721.152905000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "45620"
+     ],
+     "dns.id": [
+      "0x3aa3"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "299"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "59"
+     ],
+     "frame.time_epoch": [
+      "1797275721.152951000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "44221"
+     ],
+     "dns.id": [
+      "0xc05a"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "60"
+     ],
+     "frame.time_epoch": [
+      "1797275721.153005000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "56406"
+     ],
+     "dns.id": [
+      "0xfcf5"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "61"
+     ],
+     "frame.time_epoch": [
+      "1797275721.153041000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "44992"
+     ],
+     "dns.id": [
+      "0xf5e9"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "62"
+     ],
+     "frame.time_epoch": [
+      "1797275721.153240000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "55747"
+     ],
+     "dns.id": [
+      "0x2561"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298",
+      "298",
+      "298",
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "63"
+     ],
+     "frame.time_epoch": [
+      "1797275721.153358000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "56667"
+     ],
+     "dns.id": [
+      "0xd649"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "64"
+     ],
+     "frame.time_epoch": [
+      "1797275721.153420000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "55253"
+     ],
+     "dns.id": [
+      "0xa694"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298",
+      "298",
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "70"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154268000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "60559"
+     ],
+     "dns.id": [
+      "0xe981"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "71"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154278000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "35972"
+     ],
+     "dns.id": [
+      "0x2775"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "76"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154360000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "57829"
+     ],
+     "dns.id": [
+      "0x81dd"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "5",
+      "5",
+      "1",
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "chain.corp.example",
+      "hop.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298",
+      "298",
+      "298",
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "77"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154370000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "54348"
+     ],
+     "dns.id": [
+      "0x1235"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "5",
+      "1",
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app.corp.example",
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298",
+      "298",
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.81",
+      "10.10.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "78"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154375000"
+     ],
+     "ip.src": [
+      "127.0.0.50"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "46149"
+     ],
+     "dns.id": [
+      "0xe282"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "298"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "79"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154464000"
+     ],
+     "ip.src": [
+      "127.0.0.40"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "32938"
+     ],
+     "dns.id": [
+      "0x26dd"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example"
+     ],
+     "dns.resp.ttl": [
+      "300",
+      "300",
+      "300",
+      "300"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "80"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154510000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "40709"
+     ],
+     "dns.id": [
+      "0x6d8b"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "direct.corp.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.type": [
+      "1",
+      "41"
+     ],
+     "dns.resp.name": [
+      "direct.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "297"
+     ],
+     "dns.a": [
+      "10.10.0.90"
+     ]
+    },
+    {
+     "frame.number": [
+      "81"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154548000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "59221"
+     ],
+     "dns.id": [
+      "0xefd4"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "app.corp.example"
+     ],
+     "dns.count.answers": [
+      "3"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "app.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "297",
+      "297",
+      "297"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    },
+    {
+     "frame.number": [
+      "82"
+     ],
+     "frame.time_epoch": [
+      "1797275722.154591000"
+     ],
+     "ip.src": [
+      "127.0.0.60"
+     ],
+     "ip.dst": [
+      "127.0.0.1"
+     ],
+     "udp.dstport": [
+      "38840"
+     ],
+     "dns.id": [
+      "0x0161"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "chain.corp.example"
+     ],
+     "dns.count.answers": [
+      "4"
+     ],
+     "dns.resp.type": [
+      "1",
+      "1",
+      "5",
+      "5",
+      "41"
+     ],
+     "dns.resp.name": [
+      "app-lb.corp.example",
+      "app-lb.corp.example",
+      "chain.corp.example",
+      "hop.corp.example",
+      "<Root>"
+     ],
+     "dns.resp.ttl": [
+      "297",
+      "297",
+      "297",
+      "297"
+     ],
+     "dns.a": [
+      "10.10.0.80",
+      "10.10.0.81"
+     ]
+    }
+   ],
+   "output_window": {
+    "matching_packets": 38,
+    "returned_packets": 38,
+    "has_more": false
+   },
+   "read_scope": "to-eof",
+   "diagnostics": "Running as user \"root\" and group \"root\". This could be dangerous.\n",
+   "tool": {
+    "configured_path": "/usr/bin/tshark",
+    "selection_source": "path",
+    "path": "/usr/bin/tshark",
+    "sha256": "1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668",
+    "version_banner": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\n\nCopyright 1998-2024 Gerald Combs <gerald@wireshark.org> and contributors.\nLicensed under the terms of the GNU General Public License (version 2 or later).\nThis is free software; see the file named COPYING in the distribution. There is\nNO WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nCompiled (64-bit) using GCC 13.2.0, with GLib 2.80.0, with libpcap, with POSIX\ncapabilities (Linux), with libnl 3, with zlib 1.3, with PCRE2, with Lua 5.2.4,\nwith GnuTLS 3.8.3 and PKCS #11 support, with Gcrypt 1.10.3, with Kerberos (MIT),\nwith MaxMind, with nghttp2 1.59.0, with nghttp3 0.8.0, with brotli, with LZ4,\nwith Zstandard, with Snappy, with libxml2 2.9.14, with libsmi 0.4.8, with binary\nplugins.\n\nRunning on Linux 6.18.44-fc-v1607, with Intel(R) Xeon(R) Processor @ 2.30GHz\n(with SSE4.2), with 16087 MB of physical memory, with GLib 2.80.0, with libpcap\n1.10.4 (with TPACKET_V3), with zlib 1.3, with PCRE2 10.42 2022-12-11, with\nc-ares 1.27.0, with GnuTLS 3.8.3, with Gcrypt 1.10.3, with nghttp2 1.59.0, with\nnghttp3 0.8.0, with brotli 1.1.0, with LZ4 1.9.4, with Zstandard 1.5.5, with\nlibsmi 0.4.8, with LC_TYPE=C.UTF-8, binary plugins supported.\n",
+    "version_diagnostics": "Running as user \"root\" and group \"root\". This could be dangerous.\n",
+    "arguments": [
+     "-n",
+     "-r",
+     "capture",
+     "-T",
+     "json",
+     "--no-duplicate-keys",
+     "--temp-dir=.",
+     "-2",
+     "-Y",
+     "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1",
+     "-e",
+     "frame.number",
+     "-e",
+     "frame.time_epoch",
+     "-e",
+     "ip.src",
+     "-e",
+     "ip.dst",
+     "-e",
+     "udp.dstport",
+     "-e",
+     "dns.id",
+     "-e",
+     "dns.flags.rcode",
+     "-e",
+     "dns.qry.name",
+     "-e",
+     "dns.count.answers",
+     "-e",
+     "dns.resp.type",
+     "-e",
+     "dns.resp.name",
+     "-e",
+     "dns.resp.ttl",
+     "-e",
+     "dns.a"
+    ]
+   },
+   "configuration": "private-empty-personal-profile",
+   "resource_limiter": {
+    "configured_path": "/usr/bin/prlimit",
+    "path": "/usr/bin/prlimit",
+    "sha256": "17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069",
+    "arguments": [
+     "--as=1073741824:1073741824",
+     "--fsize=67108864:67108864",
+     "--cpu=30:30",
+     "--core=0:0",
+     "--",
+     "/usr/bin/tshark"
+    ]
+   },
+   "limits": {
+    "input_bytes": 33554432,
+    "output_bytes": 4194304,
+    "command_timeout_ms": 30000,
+    "address_space_bytes": 1073741824,
+    "file_bytes": 67108864,
+    "cpu_seconds": 30
+   },
+   "hardware_acquisition": "not-performed"
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Fields are TShark dissector observations under the selected filter/decode-as/pass settings, not independently verified protocol semantics. Missing fields are absent from the producer output, not known zero or empty values.",
+   "Packet limits count input packets before display filtering. Filtered results do not establish whole-capture or device traffic absence. Two-pass reassembly cannot recover bytes missing from the recording or beyond the read limit.",
+   "Repeated field values remain ordered string arrays; raw packet bytes are included only when explicitly selected as a supported field. Export index/score metadata are omitted. All stderr, including warnings on exit zero, is retained.",
+   "A private empty personal configuration is used. Installed libraries, global configuration and dissector plugins are trusted and not fully fingerprinted. File-only analysis and disabled name resolution do not constitute an OS sandbox.",
+   "Linux prlimit enforces the reported per-process address-space, per-file and CPU limits before execution with no core dumps, preserving tighter inherited soft and hard limits. Input, command deadline and retained output budgets are reported in limits; producer_limits can change their requested defaults on the next call without restart. Output overflow fails. Parser and transport bounds remain independent. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap"
+   }
+  ],
+  "evidence_links": []
+ }
+}

@@ -1,0 +1,8 @@
+[lab 01:53:29] started: CoreDNS-1.15.0, Version 1.19.2
+[lab 01:53:29] phase 1: split horizon at the authoritative server, queried from both source addresses
+[lab 01:53:29] phase 2: VPN resolver caches wiki=10.10.0.50, then the record changes to .51
+[lab 01:53:29] zone change written (wiki -> 10.10.0.51, serial +1)
+[lab 01:53:31] phase 3: 9 rounds, 5s apart, both resolvers
+[lab 01:54:11] phase 3b: cache snooping (RD=0) on both resolvers: cached names and names never asked
+[lab 01:54:11] phase 4: authoritative server stopped; waiting 25s for cached entries to expire
+[lab 01:54:43] done; outputs in /root/dnsrel/evidence/lab-run

@@ -1,0 +1,36 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"status\":\"matches\",\"source\":\"installed_rea_guidance\",\"content_kind\":\"documentation\",\"package\":\"rea-agents@7.1.0\",\"bundle_sha256\":\"9a338e50273e478e79d53c8903579fa9ada3a8be1818edfdf9d49b8d666c8488\",\"query\":\"packet capture DNS\",\"matches\":[{\"guide\":\"SKILL.md\",\"heading\":\"Route the target first\",\"locator\":\"rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI5YTMzOGU1MDI3M2U0NzhlNzlkNTNjODkwMzU3OWZhOWFkYTNhOGJlMTgxOGVkZmRmOWQ0OWI4ZDY2NmM4NDg4IiwiZ3VpZGUiOiJTS0lMTC5tZCIsIm9yZGluYWwiOjIsInNlY3Rpb24iOiI2M2UxNGRiYjE4NGVlZTg1ZDlkNzNlMDllMDQ2OWYzZGVjYjA4MDQwMGJhMWFjYWZlZDVlODAxMjI5M2Q5MWIxIn0\",\"match_scope\":\"section\",\"matched_terms\":[\"packet\",\"capture\",\"dns\"],\"relevance\":\"Matched packet, capture, dns in this section's own text.\",\"context\":\"## Route the target first - Packet-field discovery: `inspect_packet_fields` searches installed protocols and field names/types before choosing fields for `inspect_packet_capture`. Query/page the relevant records; registrations do not establish observed traffic.\",\"content_length\":23600}],\"total_matches\":1,\"offset\":0,\"limit\":5,\"has_more\":false}"
+    }
+  ],
+  "structuredContent": {
+    "status": "matches",
+    "source": "installed_rea_guidance",
+    "content_kind": "documentation",
+    "package": "rea-agents@7.1.0",
+    "bundle_sha256": "9a338e50273e478e79d53c8903579fa9ada3a8be1818edfdf9d49b8d666c8488",
+    "query": "packet capture DNS",
+    "matches": [
+      {
+        "guide": "SKILL.md",
+        "heading": "Route the target first",
+        "locator": "rea-guide-v1.eyJ2IjoxLCJidW5kbGUiOiI5YTMzOGU1MDI3M2U0NzhlNzlkNTNjODkwMzU3OWZhOWFkYTNhOGJlMTgxOGVkZmRmOWQ0OWI4ZDY2NmM4NDg4IiwiZ3VpZGUiOiJTS0lMTC5tZCIsIm9yZGluYWwiOjIsInNlY3Rpb24iOiI2M2UxNGRiYjE4NGVlZTg1ZDlkNzNlMDllMDQ2OWYzZGVjYjA4MDQwMGJhMWFjYWZlZDVlODAxMjI5M2Q5MWIxIn0",
+        "match_scope": "section",
+        "matched_terms": [
+          "packet",
+          "capture",
+          "dns"
+        ],
+        "relevance": "Matched packet, capture, dns in this section's own text.",
+        "context": "## Route the target first - Packet-field discovery: `inspect_packet_fields` searches installed protocols and field names/types before choosing fields for `inspect_packet_capture`. Query/page the relevant records; registrations do not establish observed traffic.",
+        "content_length": 23600
+      }
+    ],
+    "total_matches": 1,
+    "offset": 0,
+    "limit": 5,
+    "has_more": false
+  }
+}

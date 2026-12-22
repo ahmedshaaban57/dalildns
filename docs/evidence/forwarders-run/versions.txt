@@ -1,0 +1,2 @@
+Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley
+blocky

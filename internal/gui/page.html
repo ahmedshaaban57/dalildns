@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dnsrel-token" content="{{.Token}}">
+<meta name="brand" content="{{.Name}}" data-ar="{{.NameAR}}">
+<title>{{.Name}}</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/i18n.js"></script>
+</head><body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="i-logo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M33.5 14.5 27.6 27.6 14.5 33.5 20.4 20.4z" fill="var(--sun)"/><path d="M33.5 14.5 27.6 27.6 20.4 20.4z" fill="var(--coral)"/><circle cx="24" cy="24" r="2.6" fill="var(--logo-pin)"/></symbol>
+<symbol id="i-system" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM2 20h20M9 20l.5-4M15 20l-.5-4"/></symbol>
+<symbol id="i-router" viewBox="0 0 24 24"><path d="M3 14h18v6H3zM7 17h.01M11 17h.01M17 14V9M13.5 6.5a5 5 0 0 1 7 0M15.3 9a2.4 2.4 0 0 1 3.4 0"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5 4.8 4.8 0 0 1 17.5 19z"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><path d="M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.01"/></symbol>
+<symbol id="i-bad" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-none" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2"/></symbol>
+<symbol id="i-differ" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M15.5 4.5l-7 15"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+<template id="tpl-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg></template>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><span id="brand">{{.Name}}</span></a>
+  <div class="tools">
+    <button id="lang" type="button" class="ghost"></button>
+    <button id="theme" type="button" class="ghost square"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<noscript><p class="error">This page needs JavaScript. / الصفحة دي محتاجة JavaScript.</p></noscript>
+
+<section id="view-setup">
+  <div class="intro">
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <ol class="story" aria-label="How DNS works">
+      <li><span class="bubble sky"><svg class="icon" aria-hidden="true"><use href="#i-system"/></svg></span><strong data-t="s1h"></strong><span data-t="s1"></span></li>
+      <li><span class="bubble sun"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span><strong data-t="s2h"></strong><span data-t="s2"></span></li>
+      <li><span class="bubble leaf"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span><strong data-t="s3h"></strong><span data-t="s3"></span></li>
+    </ol>
+  </div>
+
+  <div class="columns">
+    <div class="card">
+      <div class="cardhead"><h2 data-t="sitesH"></h2><span id="sitecount" class="count"></span></div>
+      <form id="addsite" class="addrow"><input id="site" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4000"><button type="submit" data-t="add"></button></form>
+      <ul id="chips" class="chips"></ul>
+      <p class="linkrow"><button type="button" class="link" id="common" data-t="common"></button><button type="button" class="link" id="clear" data-t="clear"></button></p>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h2 data-t="serversH"></h2><span id="servercount" class="count"></span></div>
+      <p class="hint" data-t="serversHint"></p>
+      <div id="servers" class="servers"></div>
+      <p id="notes" class="hint"></p>
+      <form id="addserver" class="addrow"><input id="custom" type="text" dir="ltr" autocomplete="off" spellcheck="false" maxlength="60"><button type="submit" data-t="add"></button></form>
+    </div>
+  </div>
+
+  <div class="launch">
+    <button id="go" type="button" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-t="go"></span></button>
+    <fieldset class="seg"><legend data-t="depth"></legend>
+      <label><input type="radio" name="rounds" value="1"><span data-t="d1"></span></label>
+      <label><input type="radio" name="rounds" value="2" checked><span data-t="d2"></span></label>
+      <label><input type="radio" name="rounds" value="4"><span data-t="d3"></span></label>
+    </fieldset>
+  </div>
+  <p id="error" class="error" role="alert"></p>
+  <div class="practice"><div><strong data-t="practiceH"></strong><span data-t="practiceP"></span></div><button id="practice" type="button" data-t="practiceGo"></button></div>
+</section>
+
+<section id="view-run" hidden>
+  <h1 data-t="running" tabindex="-1"></h1>
+  <p id="runtext" class="lead" role="status" aria-live="polite"></p>
+  <div class="progress" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="fill"></span></div>
+  <div id="live"></div>
+  <p><button id="stop" type="button" data-t="stop"></button></p>
+</section>
+
+<section id="view-result" hidden></section>
+</main>
+
+<footer class="wrap"><p data-t="foot"></p></footer>
+<dialog id="dlg"><div id="dlgbody"></div></dialog>
+<script src="/app.js"></script>
+</body></html>

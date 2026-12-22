@@ -1,0 +1,759 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_b6c8802b75e959f5e15155a80f0c159bc7f0cbd91dddc99e525c24271b8fde8a\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"unknown\",\"reason\":\"withheld-by-caller\"},\"name\":null,\"local_path\":null},\"provider\":{\"id\":\"rea-process\",\"name\":\"REA process capture\",\"version\":\"3\"},\"analysis_profile\":null,\"predicate_type\":\"rea.process-capture\",\"operation\":\"capture_process_scenario\",\"parameters\":{\"executable_name\":\"python\",\"argument_count\":4,\"event_count\":0,\"filesystem_observation_path_count\":0,\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]}},\"raw_result\":null,\"normalized_result\":{\"manifest\":{\"rea_version\":\"7.1.0\",\"provider_version\":\"3\",\"platform\":\"linux\",\"architecture\":\"x64\",\"pty_backend\":\"node-pty\",\"started_at\":\"2026-12-12T14:44:05.046Z\",\"completed_at\":\"2026-12-12T14:44:05.901Z\",\"scenario\":{\"executable\":\"/root/dnsrel/tools/upstream/respdiff/.venv/bin/python\",\"arguments\":[\"/root/dnsrel/tools/upstream/respdiff/diffsum.py\",\"-c\",\"/root/dnsrel/out/recheck/work/respdiff/respdiff.cfg\",\"/root/dnsrel/out/recheck/work/respdiff/env\"],\"working_directory\":\"/root/dnsrel/tools/upstream/respdiff\",\"environment\":{},\"filesystem_observation_paths\":[],\"terminal\":{\"columns\":160,\"rows\":60,\"scrollback\":1000},\"events\":[],\"timeout_ms\":60000,\"idle_timeout_ms\":30000,\"settle_ms\":100,\"limits\":{\"output_bytes\":1000000,\"files\":10000,\"file_bytes\":10000000,\"processes\":1000,\"filesystem_depth\":16},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\"},\"comparison_contract\":{\"working_directory\":\"/root/dnsrel/tools/upstream/respdiff\",\"environment\":{},\"ambient_environment\":\"unknown\",\"filesystem_observation_paths\":[],\"terminal\":{\"columns\":160,\"rows\":60,\"scrollback\":1000},\"events\":[],\"timeout_ms\":60000,\"idle_timeout_ms\":30000,\"settle_ms\":100,\"limits\":{\"output_bytes\":1000000,\"files\":10000,\"file_bytes\":10000000,\"processes\":1000,\"filesystem_depth\":16},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"terminal_observation_version\":\"deferred-rendered-journal-v1\",\"pid_normalization_version\":\"sampled-identifiers-v2\",\"port_normalization_version\":\"contextual-endpoints-v3\",\"rendered_line_format\":\"trailing-spaces-trimmed-v1\"},\"full_scenario_sha256\":\"1c7c4bc895eb9f68087d979482e3caf7274e07d0a34685de44672f8085f29a1d\",\"comparison_contract_sha256\":\"c146dcd926a6587183215481f55088b686bf7edebf9ba9a8993fb064fefb16c6\",\"selected_executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\",\"executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\",\"executable_identity\":{\"state\":\"path_metadata_unchanged\",\"reason\":null},\"root_process\":{\"state\":\"withheld-by-caller\"},\"normalization_sha256\":\"5c58aa1aa890197f15f9c59ef755d01120e6e07f356fa1ef2f20787e63b6fa87\"},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"frames\":[{\"sequence\":0,\"at_ms\":580,\"data\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\n\"},{\"sequence\":1,\"at_ms\":580,\"data\":\"manually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \\r\\ntarget disagrees               1   50.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\n\"},{\"sequence\":2,\"at_ms\":580,\"data\":\"Field      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nanswer         1             100.00\\r\\n\\r\\n== Field \\\"answer\\\" mismatch statistics\\r\\n\"},{\"sequence\":3,\"at_ms\":580,\"data\":\"Expected                               Got                                      Count    % of mimatches\\r\\n-------------------------------------  -------------------------------------  -------  ----------------\\r\\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\\r\\n\\r\\n\"},{\"sequence\":4,\"at_ms\":580,\"data\":\"== Field \\\"answer\\\", mismatch \\\"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\\\" query details\\r\\n    Count  Query\\r\\n        1  [05127] git.corp.example. A\\r\\n\\r\\n\"}],\"rendered_frames\":[{\"sequence\":0,\"at_ms\":580,\"columns\":160,\"rows\":60,\"cursor_x\":0,\"cursor_y\":6,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       0           seconds\",\"queries                        4\",\"answers                        4  100.00 % of queries\",\"\",\"== Differences statistics\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\u001b[1B\\u001b[25D\"},{\"sequence\":1,\"at_ms\":580,\"columns\":160,\"rows\":60,\"cursor_x\":0,\"cursor_y\":12,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       0           seconds\",\"queries                        4\",\"answers                        4  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          2   50.00 % of answers (ignoring)\",\"target disagrees               1   50.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \\r\\ntarget disagrees               1   50.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\u001b[1B\\u001b[23D\"},{\"sequence\":2,\"at_ms\":580,\"columns\":160,\"rows\":60,\"cursor_x\":0,\"cursor_y\":17,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       0           seconds\",\"queries                        4\",\"answers                        4  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          2   50.00 % of answers (ignoring)\",\"target disagrees               1   50.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"Field      Count    % of mismatches\",\"-------  -------  -----------------\",\"answer         1             100.00\",\"\",\"== Field \\\"answer\\\" mismatch statistics\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \\r\\ntarget disagrees               1   50.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\nField      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nanswer         1             100.00\\r\\n\\r\\n== Field \\\"answer\\\" mismatch statistics\\u001b[1B\\u001b[37D\"},{\"sequence\":3,\"at_ms\":580,\"columns\":160,\"rows\":60,\"cursor_x\":0,\"cursor_y\":21,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       0           seconds\",\"queries                        4\",\"answers                        4  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          2   50.00 % of answers (ignoring)\",\"target disagrees               1   50.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"Field      Count    % of mismatches\",\"-------  -------  -----------------\",\"answer         1             100.00\",\"\",\"== Field \\\"answer\\\" mismatch statistics\",\"Expected                               Got                                      Count    % of mimatches\",\"-------------------------------------  -------------------------------------  -------  ----------------\",\"git.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \\r\\ntarget disagrees               1   50.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\nField      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nanswer         1             100.00\\r\\n\\r\\n== Field \\\"answer\\\" mismatch statistics\\r\\nExpected                               Got                                      Count    % of mimatches\\r\\n-------------------------------------  -------------------------------------  -------  ----------------\\r\\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\\u001b[2B\\u001b[103D\"},{\"sequence\":4,\"at_ms\":580,\"columns\":160,\"rows\":60,\"cursor_x\":0,\"cursor_y\":25,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       0           seconds\",\"queries                        4\",\"answers                        4  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          2   50.00 % of answers (ignoring)\",\"target disagrees               1   50.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"Field      Count    % of mismatches\",\"-------  -------  -----------------\",\"answer         1             100.00\",\"\",\"== Field \\\"answer\\\" mismatch statistics\",\"Expected                               Got                                      Count    % of mimatches\",\"-------------------------------------  -------------------------------------  -------  ----------------\",\"git.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\",\"\",\"== Field \\\"answer\\\", mismatch \\\"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\\\" query details\",\"    Count  Query\",\"        1  [05127] git.corp.example. A\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       0           seconds                                        \\r\\nqueries                        4                                                          \\r\\nanswers                        4  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \\r\\ntarget disagrees               1   50.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\nField      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nanswer         1             100.00\\r\\n\\r\\n== Field \\\"answer\\\" mismatch statistics\\r\\nExpected                               Got                                      Count    % of mimatches\\r\\n-------------------------------------  -------------------------------------  -------  ----------------\\r\\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\\r\\n\\r\\n== Field \\\"answer\\\", mismatch \\\"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\\\" query details\\r\\n    Count  Query\\r\\n        1  [05127] git.corp.example. A\\u001b[2B\\u001b[38D\"}],\"interaction_events\":[],\"exit\":{\"code\":0,\"signal\":0,\"reason\":\"exited\"},\"settlement\":{\"state\":\"quiesced\",\"elapsed_ms\":125,\"cleanup_outcome\":\"not_required\"},\"process_samples\":[{\"at_ms\":10,\"pid\":1,\"parent_pid\":2,\"command\":\"/root/dnsrel/tools/upstream/respdiff/.venv/bin/python /root/dnsrel/tools/upstream/respdiff/diffsum.py -c /root/dnsrel/out/recheck/work/respdiff/respdiff.cfg /root/dnsrel/out/recheck/work/respdiff/env\",\"process_group_id\":1,\"session_id\":1}],\"filesystem_checkpoints\":[{\"name\":\"before\",\"at_ms\":0,\"files\":[],\"effects\":[],\"truncated\":false},{\"name\":\"after_settlement\",\"at_ms\":855,\"files\":[],\"effects\":[],\"truncated\":false}],\"event_journal\":[{\"capture_order\":0,\"collection\":\"filesystem_checkpoints\",\"index\":0},{\"capture_order\":1,\"collection\":\"process_samples\",\"index\":0},{\"capture_order\":2,\"collection\":\"frames\",\"index\":0},{\"capture_order\":3,\"collection\":\"frames\",\"index\":1},{\"capture_order\":4,\"collection\":\"frames\",\"index\":2},{\"capture_order\":5,\"collection\":\"frames\",\"index\":3},{\"capture_order\":6,\"collection\":\"frames\",\"index\":4},{\"capture_order\":7,\"collection\":\"lifecycle\",\"index\":0},{\"capture_order\":8,\"collection\":\"lifecycle\",\"index\":1},{\"capture_order\":9,\"collection\":\"filesystem_checkpoints\",\"index\":1},{\"capture_order\":10,\"collection\":\"rendered_frames\",\"index\":0},{\"capture_order\":11,\"collection\":\"rendered_frames\",\"index\":1},{\"capture_order\":12,\"collection\":\"rendered_frames\",\"index\":2},{\"capture_order\":13,\"collection\":\"rendered_frames\",\"index\":3},{\"capture_order\":14,\"collection\":\"rendered_frames\",\"index\":4}],\"files_before\":[],\"files_after\":[],\"filesystem_effects\":[],\"truncated\":false,\"truncation_details\":{\"raw_terminal\":{\"budget_bytes\":1000000,\"observed_bytes\":1389,\"retained_bytes\":1389,\"observed_frames\":5,\"retained_frames\":5},\"rendered_terminal\":{\"budget_bytes\":1000000,\"observed_bytes\":7789,\"retained_bytes\":7789,\"observed_frames\":5,\"retained_frames\":5},\"normalized_terminal\":{\"budget_bytes\":1000000,\"retained_bytes\":1389,\"omitted_frames\":0},\"filesystem_before\":{\"files_limit\":10000,\"depth_limit\":16,\"enumeration_truncated\":false,\"enumeration_reasons\":[],\"enumeration_omissions\":[],\"unobserved_subtrees\":[],\"hash_budget_bytes\":10000000,\"hashed_bytes\":0,\"hash_omissions\":[]},\"filesystem_after\":{\"files_limit\":10000,\"depth_limit\":16,\"enumeration_truncated\":false,\"enumeration_reasons\":[],\"enumeration_omissions\":[],\"unobserved_subtrees\":[],\"hash_budget_bytes\":10000000,\"hashed_bytes\":0,\"hash_omissions\":[]},\"process\":{\"sample_limit\":1000,\"sampling_partial\":false,\"retained_samples\":1,\"sample_limit_reached\":false,\"sampling_failures\":0,\"first_sampling_failure\":null,\"coverage\":\"sampled\"}},\"limitations\":[\"The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.\",\"Process trees are sampled and may omit short-lived descendants.\",\"The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.\",\"Filesystem observations are before/after snapshots, not syscall traces.\",\"Inherited host environment variables are not recorded and may affect results.\",\"No filesystem observation paths were selected; filesystem effects remain unknown.\"],\"residual_unknowns\":[{\"scope\":\"process\",\"reason\":\"Process trees are sampled and may omit short-lived descendants.\"},{\"scope\":\"process\",\"reason\":\"The executable digest is a prelaunch file sample; operating-system image binding is not atomically observed.\"},{\"scope\":\"environment\",\"reason\":\"Inherited host environment variables are not recorded.\"},{\"scope\":\"network\",\"reason\":\"Network activity is not observed by this capture.\"},{\"scope\":\"filesystem\",\"reason\":\"No filesystem observation paths were selected; filesystem effects remain unknown.\"}],\"cleanup\":{\"owned_process_group\":\"verified\",\"temporary_root\":\"removed\"}},\"confidence\":\"observed\",\"authority\":\"controlled-replay\",\"environment\":{\"id\":\"linux-x64\",\"platform\":\"linux\",\"architecture\":\"x64\",\"isolation\":\"process\"},\"limitations\":[\"The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.\",\"Process trees are sampled and may omit short-lived descendants.\",\"The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.\",\"Filesystem observations are before/after snapshots, not syscall traces.\",\"Inherited host environment variables are not recorded and may affect results.\",\"No filesystem observation paths were selected; filesystem effects remain unknown.\"],\"relationship_coverage\":null,\"locations\":[],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_b6c8802b75e959f5e15155a80f0c159bc7f0cbd91dddc99e525c24271b8fde8a",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "unknown",
+    "reason": "withheld-by-caller"
+   },
+   "name": null,
+   "local_path": null
+  },
+  "provider": {
+   "id": "rea-process",
+   "name": "REA process capture",
+   "version": "3"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.process-capture",
+  "operation": "capture_process_scenario",
+  "parameters": {
+   "executable_name": "python",
+   "argument_count": 4,
+   "event_count": 0,
+   "filesystem_observation_path_count": 0,
+   "normalization": {
+    "paths": false,
+    "pids": true,
+    "ports": true,
+    "time_bucket_ms": 10,
+    "patterns": []
+   }
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "manifest": {
+    "rea_version": "7.1.0",
+    "provider_version": "3",
+    "platform": "linux",
+    "architecture": "x64",
+    "pty_backend": "node-pty",
+    "started_at": "2026-12-12T14:44:05.046Z",
+    "completed_at": "2026-12-12T14:44:05.901Z",
+    "scenario": {
+     "executable": "/root/dnsrel/tools/upstream/respdiff/.venv/bin/python",
+     "arguments": [
+      "/root/dnsrel/tools/upstream/respdiff/diffsum.py",
+      "-c",
+      "/root/dnsrel/out/recheck/work/respdiff/respdiff.cfg",
+      "/root/dnsrel/out/recheck/work/respdiff/env"
+     ],
+     "working_directory": "/root/dnsrel/tools/upstream/respdiff",
+     "environment": {},
+     "filesystem_observation_paths": [],
+     "terminal": {
+      "columns": 160,
+      "rows": 60,
+      "scrollback": 1000
+     },
+     "events": [],
+     "timeout_ms": 60000,
+     "idle_timeout_ms": 30000,
+     "settle_ms": 100,
+     "limits": {
+      "output_bytes": 1000000,
+      "files": 10000,
+      "file_bytes": 10000000,
+      "processes": 1000,
+      "filesystem_depth": 16
+     },
+     "normalization": {
+      "paths": false,
+      "pids": true,
+      "ports": true,
+      "time_bucket_ms": 10,
+      "patterns": []
+     },
+     "executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca"
+    },
+    "comparison_contract": {
+     "working_directory": "/root/dnsrel/tools/upstream/respdiff",
+     "environment": {},
+     "ambient_environment": "unknown",
+     "filesystem_observation_paths": [],
+     "terminal": {
+      "columns": 160,
+      "rows": 60,
+      "scrollback": 1000
+     },
+     "events": [],
+     "timeout_ms": 60000,
+     "idle_timeout_ms": 30000,
+     "settle_ms": 100,
+     "limits": {
+      "output_bytes": 1000000,
+      "files": 10000,
+      "file_bytes": 10000000,
+      "processes": 1000,
+      "filesystem_depth": 16
+     },
+     "normalization": {
+      "paths": false,
+      "pids": true,
+      "ports": true,
+      "time_bucket_ms": 10,
+      "patterns": []
+     },
+     "terminal_observation_version": "deferred-rendered-journal-v1",
+     "pid_normalization_version": "sampled-identifiers-v2",
+     "port_normalization_version": "contextual-endpoints-v3",
+     "rendered_line_format": "trailing-spaces-trimmed-v1"
+    },
+    "full_scenario_sha256": "1c7c4bc895eb9f68087d979482e3caf7274e07d0a34685de44672f8085f29a1d",
+    "comparison_contract_sha256": "c146dcd926a6587183215481f55088b686bf7edebf9ba9a8993fb064fefb16c6",
+    "selected_executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+    "executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+    "executable_identity": {
+     "state": "path_metadata_unchanged",
+     "reason": null
+    },
+    "root_process": {
+     "state": "withheld-by-caller"
+    },
+    "normalization_sha256": "5c58aa1aa890197f15f9c59ef755d01120e6e07f356fa1ef2f20787e63b6fa87"
+   },
+   "normalization": {
+    "paths": false,
+    "pids": true,
+    "ports": true,
+    "time_bucket_ms": 10,
+    "patterns": []
+   },
+   "frames": [
+    {
+     "sequence": 0,
+     "at_ms": 580,
+     "data": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\n"
+    },
+    {
+     "sequence": 1,
+     "at_ms": 580,
+     "data": "manually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \r\ntarget disagrees               1   50.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\n"
+    },
+    {
+     "sequence": 2,
+     "at_ms": 580,
+     "data": "Field      Count    % of mismatches\r\n-------  -------  -----------------\r\nanswer         1             100.00\r\n\r\n== Field \"answer\" mismatch statistics\r\n"
+    },
+    {
+     "sequence": 3,
+     "at_ms": 580,
+     "data": "Expected                               Got                                      Count    % of mimatches\r\n-------------------------------------  -------------------------------------  -------  ----------------\r\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\r\n\r\n"
+    },
+    {
+     "sequence": 4,
+     "at_ms": 580,
+     "data": "== Field \"answer\", mismatch \"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\" query details\r\n    Count  Query\r\n        1  [05127] git.corp.example. A\r\n\r\n"
+    }
+   ],
+   "rendered_frames": [
+    {
+     "sequence": 0,
+     "at_ms": 580,
+     "columns": 160,
+     "rows": 60,
+     "cursor_x": 0,
+     "cursor_y": 6,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       0           seconds",
+      "queries                        4",
+      "answers                        4  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\u001b[1B\u001b[25D"
+    },
+    {
+     "sequence": 1,
+     "at_ms": 580,
+     "columns": 160,
+     "rows": 60,
+     "cursor_x": 0,
+     "cursor_y": 12,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       0           seconds",
+      "queries                        4",
+      "answers                        4  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          2   50.00 % of answers (ignoring)",
+      "target disagrees               1   50.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \r\ntarget disagrees               1   50.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\u001b[1B\u001b[23D"
+    },
+    {
+     "sequence": 2,
+     "at_ms": 580,
+     "columns": 160,
+     "rows": 60,
+     "cursor_x": 0,
+     "cursor_y": 17,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       0           seconds",
+      "queries                        4",
+      "answers                        4  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          2   50.00 % of answers (ignoring)",
+      "target disagrees               1   50.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "Field      Count    % of mismatches",
+      "-------  -------  -----------------",
+      "answer         1             100.00",
+      "",
+      "== Field \"answer\" mismatch statistics",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \r\ntarget disagrees               1   50.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\nField      Count    % of mismatches\r\n-------  -------  -----------------\r\nanswer         1             100.00\r\n\r\n== Field \"answer\" mismatch statistics\u001b[1B\u001b[37D"
+    },
+    {
+     "sequence": 3,
+     "at_ms": 580,
+     "columns": 160,
+     "rows": 60,
+     "cursor_x": 0,
+     "cursor_y": 21,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       0           seconds",
+      "queries                        4",
+      "answers                        4  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          2   50.00 % of answers (ignoring)",
+      "target disagrees               1   50.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "Field      Count    % of mismatches",
+      "-------  -------  -----------------",
+      "answer         1             100.00",
+      "",
+      "== Field \"answer\" mismatch statistics",
+      "Expected                               Got                                      Count    % of mimatches",
+      "-------------------------------------  -------------------------------------  -------  ----------------",
+      "git.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \r\ntarget disagrees               1   50.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\nField      Count    % of mismatches\r\n-------  -------  -----------------\r\nanswer         1             100.00\r\n\r\n== Field \"answer\" mismatch statistics\r\nExpected                               Got                                      Count    % of mimatches\r\n-------------------------------------  -------------------------------------  -------  ----------------\r\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\u001b[2B\u001b[103D"
+    },
+    {
+     "sequence": 4,
+     "at_ms": 580,
+     "columns": 160,
+     "rows": 60,
+     "cursor_x": 0,
+     "cursor_y": 25,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       0           seconds",
+      "queries                        4",
+      "answers                        4  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          2   50.00 % of answers (ignoring)",
+      "target disagrees               1   50.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "Field      Count    % of mismatches",
+      "-------  -------  -----------------",
+      "answer         1             100.00",
+      "",
+      "== Field \"answer\" mismatch statistics",
+      "Expected                               Got                                      Count    % of mimatches",
+      "-------------------------------------  -------------------------------------  -------  ----------------",
+      "git.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00",
+      "",
+      "== Field \"answer\", mismatch \"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\" query details",
+      "    Count  Query",
+      "        1  [05127] git.corp.example. A",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       0           seconds                                        \r\nqueries                        4                                                          \r\nanswers                        4  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          2   50.00 % of answers (ignoring)                          \r\ntarget disagrees               1   50.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\nField      Count    % of mismatches\r\n-------  -------  -----------------\r\nanswer         1             100.00\r\n\r\n== Field \"answer\" mismatch statistics\r\nExpected                               Got                                      Count    % of mimatches\r\n-------------------------------------  -------------------------------------  -------  ----------------\r\ngit.corp.example. 300 IN A 10.10.0.30  git.corp.example. 300 IN A 10.99.0.30        1            100.00\r\n\r\n== Field \"answer\", mismatch \"expected 'git.corp.example. 300 IN A 10.10.0.30' got 'git.corp.example. 300 IN A 10.99.0.30'\" query details\r\n    Count  Query\r\n        1  [05127] git.corp.example. A\u001b[2B\u001b[38D"
+    }
+   ],
+   "interaction_events": [],
+   "exit": {
+    "code": 0,
+    "signal": 0,
+    "reason": "exited"
+   },
+   "settlement": {
+    "state": "quiesced",
+    "elapsed_ms": 125,
+    "cleanup_outcome": "not_required"
+   },
+   "process_samples": [
+    {
+     "at_ms": 10,
+     "pid": 1,
+     "parent_pid": 2,
+     "command": "/root/dnsrel/tools/upstream/respdiff/.venv/bin/python /root/dnsrel/tools/upstream/respdiff/diffsum.py -c /root/dnsrel/out/recheck/work/respdiff/respdiff.cfg /root/dnsrel/out/recheck/work/respdiff/env",
+     "process_group_id": 1,
+     "session_id": 1
+    }
+   ],
+   "filesystem_checkpoints": [
+    {
+     "name": "before",
+     "at_ms": 0,
+     "files": [],
+     "effects": [],
+     "truncated": false
+    },
+    {
+     "name": "after_settlement",
+     "at_ms": 855,
+     "files": [],
+     "effects": [],
+     "truncated": false
+    }
+   ],
+   "event_journal": [
+    {
+     "capture_order": 0,
+     "collection": "filesystem_checkpoints",
+     "index": 0
+    },
+    {
+     "capture_order": 1,
+     "collection": "process_samples",
+     "index": 0
+    },
+    {
+     "capture_order": 2,
+     "collection": "frames",
+     "index": 0
+    },
+    {
+     "capture_order": 3,
+     "collection": "frames",
+     "index": 1
+    },
+    {
+     "capture_order": 4,
+     "collection": "frames",
+     "index": 2
+    },
+    {
+     "capture_order": 5,
+     "collection": "frames",
+     "index": 3
+    },
+    {
+     "capture_order": 6,
+     "collection": "frames",
+     "index": 4
+    },
+    {
+     "capture_order": 7,
+     "collection": "lifecycle",
+     "index": 0
+    },
+    {
+     "capture_order": 8,
+     "collection": "lifecycle",
+     "index": 1
+    },
+    {
+     "capture_order": 9,
+     "collection": "filesystem_checkpoints",
+     "index": 1
+    },
+    {
+     "capture_order": 10,
+     "collection": "rendered_frames",
+     "index": 0
+    },
+    {
+     "capture_order": 11,
+     "collection": "rendered_frames",
+     "index": 1
+    },
+    {
+     "capture_order": 12,
+     "collection": "rendered_frames",
+     "index": 2
+    },
+    {
+     "capture_order": 13,
+     "collection": "rendered_frames",
+     "index": 3
+    },
+    {
+     "capture_order": 14,
+     "collection": "rendered_frames",
+     "index": 4
+    }
+   ],
+   "files_before": [],
+   "files_after": [],
+   "filesystem_effects": [],
+   "truncated": false,
+   "truncation_details": {
+    "raw_terminal": {
+     "budget_bytes": 1000000,
+     "observed_bytes": 1389,
+     "retained_bytes": 1389,
+     "observed_frames": 5,
+     "retained_frames": 5
+    },
+    "rendered_terminal": {
+     "budget_bytes": 1000000,
+     "observed_bytes": 7789,
+     "retained_bytes": 7789,
+     "observed_frames": 5,
+     "retained_frames": 5
+    },
+    "normalized_terminal": {
+     "budget_bytes": 1000000,
+     "retained_bytes": 1389,
+     "omitted_frames": 0
+    },
+    "filesystem_before": {
+     "files_limit": 10000,
+     "depth_limit": 16,
+     "enumeration_truncated": false,
+     "enumeration_reasons": [],
+     "enumeration_omissions": [],
+     "unobserved_subtrees": [],
+     "hash_budget_bytes": 10000000,
+     "hashed_bytes": 0,
+     "hash_omissions": []
+    },
+    "filesystem_after": {
+     "files_limit": 10000,
+     "depth_limit": 16,
+     "enumeration_truncated": false,
+     "enumeration_reasons": [],
+     "enumeration_omissions": [],
+     "unobserved_subtrees": [],
+     "hash_budget_bytes": 10000000,
+     "hashed_bytes": 0,
+     "hash_omissions": []
+    },
+    "process": {
+     "sample_limit": 1000,
+     "sampling_partial": false,
+     "retained_samples": 1,
+     "sample_limit_reached": false,
+     "sampling_failures": 0,
+     "first_sampling_failure": null,
+     "coverage": "sampled"
+    }
+   },
+   "limitations": [
+    "The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.",
+    "Process trees are sampled and may omit short-lived descendants.",
+    "The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.",
+    "Filesystem observations are before/after snapshots, not syscall traces.",
+    "Inherited host environment variables are not recorded and may affect results.",
+    "No filesystem observation paths were selected; filesystem effects remain unknown."
+   ],
+   "residual_unknowns": [
+    {
+     "scope": "process",
+     "reason": "Process trees are sampled and may omit short-lived descendants."
+    },
+    {
+     "scope": "process",
+     "reason": "The executable digest is a prelaunch file sample; operating-system image binding is not atomically observed."
+    },
+    {
+     "scope": "environment",
+     "reason": "Inherited host environment variables are not recorded."
+    },
+    {
+     "scope": "network",
+     "reason": "Network activity is not observed by this capture."
+    },
+    {
+     "scope": "filesystem",
+     "reason": "No filesystem observation paths were selected; filesystem effects remain unknown."
+    }
+   ],
+   "cleanup": {
+    "owned_process_group": "verified",
+    "temporary_root": "removed"
+   }
+  },
+  "confidence": "observed",
+  "authority": "controlled-replay",
+  "environment": {
+   "id": "linux-x64",
+   "platform": "linux",
+   "architecture": "x64",
+   "isolation": "process"
+  },
+  "limitations": [
+   "The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.",
+   "Process trees are sampled and may omit short-lived descendants.",
+   "The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.",
+   "Filesystem observations are before/after snapshots, not syscall traces.",
+   "Inherited host environment variables are not recorded and may affect results.",
+   "No filesystem observation paths were selected; filesystem effects remain unknown."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+ }
+}

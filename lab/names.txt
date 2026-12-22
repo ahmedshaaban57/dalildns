@@ -1,0 +1,7 @@
+intranet.corp.example A
+git.corp.example A
+api.corp.example A
+wiki.corp.example A
+printer.corp.example AAAA
+mail.corp.example A
+corp.example SOA

@@ -1,0 +1,148 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 26, from 2026-12-12 14:43:50 to 2026-12-12 14:43:50 (UTC)
+Vantage points:
+  - office   (not described in policy)
+             resolver 127.0.0.1:5341, 4 observations, 0 timeouts
+  - vpn      (not described in policy)
+             resolver 127.0.0.1:5342, 4 observations, 0 timeouts
+
+SUMMARY
+  #  SEVERITY  FINDING                        NAME                TYPE  VANTAGES
+  1  HIGH      UNEXPECTED_DIFFERENCE          git.corp.example.   A     office vs vpn
+  2  MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     office vs vpn
+  3  LOW       RESOLVED_TRANSIENT_DIFFERENCE  blip.corp.example.  A     office vs vpn
+  4  OK        MATCH                          mail.corp.example.  A     office vs vpn
+
+------------------------------------------------------------------------------
+1. [HIGH] UNEXPECTED_DIFFERENCE  git.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+office returns 10.10.0.30 but vpn returns 10.99.0.30, and no split-horizon
+declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER        RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:43:50  office   127.0.0.1:5341  NOERROR  answer   10.10.0.30 (300)  0.5ms
+  2026-12-12 14:43:50  vpn      127.0.0.1:5342  NOERROR  answer   10.99.0.30 (300)  0.3ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.30 [14:43:50Z ttl=300]
+  - vpn: 10.99.0.30 [14:43:50Z ttl=300]
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - office has a single observation of 10.10.0.30 (TTL 300). One TTL value
+    cannot distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - vpn has a single observation of 10.99.0.30 (TTL 300). One TTL value cannot
+    distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): office: 10.10.0.30
+    ×4 | vpn: 10.99.0.30 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Intermittent: the difference came back in 1 of 3 immediate re-asks. Some
+queries get the other answer, so some clients fail some of the time.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER        RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:43:50  office   127.0.0.1:5341  NOERROR  answer   10.10.0.95 (300)  0.3ms
+  2026-12-12 14:43:50  vpn      127.0.0.1:5342  NOERROR  answer   10.99.0.95 (300)  0.2ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.95 [14:43:50Z ttl=300]
+  - vpn: 10.99.0.95 [14:43:50Z ttl=300]
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - office has a single observation of 10.10.0.95 (TTL 300). One TTL value
+    cannot distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - vpn has a single observation of 10.99.0.95 (TTL 300). One TTL value cannot
+    distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 1/3. Answers seen (first query + re-asks): office: 10.10.0.95
+    ×4 | vpn: 10.10.0.95 ×2; 10.99.0.95 ×2.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - Look for a resolver pool or anycast group behind this address where
+    members disagree; probe each member directly with dnsrel probe.
+  - Do not treat this as noise: a tool that keeps only fully reproducible
+    differences (respdiff diffsum's default) hides it.
+
+------------------------------------------------------------------------------
+3. [LOW] RESOLVED_TRANSIENT_DIFFERENCE  blip.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Not reproduced: none of 3 immediate re-asks showed the difference, so the
+round-1 result looks like a one-off.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER        RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:43:50  office   127.0.0.1:5341  NOERROR  answer   10.10.0.96 (300)  0.1ms
+  2026-12-12 14:43:50  vpn      127.0.0.1:5342  NOERROR  answer   10.99.0.96 (300)  0.2ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.96 [14:43:50Z ttl=300]
+  - vpn: 10.99.0.96 [14:43:50Z ttl=300]
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - office has a single observation of 10.10.0.96 (TTL 300). One TTL value
+    cannot distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - vpn has a single observation of 10.99.0.96 (TTL 300). One TTL value cannot
+    distinguish a cached answer from configured data; re-probe after
+    14:48:50Z.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 0/3. Answers seen (first query + re-asks): office: 10.10.0.96
+    ×4 | vpn: 10.10.0.96 ×3; 10.99.0.96 ×1.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - Keep watching; if it recurs in later rounds it will be reported again.
+
+------------------------------------------------------------------------------
+4. [OK] MATCH  mail.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.80.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER        RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 14:43:50  office   127.0.0.1:5341  NOERROR  answer   10.10.0.80 (300)  0.1ms
+  2026-12-12 14:43:50  vpn      127.0.0.1:5342  NOERROR  answer   10.10.0.80 (300)  0.2ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

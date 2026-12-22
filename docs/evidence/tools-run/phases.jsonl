@@ -1,0 +1,6 @@
+{"phase": "dnsrel", "edge": "start", "t": 1797040900.8972826}
+{"phase": "dnsrel", "edge": "end", "t": 1797040906.9483938}
+{"phase": "respdiff", "edge": "start", "t": 1797040907.9682374}
+{"phase": "respdiff", "edge": "end", "t": 1797040911.637899}
+{"phase": "blackbox", "edge": "start", "t": 1797040912.659433}
+{"phase": "blackbox", "edge": "end", "t": 1797040914.2677164}

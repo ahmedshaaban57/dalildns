@@ -1,0 +1,13 @@
+modules:
+  dns_app:
+    prober: dns
+    timeout: 3s
+    dns: {query_name: "app.corp.example", query_type: A, transport_protocol: udp, preferred_ip_protocol: ip4, ip_protocol_fallback: false}
+  dns_chain:
+    prober: dns
+    timeout: 3s
+    dns: {query_name: "chain.corp.example", query_type: A, transport_protocol: udp, preferred_ip_protocol: ip4, ip_protocol_fallback: false}
+  dns_direct:
+    prober: dns
+    timeout: 3s
+    dns: {query_name: "direct.corp.example", query_type: A, transport_protocol: udp, preferred_ip_protocol: ip4, ip_protocol_fallback: false}

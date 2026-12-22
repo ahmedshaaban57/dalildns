@@ -1,0 +1,698 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "path": "/usr/local/bin/blocky"
+   },
+   "evidence_id": "ev_81ec5e53387d4f2f80516c542ca9ffa64485341304f781f0d87a2763a4c0cd64",
+   "is_error": false,
+   "label": "200-blocky-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/dnsmasq"
+   },
+   "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+   "is_error": false,
+   "label": "201-dnsmasq-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.40, 127.0.0.50, 127.0.0.60} && ip.dst == 127.0.0.1",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap"
+   },
+   "evidence_id": "ev_4cee255323e2ca8d4959705225b6315ab0e37a38149d57882a4d4a47b60c3c3c",
+   "is_error": false,
+   "label": "210-q1-cname-order",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.52, 127.0.0.62} && dns.qry.name == \"pool.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap"
+   },
+   "evidence_id": "ev_2fc0716159090fd550660800b2bacaccb3810902fbfcb3c8dfa2b627f6517203",
+   "is_error": false,
+   "label": "211-q2-pool-answers",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.51, 127.0.0.61} && dns.qry.name == \"stale.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/forwarders/forwarders.pcap"
+   },
+   "evidence_id": "ev_80c83d7e4678c093f795b9d4aeafd99f8eaffcf71717b347d14434328fdf14c4",
+   "is_error": false,
+   "label": "212-q3-upstream-down",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "identity": {
+   "blocky": {
+    "CGO_ENABLED": "0",
+    "evidence_id": "ev_81ec5e53387d4f2f80516c542ca9ffa64485341304f781f0d87a2763a4c0cd64",
+    "go_version": "go1.27.1",
+    "module": "v0.38.0",
+    "sha256": "7b366d5da415cafa311951f7ef384e25cdceba75d6bdc3e5d5b8b6d3ed2ef1fe",
+    "vcs.modified": "false",
+    "vcs.revision": "b8176d2cfef0a3b8db4404c1a98432c66c3b1ba1",
+    "vcs.time": "2026-12-04T21:33:37Z"
+   },
+   "dnsmasq": {
+    "build_id": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b",
+    "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+    "fdo_package": null,
+    "sha256": "c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2"
+   }
+  },
+  "q1_cname_order": {
+   "evidence_id": "ev_4cee255323e2ca8d4959705225b6315ab0e37a38149d57882a4d4a47b60c3c3c",
+   "note": "dns.resp.type is TShark's numeric type: 1 = A, 5 = CNAME. Responses to 127.0.0.1 only (the clients); upstream responses to the forwarders are excluded by ip.src.",
+   "per_forwarder": {
+    "blocky": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.077183
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.086539
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.151292
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275721.15342
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275722.154548
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275720.151875
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275721.15324
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275722.154591
+      }
+     ],
+     "direct.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275720.151723
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275721.153358
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275722.15451
+      }
+     ]
+    },
+    "dnsmasq": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.057904
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275720.066992
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275720.151265
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275721.152836
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275722.15437
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275720.151776
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275721.152757
+      },
+      {
+       "cname_first": true,
+       "order": [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ],
+       "t": 1797275722.15436
+      }
+     ],
+     "direct.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275720.151614
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275721.152905
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275722.154375
+      }
+     ]
+    },
+    "upstream-cname-last": {
+     "app.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.057823
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.076969
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275720.151566
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275721.152951
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ],
+       "t": 1797275722.154278
+      }
+     ],
+     "chain.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275720.151396
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275720.151424
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275720.151623
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275721.153005
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ],
+       "t": 1797275722.154464
+      }
+     ],
+     "direct.corp.example": [
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275720.151539
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275720.151588
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275720.151615
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275721.153041
+      },
+      {
+       "cname_first": false,
+       "order": [
+        "1 direct.corp.example"
+       ],
+       "t": 1797275722.154268
+      }
+     ],
+     "example.com": [
+      {
+       "cname_first": false,
+       "order": [],
+       "t": 1797275717.058653
+      }
+     ]
+    }
+   },
+   "question": "With an upstream that sends the CNAME after its target's records, what order reaches clients of dnsmasq and Blocky, query by query?"
+  },
+  "q2_disagreeing_upstreams": {
+   "evidence_id": "ev_2fc0716159090fd550660800b2bacaccb3810902fbfcb3c8dfa2b627f6517203",
+   "question": "Two upstreams disagree on pool.corp.example. What does each forwarder answer, query after query?",
+   "sequence": {
+    "blocky-pool": [
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95",
+     "10.10.0.95",
+     "10.99.0.95"
+    ],
+    "dnsmasq-pool": [
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95",
+     "10.99.0.95"
+    ]
+   },
+   "summary": {
+    "blocky-pool": {
+     "count": {
+      "10.10.0.95": 27,
+      "10.99.0.95": 21
+     },
+     "distinct": [
+      "10.10.0.95",
+      "10.99.0.95"
+     ],
+     "responses": 48,
+     "switches": 27
+    },
+    "dnsmasq-pool": {
+     "count": {
+      "10.99.0.95": 48
+     },
+     "distinct": [
+      "10.99.0.95"
+     ],
+     "responses": 48,
+     "switches": 0
+    }
+   }
+  },
+  "q3_upstream_down": {
+   "evidence_id": "ev_80c83d7e4678c093f795b9d4aeafd99f8eaffcf71717b347d14434328fdf14c4",
+   "note": "rcode 0 = NOERROR, 2 = SERVFAIL. dnsmasq ran with --use-stale-cache; Blocky with its defaults.",
+   "per_forwarder": {
+    "blocky-stale": [
+     {
+      "after_upstream_stopped_s": -0.02,
+      "answers": [
+       "10.10.0.60"
+      ],
+      "rcode": 0,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "after_upstream_stopped_s": 5.02,
+      "answers": [],
+      "rcode": 2,
+      "ttls": []
+     },
+     {
+      "after_upstream_stopped_s": 6.03,
+      "answers": [],
+      "rcode": 2,
+      "ttls": []
+     },
+     {
+      "after_upstream_stopped_s": 7.05,
+      "answers": [],
+      "rcode": 2,
+      "ttls": []
+     }
+    ],
+    "dnsmasq-stale": [
+     {
+      "after_upstream_stopped_s": -0.03,
+      "answers": [
+       "10.10.0.60"
+      ],
+      "rcode": 0,
+      "ttls": [
+       3
+      ]
+     },
+     {
+      "after_upstream_stopped_s": 5.01,
+      "answers": [
+       "10.10.0.60"
+      ],
+      "rcode": 0,
+      "ttls": [
+       0
+      ]
+     },
+     {
+      "after_upstream_stopped_s": 6.03,
+      "answers": [
+       "10.10.0.60"
+      ],
+      "rcode": 0,
+      "ttls": [
+       0
+      ]
+     },
+     {
+      "after_upstream_stopped_s": 7.04,
+      "answers": [
+       "10.10.0.60"
+      ],
+      "rcode": 0,
+      "ttls": [
+       0
+      ]
+     }
+    ]
+   },
+   "question": "The upstream stops; the 3 s TTL runs out. What does each forwarder answer, with which TTL and rcode?",
+   "upstream_stopped_epoch": 1797275751.5924468
+  }
+ },
+ "lab_versions": [
+  "Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley",
+  "blocky"
+ ],
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

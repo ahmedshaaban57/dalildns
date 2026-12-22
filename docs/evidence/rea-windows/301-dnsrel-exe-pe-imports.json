@@ -1,0 +1,538 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_a7a3e06a02d7918ea48a4471f2dc5504ceed3c1540bc4d068e4faa709b360fd2\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"26de25a6c3451f249d3897e32bcae4b6219752b56eef3072a0e6855db107468f\",\"selection\":null,\"format\":\"pe\",\"architecture\":\"x86_64\"},\"name\":\"dnsrel.exe\",\"local_path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},\"provider\":{\"id\":\"rea-pe-imports\",\"name\":\"REA PE import parser\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_pe_imports\",\"parameters\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\",\"max_file_bytes\":67108864,\"max_dlls\":256,\"max_functions\":8192,\"max_text_bytes\":16777216},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\",\"sha256\":\"26de25a6c3451f249d3897e32bcae4b6219752b56eef3072a0e6855db107468f\",\"bytes\":12829696},\"format\":\"pe32-plus\",\"machine\":34404,\"bits\":64,\"architecture\":\"amd64\",\"image_base\":\"0x400000\",\"import_directory\":{\"rva\":12509184,\"size\":1342,\"locations\":[{\"offset\":12123648,\"bytes\":40}]},\"delay_import_directory\":null,\"imports\":[{\"index\":0,\"name\":\"kernel32.dll\",\"name_rva\":12509224,\"original_first_thunk_rva\":12510150,\"first_thunk_rva\":8279072,\"time_date_stamp\":0,\"forwarder_chain\":0,\"location\":{\"offset\":12123648,\"bytes\":20},\"functions\":[{\"hint\":0,\"name\":\"WriteFile\",\"ordinal\":null,\"ilt_rva\":12510150,\"iat_rva\":8279072,\"iat_va\":\"0xbe5420\",\"thunk_hex\":\"bee036\"},{\"hint\":0,\"name\":\"WriteConsoleW\",\"ordinal\":null,\"ilt_rva\":12510158,\"iat_rva\":8279080,\"iat_va\":\"0xbe5428\",\"thunk_hex\":\"bee042\"},{\"hint\":0,\"name\":\"WerSetFlags\",\"ordinal\":null,\"ilt_rva\":12510166,\"iat_rva\":8279088,\"iat_va\":\"0xbe5430\",\"thunk_hex\":\"bee052\"},{\"hint\":0,\"name\":\"WerGetFlags\",\"ordinal\":null,\"ilt_rva\":12510174,\"iat_rva\":8279096,\"iat_va\":\"0xbe5438\",\"thunk_hex\":\"bee060\"},{\"hint\":0,\"name\":\"WaitForMultipleObjects\",\"ordinal\":null,\"ilt_rva\":12510182,\"iat_rva\":8279104,\"iat_va\":\"0xbe5440\",\"thunk_hex\":\"bee06e\"},{\"hint\":0,\"name\":\"WaitForSingleObject\",\"ordinal\":null,\"ilt_rva\":12510190,\"iat_rva\":8279112,\"iat_va\":\"0xbe5448\",\"thunk_hex\":\"bee088\"},{\"hint\":0,\"name\":\"VirtualQuery\",\"ordinal\":null,\"ilt_rva\":12510198,\"iat_rva\":8279120,\"iat_va\":\"0xbe5450\",\"thunk_hex\":\"bee09e\"},{\"hint\":0,\"name\":\"VirtualFree\",\"ordinal\":null,\"ilt_rva\":12510206,\"iat_rva\":8279128,\"iat_va\":\"0xbe5458\",\"thunk_hex\":\"bee0ae\"},{\"hint\":0,\"name\":\"VirtualAlloc\",\"ordinal\":null,\"ilt_rva\":12510214,\"iat_rva\":8279136,\"iat_va\":\"0xbe5460\",\"thunk_hex\":\"bee0bc\"},{\"hint\":0,\"name\":\"TlsAlloc\",\"ordinal\":null,\"ilt_rva\":12510222,\"iat_rva\":8279144,\"iat_va\":\"0xbe5468\",\"thunk_hex\":\"bee0cc\"},{\"hint\":0,\"name\":\"SwitchToThread\",\"ordinal\":null,\"ilt_rva\":12510230,\"iat_rva\":8279152,\"iat_va\":\"0xbe5470\",\"thunk_hex\":\"bee0d8\"},{\"hint\":0,\"name\":\"SuspendThread\",\"ordinal\":null,\"ilt_rva\":12510238,\"iat_rva\":8279160,\"iat_va\":\"0xbe5478\",\"thunk_hex\":\"bee0ea\"},{\"hint\":0,\"name\":\"SetWaitableTimer\",\"ordinal\":null,\"ilt_rva\":12510246,\"iat_rva\":8279168,\"iat_va\":\"0xbe5480\",\"thunk_hex\":\"bee0fa\"},{\"hint\":0,\"name\":\"SetProcessPriorityBoost\",\"ordinal\":null,\"ilt_rva\":12510254,\"iat_rva\":8279176,\"iat_va\":\"0xbe5488\",\"thunk_hex\":\"bee10e\"},{\"hint\":0,\"name\":\"SetEvent\",\"ordinal\":null,\"ilt_rva\":12510262,\"iat_rva\":8279184,\"iat_va\":\"0xbe5490\",\"thunk_hex\":\"bee128\"},{\"hint\":0,\"name\":\"SetErrorMode\",\"ordinal\":null,\"ilt_rva\":12510270,\"iat_rva\":8279192,\"iat_va\":\"0xbe5498\",\"thunk_hex\":\"bee134\"},{\"hint\":0,\"name\":\"SetConsoleCtrlHandler\",\"ordinal\":null,\"ilt_rva\":12510278,\"iat_rva\":8279200,\"iat_va\":\"0xbe54a0\",\"thunk_hex\":\"bee144\"},{\"hint\":0,\"name\":\"RtlVirtualUnwind\",\"ordinal\":null,\"ilt_rva\":12510286,\"iat_rva\":8279208,\"iat_va\":\"0xbe54a8\",\"thunk_hex\":\"bee15c\"},{\"hint\":0,\"name\":\"RtlLookupFunctionEntry\",\"ordinal\":null,\"ilt_rva\":12510294,\"iat_rva\":8279216,\"iat_va\":\"0xbe54b0\",\"thunk_hex\":\"bee170\"},{\"hint\":0,\"name\":\"ResumeThread\",\"ordinal\":null,\"ilt_rva\":12510302,\"iat_rva\":8279224,\"iat_va\":\"0xbe54b8\",\"thunk_hex\":\"bee18a\"},{\"hint\":0,\"name\":\"RaiseFailFastException\",\"ordinal\":null,\"ilt_rva\":12510310,\"iat_rva\":8279232,\"iat_va\":\"0xbe54c0\",\"thunk_hex\":\"bee19a\"},{\"hint\":0,\"name\":\"PostQueuedCompletionStatus\",\"ordinal\":null,\"ilt_rva\":12510318,\"iat_rva\":8279240,\"iat_va\":\"0xbe54c8\",\"thunk_hex\":\"bee1b4\"},{\"hint\":0,\"name\":\"LoadLibraryW\",\"ordinal\":null,\"ilt_rva\":12510326,\"iat_rva\":8279248,\"iat_va\":\"0xbe54d0\",\"thunk_hex\":\"bee1d2\"},{\"hint\":0,\"name\":\"LoadLibraryExW\",\"ordinal\":null,\"ilt_rva\":12510334,\"iat_rva\":8279256,\"iat_va\":\"0xbe54d8\",\"thunk_hex\":\"bee1e2\"},{\"hint\":0,\"name\":\"SetThreadContext\",\"ordinal\":null,\"ilt_rva\":12510342,\"iat_rva\":8279264,\"iat_va\":\"0xbe54e0\",\"thunk_hex\":\"bee1f4\"},{\"hint\":0,\"name\":\"GetThreadContext\",\"ordinal\":null,\"ilt_rva\":12510350,\"iat_rva\":8279272,\"iat_va\":\"0xbe54e8\",\"thunk_hex\":\"bee208\"},{\"hint\":0,\"name\":\"GetSystemInfo\",\"ordinal\":null,\"ilt_rva\":12510358,\"iat_rva\":8279280,\"iat_va\":\"0xbe54f0\",\"thunk_hex\":\"bee21c\"},{\"hint\":0,\"name\":\"GetSystemDirectoryA\",\"ordinal\":null,\"ilt_rva\":12510366,\"iat_rva\":8279288,\"iat_va\":\"0xbe54f8\",\"thunk_hex\":\"bee22c\"},{\"hint\":0,\"name\":\"GetStdHandle\",\"ordinal\":null,\"ilt_rva\":12510374,\"iat_rva\":8279296,\"iat_va\":\"0xbe5500\",\"thunk_hex\":\"bee242\"},{\"hint\":0,\"name\":\"GetQueuedCompletionStatusEx\",\"ordinal\":null,\"ilt_rva\":12510382,\"iat_rva\":8279304,\"iat_va\":\"0xbe5508\",\"thunk_hex\":\"bee252\"},{\"hint\":0,\"name\":\"GetProcessAffinityMask\",\"ordinal\":null,\"ilt_rva\":12510390,\"iat_rva\":8279312,\"iat_va\":\"0xbe5510\",\"thunk_hex\":\"bee270\"},{\"hint\":0,\"name\":\"GetProcAddress\",\"ordinal\":null,\"ilt_rva\":12510398,\"iat_rva\":8279320,\"iat_va\":\"0xbe5518\",\"thunk_hex\":\"bee28a\"},{\"hint\":0,\"name\":\"GetErrorMode\",\"ordinal\":null,\"ilt_rva\":12510406,\"iat_rva\":8279328,\"iat_va\":\"0xbe5520\",\"thunk_hex\":\"bee29c\"},{\"hint\":0,\"name\":\"GetEnvironmentStringsW\",\"ordinal\":null,\"ilt_rva\":12510414,\"iat_rva\":8279336,\"iat_va\":\"0xbe5528\",\"thunk_hex\":\"bee2ac\"},{\"hint\":0,\"name\":\"GetCurrentThreadId\",\"ordinal\":null,\"ilt_rva\":12510422,\"iat_rva\":8279344,\"iat_va\":\"0xbe5530\",\"thunk_hex\":\"bee2c6\"},{\"hint\":0,\"name\":\"GetConsoleMode\",\"ordinal\":null,\"ilt_rva\":12510430,\"iat_rva\":8279352,\"iat_va\":\"0xbe5538\",\"thunk_hex\":\"bee2dc\"},{\"hint\":0,\"name\":\"FreeEnvironmentStringsW\",\"ordinal\":null,\"ilt_rva\":12510438,\"iat_rva\":8279360,\"iat_va\":\"0xbe5540\",\"thunk_hex\":\"bee2ee\"},{\"hint\":0,\"name\":\"ExitProcess\",\"ordinal\":null,\"ilt_rva\":12510446,\"iat_rva\":8279368,\"iat_va\":\"0xbe5548\",\"thunk_hex\":\"bee308\"},{\"hint\":0,\"name\":\"DuplicateHandle\",\"ordinal\":null,\"ilt_rva\":12510454,\"iat_rva\":8279376,\"iat_va\":\"0xbe5550\",\"thunk_hex\":\"bee316\"},{\"hint\":0,\"name\":\"CreateWaitableTimerExW\",\"ordinal\":null,\"ilt_rva\":12510462,\"iat_rva\":8279384,\"iat_va\":\"0xbe5558\",\"thunk_hex\":\"bee328\"},{\"hint\":0,\"name\":\"CreateThread\",\"ordinal\":null,\"ilt_rva\":12510470,\"iat_rva\":8279392,\"iat_va\":\"0xbe5560\",\"thunk_hex\":\"bee342\"},{\"hint\":0,\"name\":\"CreateIoCompletionPort\",\"ordinal\":null,\"ilt_rva\":12510478,\"iat_rva\":8279400,\"iat_va\":\"0xbe5568\",\"thunk_hex\":\"bee352\"},{\"hint\":0,\"name\":\"CreateEventA\",\"ordinal\":null,\"ilt_rva\":12510486,\"iat_rva\":8279408,\"iat_va\":\"0xbe5570\",\"thunk_hex\":\"bee36c\"},{\"hint\":0,\"name\":\"CloseHandle\",\"ordinal\":null,\"ilt_rva\":12510494,\"iat_rva\":8279416,\"iat_va\":\"0xbe5578\",\"thunk_hex\":\"bee37c\"},{\"hint\":0,\"name\":\"AddVectoredExceptionHandler\",\"ordinal\":null,\"ilt_rva\":12510502,\"iat_rva\":8279424,\"iat_va\":\"0xbe5580\",\"thunk_hex\":\"bee38a\"},{\"hint\":0,\"name\":\"AddVectoredContinueHandler\",\"ordinal\":null,\"ilt_rva\":12510510,\"iat_rva\":8279432,\"iat_va\":\"0xbe5588\",\"thunk_hex\":\"bee3a8\"}]}],\"delay_imports\":[],\"imphash\":{\"algorithm\":\"pefile\",\"md5\":\"d42595b695fc008ef2c56aabd8efd68e\",\"reason\":null},\"coverage\":{\"status\":\"complete\",\"reason\":null,\"examined_dlls\":1,\"imports\":46,\"delay_imports\":0},\"issues\":[],\"header_anomalies\":[],\"limitations\":[\"Rows reproduce the PE import and delay-load directories; they do not establish that an import is bound, forwarded or reachable at runtime.\",\"Bound import snapshots, the import address table as loaded, and export-forward resolution in another DLL remain unobserved.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Rows reproduce the PE import and delay-load directories; they do not establish that an import is bound, forwarded or reachable at runtime.\",\"Bound import snapshots, the import address table as loaded, and export-forward resolution in another DLL remain unobserved.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},{\"kind\":\"file-offset-range\",\"start\":12123648,\"end\":12123688}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_a7a3e06a02d7918ea48a4471f2dc5504ceed3c1540bc4d068e4faa709b360fd2",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "26de25a6c3451f249d3897e32bcae4b6219752b56eef3072a0e6855db107468f",
+    "selection": null,
+    "format": "pe",
+    "architecture": "x86_64"
+   },
+   "name": "dnsrel.exe",
+   "local_path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+  },
+  "provider": {
+   "id": "rea-pe-imports",
+   "name": "REA PE import parser",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_pe_imports",
+  "parameters": {
+   "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe",
+   "max_file_bytes": 67108864,
+   "max_dlls": 256,
+   "max_functions": 8192,
+   "max_text_bytes": 16777216
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe",
+    "sha256": "26de25a6c3451f249d3897e32bcae4b6219752b56eef3072a0e6855db107468f",
+    "bytes": 12829696
+   },
+   "format": "pe32-plus",
+   "machine": 34404,
+   "bits": 64,
+   "architecture": "amd64",
+   "image_base": "0x400000",
+   "import_directory": {
+    "rva": 12509184,
+    "size": 1342,
+    "locations": [
+     {
+      "offset": 12123648,
+      "bytes": 40
+     }
+    ]
+   },
+   "delay_import_directory": null,
+   "imports": [
+    {
+     "index": 0,
+     "name": "kernel32.dll",
+     "name_rva": 12509224,
+     "original_first_thunk_rva": 12510150,
+     "first_thunk_rva": 8279072,
+     "time_date_stamp": 0,
+     "forwarder_chain": 0,
+     "location": {
+      "offset": 12123648,
+      "bytes": 20
+     },
+     "functions": [
+      {
+       "hint": 0,
+       "name": "WriteFile",
+       "ordinal": null,
+       "ilt_rva": 12510150,
+       "iat_rva": 8279072,
+       "iat_va": "0xbe5420",
+       "thunk_hex": "bee036"
+      },
+      {
+       "hint": 0,
+       "name": "WriteConsoleW",
+       "ordinal": null,
+       "ilt_rva": 12510158,
+       "iat_rva": 8279080,
+       "iat_va": "0xbe5428",
+       "thunk_hex": "bee042"
+      },
+      {
+       "hint": 0,
+       "name": "WerSetFlags",
+       "ordinal": null,
+       "ilt_rva": 12510166,
+       "iat_rva": 8279088,
+       "iat_va": "0xbe5430",
+       "thunk_hex": "bee052"
+      },
+      {
+       "hint": 0,
+       "name": "WerGetFlags",
+       "ordinal": null,
+       "ilt_rva": 12510174,
+       "iat_rva": 8279096,
+       "iat_va": "0xbe5438",
+       "thunk_hex": "bee060"
+      },
+      {
+       "hint": 0,
+       "name": "WaitForMultipleObjects",
+       "ordinal": null,
+       "ilt_rva": 12510182,
+       "iat_rva": 8279104,
+       "iat_va": "0xbe5440",
+       "thunk_hex": "bee06e"
+      },
+      {
+       "hint": 0,
+       "name": "WaitForSingleObject",
+       "ordinal": null,
+       "ilt_rva": 12510190,
+       "iat_rva": 8279112,
+       "iat_va": "0xbe5448",
+       "thunk_hex": "bee088"
+      },
+      {
+       "hint": 0,
+       "name": "VirtualQuery",
+       "ordinal": null,
+       "ilt_rva": 12510198,
+       "iat_rva": 8279120,
+       "iat_va": "0xbe5450",
+       "thunk_hex": "bee09e"
+      },
+      {
+       "hint": 0,
+       "name": "VirtualFree",
+       "ordinal": null,
+       "ilt_rva": 12510206,
+       "iat_rva": 8279128,
+       "iat_va": "0xbe5458",
+       "thunk_hex": "bee0ae"
+      },
+      {
+       "hint": 0,
+       "name": "VirtualAlloc",
+       "ordinal": null,
+       "ilt_rva": 12510214,
+       "iat_rva": 8279136,
+       "iat_va": "0xbe5460",
+       "thunk_hex": "bee0bc"
+      },
+      {
+       "hint": 0,
+       "name": "TlsAlloc",
+       "ordinal": null,
+       "ilt_rva": 12510222,
+       "iat_rva": 8279144,
+       "iat_va": "0xbe5468",
+       "thunk_hex": "bee0cc"
+      },
+      {
+       "hint": 0,
+       "name": "SwitchToThread",
+       "ordinal": null,
+       "ilt_rva": 12510230,
+       "iat_rva": 8279152,
+       "iat_va": "0xbe5470",
+       "thunk_hex": "bee0d8"
+      },
+      {
+       "hint": 0,
+       "name": "SuspendThread",
+       "ordinal": null,
+       "ilt_rva": 12510238,
+       "iat_rva": 8279160,
+       "iat_va": "0xbe5478",
+       "thunk_hex": "bee0ea"
+      },
+      {
+       "hint": 0,
+       "name": "SetWaitableTimer",
+       "ordinal": null,
+       "ilt_rva": 12510246,
+       "iat_rva": 8279168,
+       "iat_va": "0xbe5480",
+       "thunk_hex": "bee0fa"
+      },
+      {
+       "hint": 0,
+       "name": "SetProcessPriorityBoost",
+       "ordinal": null,
+       "ilt_rva": 12510254,
+       "iat_rva": 8279176,
+       "iat_va": "0xbe5488",
+       "thunk_hex": "bee10e"
+      },
+      {
+       "hint": 0,
+       "name": "SetEvent",
+       "ordinal": null,
+       "ilt_rva": 12510262,
+       "iat_rva": 8279184,
+       "iat_va": "0xbe5490",
+       "thunk_hex": "bee128"
+      },
+      {
+       "hint": 0,
+       "name": "SetErrorMode",
+       "ordinal": null,
+       "ilt_rva": 12510270,
+       "iat_rva": 8279192,
+       "iat_va": "0xbe5498",
+       "thunk_hex": "bee134"
+      },
+      {
+       "hint": 0,
+       "name": "SetConsoleCtrlHandler",
+       "ordinal": null,
+       "ilt_rva": 12510278,
+       "iat_rva": 8279200,
+       "iat_va": "0xbe54a0",
+       "thunk_hex": "bee144"
+      },
+      {
+       "hint": 0,
+       "name": "RtlVirtualUnwind",
+       "ordinal": null,
+       "ilt_rva": 12510286,
+       "iat_rva": 8279208,
+       "iat_va": "0xbe54a8",
+       "thunk_hex": "bee15c"
+      },
+      {
+       "hint": 0,
+       "name": "RtlLookupFunctionEntry",
+       "ordinal": null,
+       "ilt_rva": 12510294,
+       "iat_rva": 8279216,
+       "iat_va": "0xbe54b0",
+       "thunk_hex": "bee170"
+      },
+      {
+       "hint": 0,
+       "name": "ResumeThread",
+       "ordinal": null,
+       "ilt_rva": 12510302,
+       "iat_rva": 8279224,
+       "iat_va": "0xbe54b8",
+       "thunk_hex": "bee18a"
+      },
+      {
+       "hint": 0,
+       "name": "RaiseFailFastException",
+       "ordinal": null,
+       "ilt_rva": 12510310,
+       "iat_rva": 8279232,
+       "iat_va": "0xbe54c0",
+       "thunk_hex": "bee19a"
+      },
+      {
+       "hint": 0,
+       "name": "PostQueuedCompletionStatus",
+       "ordinal": null,
+       "ilt_rva": 12510318,
+       "iat_rva": 8279240,
+       "iat_va": "0xbe54c8",
+       "thunk_hex": "bee1b4"
+      },
+      {
+       "hint": 0,
+       "name": "LoadLibraryW",
+       "ordinal": null,
+       "ilt_rva": 12510326,
+       "iat_rva": 8279248,
+       "iat_va": "0xbe54d0",
+       "thunk_hex": "bee1d2"
+      },
+      {
+       "hint": 0,
+       "name": "LoadLibraryExW",
+       "ordinal": null,
+       "ilt_rva": 12510334,
+       "iat_rva": 8279256,
+       "iat_va": "0xbe54d8",
+       "thunk_hex": "bee1e2"
+      },
+      {
+       "hint": 0,
+       "name": "SetThreadContext",
+       "ordinal": null,
+       "ilt_rva": 12510342,
+       "iat_rva": 8279264,
+       "iat_va": "0xbe54e0",
+       "thunk_hex": "bee1f4"
+      },
+      {
+       "hint": 0,
+       "name": "GetThreadContext",
+       "ordinal": null,
+       "ilt_rva": 12510350,
+       "iat_rva": 8279272,
+       "iat_va": "0xbe54e8",
+       "thunk_hex": "bee208"
+      },
+      {
+       "hint": 0,
+       "name": "GetSystemInfo",
+       "ordinal": null,
+       "ilt_rva": 12510358,
+       "iat_rva": 8279280,
+       "iat_va": "0xbe54f0",
+       "thunk_hex": "bee21c"
+      },
+      {
+       "hint": 0,
+       "name": "GetSystemDirectoryA",
+       "ordinal": null,
+       "ilt_rva": 12510366,
+       "iat_rva": 8279288,
+       "iat_va": "0xbe54f8",
+       "thunk_hex": "bee22c"
+      },
+      {
+       "hint": 0,
+       "name": "GetStdHandle",
+       "ordinal": null,
+       "ilt_rva": 12510374,
+       "iat_rva": 8279296,
+       "iat_va": "0xbe5500",
+       "thunk_hex": "bee242"
+      },
+      {
+       "hint": 0,
+       "name": "GetQueuedCompletionStatusEx",
+       "ordinal": null,
+       "ilt_rva": 12510382,
+       "iat_rva": 8279304,
+       "iat_va": "0xbe5508",
+       "thunk_hex": "bee252"
+      },
+      {
+       "hint": 0,
+       "name": "GetProcessAffinityMask",
+       "ordinal": null,
+       "ilt_rva": 12510390,
+       "iat_rva": 8279312,
+       "iat_va": "0xbe5510",
+       "thunk_hex": "bee270"
+      },
+      {
+       "hint": 0,
+       "name": "GetProcAddress",
+       "ordinal": null,
+       "ilt_rva": 12510398,
+       "iat_rva": 8279320,
+       "iat_va": "0xbe5518",
+       "thunk_hex": "bee28a"
+      },
+      {
+       "hint": 0,
+       "name": "GetErrorMode",
+       "ordinal": null,
+       "ilt_rva": 12510406,
+       "iat_rva": 8279328,
+       "iat_va": "0xbe5520",
+       "thunk_hex": "bee29c"
+      },
+      {
+       "hint": 0,
+       "name": "GetEnvironmentStringsW",
+       "ordinal": null,
+       "ilt_rva": 12510414,
+       "iat_rva": 8279336,
+       "iat_va": "0xbe5528",
+       "thunk_hex": "bee2ac"
+      },
+      {
+       "hint": 0,
+       "name": "GetCurrentThreadId",
+       "ordinal": null,
+       "ilt_rva": 12510422,
+       "iat_rva": 8279344,
+       "iat_va": "0xbe5530",
+       "thunk_hex": "bee2c6"
+      },
+      {
+       "hint": 0,
+       "name": "GetConsoleMode",
+       "ordinal": null,
+       "ilt_rva": 12510430,
+       "iat_rva": 8279352,
+       "iat_va": "0xbe5538",
+       "thunk_hex": "bee2dc"
+      },
+      {
+       "hint": 0,
+       "name": "FreeEnvironmentStringsW",
+       "ordinal": null,
+       "ilt_rva": 12510438,
+       "iat_rva": 8279360,
+       "iat_va": "0xbe5540",
+       "thunk_hex": "bee2ee"
+      },
+      {
+       "hint": 0,
+       "name": "ExitProcess",
+       "ordinal": null,
+       "ilt_rva": 12510446,
+       "iat_rva": 8279368,
+       "iat_va": "0xbe5548",
+       "thunk_hex": "bee308"
+      },
+      {
+       "hint": 0,
+       "name": "DuplicateHandle",
+       "ordinal": null,
+       "ilt_rva": 12510454,
+       "iat_rva": 8279376,
+       "iat_va": "0xbe5550",
+       "thunk_hex": "bee316"
+      },
+      {
+       "hint": 0,
+       "name": "CreateWaitableTimerExW",
+       "ordinal": null,
+       "ilt_rva": 12510462,
+       "iat_rva": 8279384,
+       "iat_va": "0xbe5558",
+       "thunk_hex": "bee328"
+      },
+      {
+       "hint": 0,
+       "name": "CreateThread",
+       "ordinal": null,
+       "ilt_rva": 12510470,
+       "iat_rva": 8279392,
+       "iat_va": "0xbe5560",
+       "thunk_hex": "bee342"
+      },
+      {
+       "hint": 0,
+       "name": "CreateIoCompletionPort",
+       "ordinal": null,
+       "ilt_rva": 12510478,
+       "iat_rva": 8279400,
+       "iat_va": "0xbe5568",
+       "thunk_hex": "bee352"
+      },
+      {
+       "hint": 0,
+       "name": "CreateEventA",
+       "ordinal": null,
+       "ilt_rva": 12510486,
+       "iat_rva": 8279408,
+       "iat_va": "0xbe5570",
+       "thunk_hex": "bee36c"
+      },
+      {
+       "hint": 0,
+       "name": "CloseHandle",
+       "ordinal": null,
+       "ilt_rva": 12510494,
+       "iat_rva": 8279416,
+       "iat_va": "0xbe5578",
+       "thunk_hex": "bee37c"
+      },
+      {
+       "hint": 0,
+       "name": "AddVectoredExceptionHandler",
+       "ordinal": null,
+       "ilt_rva": 12510502,
+       "iat_rva": 8279424,
+       "iat_va": "0xbe5580",
+       "thunk_hex": "bee38a"
+      },
+      {
+       "hint": 0,
+       "name": "AddVectoredContinueHandler",
+       "ordinal": null,
+       "ilt_rva": 12510510,
+       "iat_rva": 8279432,
+       "iat_va": "0xbe5588",
+       "thunk_hex": "bee3a8"
+      }
+     ]
+    }
+   ],
+   "delay_imports": [],
+   "imphash": {
+    "algorithm": "pefile",
+    "md5": "d42595b695fc008ef2c56aabd8efd68e",
+    "reason": null
+   },
+   "coverage": {
+    "status": "complete",
+    "reason": null,
+    "examined_dlls": 1,
+    "imports": 46,
+    "delay_imports": 0
+   },
+   "issues": [],
+   "header_anomalies": [],
+   "limitations": [
+    "Rows reproduce the PE import and delay-load directories; they do not establish that an import is bound, forwarded or reachable at runtime.",
+    "Bound import snapshots, the import address table as loaded, and export-forward resolution in another DLL remain unobserved."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Rows reproduce the PE import and delay-load directories; they do not establish that an import is bound, forwarded or reachable at runtime.",
+   "Bound import snapshots, the import address table as loaded, and export-forward resolution in another DLL remain unobserved."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 12123648,
+    "end": 12123688
+   }
+  ],
+  "evidence_links": []
+ }
+}

@@ -1,0 +1,101 @@
+{
+  "start_time": 1797086639,
+  "end_time": 1797086639,
+  "total_queries": 4,
+  "total_answers": 4,
+  "other_disagreements": {
+    "queries": []
+  },
+  "target_disagreements": {
+    "count": 3,
+    "fields": {
+      "answer": {
+        "count": 3,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": [
+              "git.corp.example. 300 IN A 10.10.0.30"
+            ],
+            "got_val": [
+              "git.corp.example. 300 IN A 10.99.0.30"
+            ],
+            "queries": [
+              1
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": [
+              "pool.corp.example. 300 IN A 10.10.0.95"
+            ],
+            "got_val": [
+              "pool.corp.example. 300 IN A 10.99.0.95"
+            ],
+            "queries": [
+              2
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": [
+              "blip.corp.example. 300 IN A 10.10.0.96"
+            ],
+            "got_val": [
+              "blip.corp.example. 300 IN A 10.99.0.96"
+            ],
+            "queries": [
+              3
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "upstream_unstable": 0,
+    "usable_answers": 2,
+    "not_reproducible": 2,
+    "manual_ignore": 0,
+    "count": 1,
+    "fields": {
+      "answer": {
+        "count": 1,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": [
+              "git.corp.example. 300 IN A 10.10.0.30"
+            ],
+            "got_val": [
+              "git.corp.example. 300 IN A 10.99.0.30"
+            ],
+            "queries": [
+              1
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "reprodata": {
+    "1": {
+      "retries": 1,
+      "upstream_stable": 1,
+      "verified": 1,
+      "different_failure": 0
+    },
+    "2": {
+      "retries": 1,
+      "upstream_stable": 1,
+      "verified": 0,
+      "different_failure": 0
+    },
+    "3": {
+      "retries": 1,
+      "upstream_stable": 1,
+      "verified": 0,
+      "different_failure": 0
+    }
+  }
+}

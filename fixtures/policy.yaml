@@ -1,0 +1,21 @@
+# Declared intent. Anything that differs between vantages and is not listed
+# under split_horizon is reported as an unexpected difference.
+vantages:
+  office:
+    description: Office LAN (10.10.0.0/16), resolver on the office network
+  vpn:
+    description: Remote users on the VPN (172.16.0.0/16), resolver pushed by the VPN
+
+split_horizon:
+  - name: intranet.corp.example
+    type: A
+    reason: VPN users reach the intranet through the VPN reverse proxy, office users directly.
+    owner: network-team
+    expected:
+      office: [10.10.0.0/24]
+      vpn: [172.16.0.20]
+
+# Slack allowed when checking that a TTL counted down in step with the clock.
+ttl_tolerance_seconds: 2
+# Observations from two vantages this close together are compared directly.
+pair_window_seconds: 60

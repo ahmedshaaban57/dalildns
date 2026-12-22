@@ -1,0 +1,15 @@
+vantages:
+  office:
+    description: Office resolver (CoreDNS 1.15.0 caching forwarder, office view)
+  vpn:
+    description: VPN resolver (Unbound 1.19.2 caching forwarder, VPN view)
+split_horizon:
+  - name: intranet.corp.example
+    type: A
+    reason: VPN users reach the intranet through the VPN reverse proxy.
+    owner: network-team
+    expected:
+      office: [10.10.0.0/24]
+      vpn: [172.16.0.20]
+ttl_tolerance_seconds: 2
+pair_window_seconds: 3

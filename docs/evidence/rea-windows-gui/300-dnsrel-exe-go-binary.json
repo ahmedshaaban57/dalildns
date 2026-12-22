@@ -1,0 +1,177 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_48f23d6cf9b89ea3ef70d1b56614af2449cba2595f2c595111d3aef267cb6768\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4\",\"selection\":null,\"format\":\"pe\",\"architecture\":\"x86_64\"},\"name\":\"dnsrel.exe\",\"local_path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},\"provider\":{\"id\":\"go-build-info\",\"name\":\"REA Go build-information reader\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_go_binary\",\"parameters\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\",\"file_name\":\"dnsrel.exe\",\"sha256\":\"44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4\",\"bytes\":17660928},\"format\":\"pe\",\"architecture\":\"amd64\",\"bits\":64,\"byte_order\":\"little\",\"build_info\":{\"header_offset\":11662336,\"encoding\":\"inline\",\"go_version\":\"go1.27.5\",\"go_version_bytes_base64\":\"Z28xLjI3LjU=\",\"module_text\":\"path\\tdnsrel/cmd/dnsrel\\nmod\\tdnsrel\\tv0.9.0-rc1.0.20261222015446-a72fd2def129\\t\\ndep\\tgithub.com/miekg/dns\\tv1.1.62\\th1:cN8OuEF1/x5Rq6Np+h1epln8OiyPWV+lROx9LxcGgIQ=\\ndep\\tgolang.org/x/sys\\tv0.22.0\\th1:RI27ohtqKCnwULzJLqkv897zojh5/DwS/ENaMzUOaWI=\\ndep\\tgopkg.in/yaml.v3\\tv3.0.1\\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\\nbuild\\t-buildmode=exe\\nbuild\\t-compiler=gc\\nbuild\\t-trimpath=true\\nbuild\\tDefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0,x509sslcertoverrideplatform=0\\nbuild\\tCGO_ENABLED=0\\nbuild\\tGOARCH=amd64\\nbuild\\tGOOS=windows\\nbuild\\tGOAMD64=v1\\nbuild\\tvcs=git\\nbuild\\tvcs.revision=a72fd2def129595133baf8ba7c5144a65c805daa\\nbuild\\tvcs.time=2026-12-22T01:54:46Z\\nbuild\\tvcs.modified=false\\n\",\"module_bytes_base64\":\"MHevDJJ0CAJB4cEH5tYY5nBhdGgJZG5zcmVsL2NtZC9kbnNyZWwKbW9kCWRuc3JlbAl2MC45LjAtcmMxLjAuMjAyNjEyMjIwMTU0NDYtYTcyZmQyZGVmMTI5CQpkZXAJZ2l0aHViLmNvbS9taWVrZy9kbnMJdjEuMS42MgloMTpjTjhPdUVGMS94NVJxNk5wK2gxZXBsbjhPaXlQV1YrbFJPeDlMeGNHZ0lRPQpkZXAJZ29sYW5nLm9yZy94L3N5cwl2MC4yMi4wCWgxOlJJMjdvaHRxS0Nud1VMekpMcWt2ODk3em9qaDUvRHdTL0VOYU16VU9hV0k9CmRlcAlnb3BrZy5pbi95YW1sLnYzCXYzLjAuMQloMTpmeFZtL0d6QXpFV3FMSHV2Y3RJOTFLUzloaE5tbVdPb1d1MFhUWUpTN0NBPQpidWlsZAktYnVpbGRtb2RlPWV4ZQpidWlsZAktY29tcGlsZXI9Z2MKYnVpbGQJLXRyaW1wYXRoPXRydWUKYnVpbGQJRGVmYXVsdEdPREVCVUc9Y29udGFpbmVybWF4cHJvY3M9MCxjcnlwdG9jdXN0b21yYW5kPTEsZGVjb3JhdGVtYXBwaW5ncz0wLGh0dHBzZXJ2ZWNvbnRlbnRtYXhyYW5nZXM9MSx0bHNzZWNwbWxrZW09MCx0bHNzaGExPTEsdHJhY2ViYWNrbGFiZWxzPTAsdXBkYXRlbWF4cHJvY3M9MCx1cmxzdHJpY3Rjb2xvbnM9MCx4NTA5c2hhMjU2c2tpZD0wLHg1MDlzc2xjZXJ0b3ZlcnJpZGVwbGF0Zm9ybT0wCmJ1aWxkCUNHT19FTkFCTEVEPTAKYnVpbGQJR09BUkNIPWFtZDY0CmJ1aWxkCUdPT1M9d2luZG93cwpidWlsZAlHT0FNRDY0PXYxCmJ1aWxkCXZjcz1naXQKYnVpbGQJdmNzLnJldmlzaW9uPWE3MmZkMmRlZjEyOTU5NTEzM2JhZjhiYTdjNTE0NGE2NWM4MDVkYWEKYnVpbGQJdmNzLnRpbWU9MjAyNi0xMi0yMlQwMTo1NDo0NloKYnVpbGQJdmNzLm1vZGlmaWVkPWZhbHNlCvkyQzGGGCByAIJCEEEW2PI=\",\"version_location\":{\"offset\":11662369,\"bytes\":8},\"module_location\":{\"offset\":11662379,\"bytes\":845},\"module\":{\"path\":\"dnsrel/cmd/dnsrel\",\"main\":{\"path\":\"dnsrel\",\"version\":\"v0.9.0-rc1.0.20261222015446-a72fd2def129\",\"sum\":\"\",\"replacement\":null},\"dependencies\":[{\"path\":\"github.com/miekg/dns\",\"version\":\"v1.1.62\",\"sum\":\"h1:cN8OuEF1/x5Rq6Np+h1epln8OiyPWV+lROx9LxcGgIQ=\",\"replacement\":null},{\"path\":\"golang.org/x/sys\",\"version\":\"v0.22.0\",\"sum\":\"h1:RI27ohtqKCnwULzJLqkv897zojh5/DwS/ENaMzUOaWI=\",\"replacement\":null},{\"path\":\"gopkg.in/yaml.v3\",\"version\":\"v3.0.1\",\"sum\":\"h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\",\"replacement\":null}],\"settings\":[{\"key\":\"-buildmode\",\"value\":\"exe\"},{\"key\":\"-compiler\",\"value\":\"gc\"},{\"key\":\"-trimpath\",\"value\":\"true\"},{\"key\":\"DefaultGODEBUG\",\"value\":\"containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0,x509sslcertoverrideplatform=0\"},{\"key\":\"CGO_ENABLED\",\"value\":\"0\"},{\"key\":\"GOARCH\",\"value\":\"amd64\"},{\"key\":\"GOOS\",\"value\":\"windows\"},{\"key\":\"GOAMD64\",\"value\":\"v1\"},{\"key\":\"vcs\",\"value\":\"git\"},{\"key\":\"vcs.revision\",\"value\":\"a72fd2def129595133baf8ba7c5144a65c805daa\"},{\"key\":\"vcs.time\",\"value\":\"2026-12-22T01:54:46Z\"},{\"key\":\"vcs.modified\",\"value\":\"false\"}],\"unparsed_lines\":[],\"unparsed_line_bytes_base64\":[],\"complete\":true}},\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},{\"kind\":\"file-offset-range\",\"start\":11662336,\"end\":11662368}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_48f23d6cf9b89ea3ef70d1b56614af2449cba2595f2c595111d3aef267cb6768",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4",
+    "selection": null,
+    "format": "pe",
+    "architecture": "x86_64"
+   },
+   "name": "dnsrel.exe",
+   "local_path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+  },
+  "provider": {
+   "id": "go-build-info",
+   "name": "REA Go build-information reader",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_go_binary",
+  "parameters": {
+   "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe",
+    "file_name": "dnsrel.exe",
+    "sha256": "44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4",
+    "bytes": 17660928
+   },
+   "format": "pe",
+   "architecture": "amd64",
+   "bits": 64,
+   "byte_order": "little",
+   "build_info": {
+    "header_offset": 11662336,
+    "encoding": "inline",
+    "go_version": "go1.27.5",
+    "go_version_bytes_base64": "Z28xLjI3LjU=",
+    "module_text": "path\tdnsrel/cmd/dnsrel\nmod\tdnsrel\tv0.9.0-rc1.0.20261222015446-a72fd2def129\t\ndep\tgithub.com/miekg/dns\tv1.1.62\th1:cN8OuEF1/x5Rq6Np+h1epln8OiyPWV+lROx9LxcGgIQ=\ndep\tgolang.org/x/sys\tv0.22.0\th1:RI27ohtqKCnwULzJLqkv897zojh5/DwS/ENaMzUOaWI=\ndep\tgopkg.in/yaml.v3\tv3.0.1\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\nbuild\t-buildmode=exe\nbuild\t-compiler=gc\nbuild\t-trimpath=true\nbuild\tDefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0,x509sslcertoverrideplatform=0\nbuild\tCGO_ENABLED=0\nbuild\tGOARCH=amd64\nbuild\tGOOS=windows\nbuild\tGOAMD64=v1\nbuild\tvcs=git\nbuild\tvcs.revision=a72fd2def129595133baf8ba7c5144a65c805daa\nbuild\tvcs.time=2026-12-22T01:54:46Z\nbuild\tvcs.modified=false\n",
+    "module_bytes_base64": "MHevDJJ0CAJB4cEH5tYY5nBhdGgJZG5zcmVsL2NtZC9kbnNyZWwKbW9kCWRuc3JlbAl2MC45LjAtcmMxLjAuMjAyNjEyMjIwMTU0NDYtYTcyZmQyZGVmMTI5CQpkZXAJZ2l0aHViLmNvbS9taWVrZy9kbnMJdjEuMS42MgloMTpjTjhPdUVGMS94NVJxNk5wK2gxZXBsbjhPaXlQV1YrbFJPeDlMeGNHZ0lRPQpkZXAJZ29sYW5nLm9yZy94L3N5cwl2MC4yMi4wCWgxOlJJMjdvaHRxS0Nud1VMekpMcWt2ODk3em9qaDUvRHdTL0VOYU16VU9hV0k9CmRlcAlnb3BrZy5pbi95YW1sLnYzCXYzLjAuMQloMTpmeFZtL0d6QXpFV3FMSHV2Y3RJOTFLUzloaE5tbVdPb1d1MFhUWUpTN0NBPQpidWlsZAktYnVpbGRtb2RlPWV4ZQpidWlsZAktY29tcGlsZXI9Z2MKYnVpbGQJLXRyaW1wYXRoPXRydWUKYnVpbGQJRGVmYXVsdEdPREVCVUc9Y29udGFpbmVybWF4cHJvY3M9MCxjcnlwdG9jdXN0b21yYW5kPTEsZGVjb3JhdGVtYXBwaW5ncz0wLGh0dHBzZXJ2ZWNvbnRlbnRtYXhyYW5nZXM9MSx0bHNzZWNwbWxrZW09MCx0bHNzaGExPTEsdHJhY2ViYWNrbGFiZWxzPTAsdXBkYXRlbWF4cHJvY3M9MCx1cmxzdHJpY3Rjb2xvbnM9MCx4NTA5c2hhMjU2c2tpZD0wLHg1MDlzc2xjZXJ0b3ZlcnJpZGVwbGF0Zm9ybT0wCmJ1aWxkCUNHT19FTkFCTEVEPTAKYnVpbGQJR09BUkNIPWFtZDY0CmJ1aWxkCUdPT1M9d2luZG93cwpidWlsZAlHT0FNRDY0PXYxCmJ1aWxkCXZjcz1naXQKYnVpbGQJdmNzLnJldmlzaW9uPWE3MmZkMmRlZjEyOTU5NTEzM2JhZjhiYTdjNTE0NGE2NWM4MDVkYWEKYnVpbGQJdmNzLnRpbWU9MjAyNi0xMi0yMlQwMTo1NDo0NloKYnVpbGQJdmNzLm1vZGlmaWVkPWZhbHNlCvkyQzGGGCByAIJCEEEW2PI=",
+    "version_location": {
+     "offset": 11662369,
+     "bytes": 8
+    },
+    "module_location": {
+     "offset": 11662379,
+     "bytes": 845
+    },
+    "module": {
+     "path": "dnsrel/cmd/dnsrel",
+     "main": {
+      "path": "dnsrel",
+      "version": "v0.9.0-rc1.0.20261222015446-a72fd2def129",
+      "sum": "",
+      "replacement": null
+     },
+     "dependencies": [
+      {
+       "path": "github.com/miekg/dns",
+       "version": "v1.1.62",
+       "sum": "h1:cN8OuEF1/x5Rq6Np+h1epln8OiyPWV+lROx9LxcGgIQ=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/sys",
+       "version": "v0.22.0",
+       "sum": "h1:RI27ohtqKCnwULzJLqkv897zojh5/DwS/ENaMzUOaWI=",
+       "replacement": null
+      },
+      {
+       "path": "gopkg.in/yaml.v3",
+       "version": "v3.0.1",
+       "sum": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
+       "replacement": null
+      }
+     ],
+     "settings": [
+      {
+       "key": "-buildmode",
+       "value": "exe"
+      },
+      {
+       "key": "-compiler",
+       "value": "gc"
+      },
+      {
+       "key": "-trimpath",
+       "value": "true"
+      },
+      {
+       "key": "DefaultGODEBUG",
+       "value": "containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0,x509sslcertoverrideplatform=0"
+      },
+      {
+       "key": "CGO_ENABLED",
+       "value": "0"
+      },
+      {
+       "key": "GOARCH",
+       "value": "amd64"
+      },
+      {
+       "key": "GOOS",
+       "value": "windows"
+      },
+      {
+       "key": "GOAMD64",
+       "value": "v1"
+      },
+      {
+       "key": "vcs",
+       "value": "git"
+      },
+      {
+       "key": "vcs.revision",
+       "value": "a72fd2def129595133baf8ba7c5144a65c805daa"
+      },
+      {
+       "key": "vcs.time",
+       "value": "2026-12-22T01:54:46Z"
+      },
+      {
+       "key": "vcs.modified",
+       "value": "false"
+      }
+     ],
+     "unparsed_lines": [],
+     "unparsed_line_bytes_base64": [],
+     "complete": true
+    }
+   },
+   "limitations": [
+    "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+    "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+    "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+   "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+   "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 11662336,
+    "end": 11662368
+   }
+  ],
+  "evidence_links": []
+ }
+}

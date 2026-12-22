@@ -1,0 +1,12 @@
+# systemd-resolved 255 for lab/resolvers-lab.sh (stub 127.0.0.53). Global DNS
+# only (no per-link config without systemd-networkd), so the lab restarts it
+# with DNS=@DNS@ for each question. StaleRetentionSec turns on serve-stale.
+[Resolve]
+DNS=@DNS@
+Domains=~.
+DNSSEC=no
+DNSOverTLS=no
+LLMNR=no
+MulticastDNS=no
+Cache=yes
+StaleRetentionSec=60

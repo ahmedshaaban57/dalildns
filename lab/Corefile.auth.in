@@ -1,0 +1,19 @@
+# Split-horizon authoritative server for corp.example (CoreDNS view plugin).
+# Clients from 127.0.0.2 get the VPN view, everyone else the office view.
+corp.example.:5301 {
+    bind 127.0.0.1
+    view vpn {
+        expr incidr(client_ip(), '127.0.0.2/32')
+    }
+    file @WORK@/vpn.zone corp.example {
+        reload 1s
+    }
+    log
+}
+corp.example.:5301 {
+    bind 127.0.0.1
+    file @WORK@/office.zone corp.example {
+        reload 1s
+    }
+    log
+}

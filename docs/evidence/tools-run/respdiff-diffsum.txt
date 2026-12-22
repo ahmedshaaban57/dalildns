@@ -1,0 +1,44 @@
+== Global statistics
+duration                       1           seconds                                        
+queries                        7                                                          
+answers                        7  100.00 % of queries                                     
+
+== Differences statistics
+manually ignored               0    0.00 % of answers (ignoring)                          
+upstream unstable              0    0.00 % of answers (ignoring)                          
+not 100% reproducible          0    0.00 % of answers (ignoring)                          
+target disagrees               7  100.00 % of not ignored answers                         
+
+== Target Disagreements
+Field      Count    % of mismatches
+-------  -------  -----------------
+flags          6              85.71
+rcode          1              14.29
+
+== Field "rcode" mismatch statistics
+Expected    Got         Count    % of mimatches
+----------  --------  -------  ----------------
+NOERROR     NXDOMAIN        1             14.29
+
+== Field "flags" mismatch statistics
+Expected    Got            Count    % of mimatches
+----------  -----------  -------  ----------------
+QR AA RD    QR RD RA           5             71.43
+QR AA RD    QR TC RD RA        1             14.29
+
+== Field "rcode", mismatch "expected 'NOERROR' got 'NXDOMAIN'" query details
+    Count  Query
+        1  [33081] printer.corp.example. AAAA
+
+== Field "flags", mismatch "expected 'QR AA RD' got 'QR RD RA'" query details
+    Count  Query
+        1  [04495] big.corp.example. A
+        1  [58213] git.corp.example. A
+        1  [30600] intranet.corp.example. A
+        1  [64082] api.corp.example. A
+        1  [53958] mail.corp.example. A
+
+== Field "flags", mismatch "expected 'QR AA RD' got 'QR TC RD RA'" query details
+    Count  Query
+        1  [10524] huge.corp.example. A
+

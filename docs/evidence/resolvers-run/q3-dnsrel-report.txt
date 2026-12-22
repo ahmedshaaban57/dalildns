@@ -1,0 +1,531 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 25, from 2026-12-15 14:27:06 to 2026-12-15 14:27:40 (UTC)
+Vantage points:
+  - adguard  (not described in policy)
+             resolver 127.0.0.71:53, 5 observations, 0 timeouts
+  - bind     (not described in policy)
+             resolver 127.0.0.73:53, 5 observations, 1 timeouts
+  - knot     (not described in policy)
+             resolver 127.0.0.72:53, 5 observations, 0 timeouts
+  - pihole   (not described in policy)
+             resolver 127.0.0.70:53, 5 observations, 0 timeouts
+  - resolved (not described in policy)
+             resolver 127.0.0.53:53, 5 observations, 2 timeouts
+
+SUMMARY
+  #   SEVERITY  FINDING        NAME                 TYPE  VANTAGES
+  1   MEDIUM    INCONCLUSIVE   stale.corp.example.  A     adguard vs resolved
+  2   MEDIUM    INCONCLUSIVE   stale.corp.example.  A     bind vs resolved
+  3   MEDIUM    INCONCLUSIVE   stale.corp.example.  A     knot vs resolved
+  4   MEDIUM    INCONCLUSIVE   stale.corp.example.  A     pihole vs resolved
+  5   LOW       SERVING_STALE  stale.corp.example.  A     adguard vs bind
+  6   LOW       SERVING_STALE  stale.corp.example.  A     adguard vs knot
+  7   LOW       SERVING_STALE  stale.corp.example.  A     adguard vs pihole
+  8   LOW       SERVING_STALE  stale.corp.example.  A     bind vs knot
+  9   LOW       SERVING_STALE  stale.corp.example.  A     bind vs pihole
+  10  LOW       SERVING_STALE  stale.corp.example.  A     knot vs pihole
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  LOW adguard: serves answers past their expiry. Names: stale.corp.example A.
+  Findings 5-7.
+  LOW knot: serves answers past their expiry. Names: stale.corp.example A.
+  Findings 6, 8, 10.
+  LOW pihole: serves answers past their expiry. Names: stale.corp.example A.
+  Findings 7, 9-10.
+
+------------------------------------------------------------------------------
+1. [MEDIUM] INCONCLUSIVE  stale.corp.example. A  (adguard vs resolved)
+------------------------------------------------------------------------------
+No usable answer from resolved (no response (timeout) via 127.0.0.53:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  adguard   127.0.0.71:53  NOERROR   answer    10.10.0.60 (3)   0.8ms
+  2026-12-15 14:27:06  resolved  127.0.0.53:53  NOERROR   answer    10.10.0.60 (3)   0.6ms
+  2026-12-15 14:27:12  adguard   127.0.0.71:53  NOERROR   answer    10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:16  resolved  127.0.0.53:53  SERVFAIL  servfail  -                0.4ms
+  2026-12-15 14:27:17  adguard   127.0.0.71:53  NOERROR   answer    10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:21  resolved  127.0.0.53:53  SERVFAIL  servfail  -                0.3ms
+  2026-12-15 14:27:23  adguard   127.0.0.71:53  NOERROR   answer    10.10.0.60 (30)  0.5ms
+  2026-12-15 14:27:31  resolved  127.0.0.53:53  -         timeout   -                >6003ms
+  2026-12-15 14:27:38  adguard   127.0.0.71:53  NOERROR   answer    10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:40  resolved  127.0.0.53:53  -         timeout   -                >6005ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - adguard answered 10.10.0.60 at the same time.
+  - resolved's resolver answered 1 of its 5 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Header flags differ (adguard: qr rd ra; resolved: qr aa rd ra). Not
+    treated as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] INCONCLUSIVE  stale.corp.example. A  (bind vs resolved)
+------------------------------------------------------------------------------
+No usable answer from resolved (no response (timeout) via 127.0.0.53:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  bind      127.0.0.73:53  NOERROR   answer    10.10.0.60 (3)   0.7ms
+  2026-12-15 14:27:06  resolved  127.0.0.53:53  NOERROR   answer    10.10.0.60 (3)   0.6ms
+  2026-12-15 14:27:16  bind      127.0.0.73:53  NOERROR   answer    10.10.0.60 (30)  0.8ms
+  2026-12-15 14:27:16  resolved  127.0.0.53:53  SERVFAIL  servfail  -                0.4ms
+  2026-12-15 14:27:21  bind      127.0.0.73:53  NOERROR   answer    10.10.0.60 (30)  0.6ms
+  2026-12-15 14:27:21  resolved  127.0.0.53:53  SERVFAIL  servfail  -                0.3ms
+  2026-12-15 14:27:25  bind      127.0.0.73:53  -         timeout   -                >6004ms
+  2026-12-15 14:27:31  resolved  127.0.0.53:53  -         timeout   -                >6003ms
+  2026-12-15 14:27:40  bind      127.0.0.73:53  NOERROR   answer    10.10.0.60 (30)  0.3ms
+  2026-12-15 14:27:40  resolved  127.0.0.53:53  -         timeout   -                >6005ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - bind answered 10.10.0.60 at the same time.
+  - resolved's resolver answered 1 of its 5 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Header flags differ (bind: qr rd ra; resolved: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+3. [MEDIUM] INCONCLUSIVE  stale.corp.example. A  (knot vs resolved)
+------------------------------------------------------------------------------
+No usable answer from resolved (no response (timeout) via 127.0.0.53:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)   LATENCY
+  2026-12-15 14:27:06  knot      127.0.0.72:53  NOERROR   answer    10.10.0.60 (5)  0.4ms
+  2026-12-15 14:27:06  resolved  127.0.0.53:53  NOERROR   answer    10.10.0.60 (3)  0.6ms
+  2026-12-15 14:27:12  knot      127.0.0.72:53  NOERROR   answer    10.10.0.60 (1)  4004.5ms
+  2026-12-15 14:27:16  resolved  127.0.0.53:53  SERVFAIL  servfail  -               0.4ms
+  2026-12-15 14:27:17  knot      127.0.0.72:53  NOERROR   answer    10.10.0.60 (1)  4004.9ms
+  2026-12-15 14:27:21  resolved  127.0.0.53:53  SERVFAIL  servfail  -               0.3ms
+  2026-12-15 14:27:23  knot      127.0.0.72:53  NOERROR   answer    10.10.0.60 (1)  2001.4ms
+  2026-12-15 14:27:31  resolved  127.0.0.53:53  -         timeout   -               >6003ms
+  2026-12-15 14:27:38  knot      127.0.0.72:53  NOERROR   answer    10.10.0.60 (1)  2000.7ms
+  2026-12-15 14:27:40  resolved  127.0.0.53:53  -         timeout   -               >6005ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - knot answered 10.10.0.60 at the same time.
+  - resolved's resolver answered 1 of its 5 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Header flags differ (knot: qr rd ra; resolved: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+4. [MEDIUM] INCONCLUSIVE  stale.corp.example. A  (pihole vs resolved)
+------------------------------------------------------------------------------
+No usable answer from resolved (no response (timeout) via 127.0.0.53:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)   LATENCY
+  2026-12-15 14:27:06  pihole    127.0.0.70:53  NOERROR   answer    10.10.0.60 (3)  0.5ms
+  2026-12-15 14:27:06  resolved  127.0.0.53:53  NOERROR   answer    10.10.0.60 (3)  0.6ms
+  2026-12-15 14:27:12  pihole    127.0.0.70:53  NOERROR   answer    10.10.0.60 (0)  0.3ms
+  2026-12-15 14:27:16  resolved  127.0.0.53:53  SERVFAIL  servfail  -               0.4ms
+  2026-12-15 14:27:17  pihole    127.0.0.70:53  NOERROR   answer    10.10.0.60 (0)  0.3ms
+  2026-12-15 14:27:21  resolved  127.0.0.53:53  SERVFAIL  servfail  -               0.3ms
+  2026-12-15 14:27:23  pihole    127.0.0.70:53  NOERROR   answer    10.10.0.60 (0)  0.4ms
+  2026-12-15 14:27:31  resolved  127.0.0.53:53  -         timeout   -               >6003ms
+  2026-12-15 14:27:38  pihole    127.0.0.70:53  NOERROR   answer    10.10.0.60 (0)  0.4ms
+  2026-12-15 14:27:40  resolved  127.0.0.53:53  -         timeout   -               >6005ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - pihole answered 10.10.0.60 at the same time.
+  - resolved's resolver answered 1 of its 5 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Header flags differ (pihole: qr rd ra; resolved: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+5. [LOW] SERVING_STALE  stale.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but adguard is serving it past expiry with
+TTL held at 30.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (3)   0.8ms
+  2026-12-15 14:27:06  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (3)   0.7ms
+  2026-12-15 14:27:12  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:16  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.8ms
+  2026-12-15 14:27:17  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:21  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.6ms
+  2026-12-15 14:27:23  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.5ms
+  2026-12-15 14:27:25  bind     127.0.0.73:53  -        timeout  -                >6004ms
+  2026-12-15 14:27:38  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.3ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=30, 14:27:17Z ttl=30,
+    14:27:23Z ttl=30, 14:27:38Z ttl=30] — served after expiry at 14:27:09Z
+    with TTL 30 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 30); still served stale at 14:27:23Z (TTL held at
+    30); still served stale at 14:27:38Z (TTL held at 30)
+  - bind: 10.10.0.60 [14:27:06Z ttl=3, 14:27:16Z ttl=30, 14:27:21Z ttl=30] —
+    served after expiry at 14:27:09Z with TTL 30 at 14:27:16Z (stale-serving
+    signature); still served stale at 14:27:21Z (TTL held at 30) ⇒ no response
+    (timeout) [14:27:25Z] ⇒ 10.10.0.60 [14:27:40Z ttl=30]
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Ask adguard again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+6. [LOW] SERVING_STALE  stale.corp.example. A  (adguard vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but adguard is serving it past expiry with
+TTL held at 30 and knot is serving it past expiry (likely) with TTL held at 1.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (3)   0.8ms
+  2026-12-15 14:27:06  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (5)   0.4ms
+  2026-12-15 14:27:12  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:12  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   4004.5ms
+  2026-12-15 14:27:17  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:17  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   4004.9ms
+  2026-12-15 14:27:23  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.5ms
+  2026-12-15 14:27:23  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   2001.4ms
+  2026-12-15 14:27:38  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:38  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   2000.7ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=30, 14:27:17Z ttl=30,
+    14:27:23Z ttl=30, 14:27:38Z ttl=30] — served after expiry at 14:27:09Z
+    with TTL 30 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 30); still served stale at 14:27:23Z (TTL held at
+    30); still served stale at 14:27:38Z (TTL held at 30)
+  - knot: 10.10.0.60 [14:27:06Z ttl=5, 14:27:12Z ttl=1, 14:27:17Z ttl=1,
+    14:27:23Z ttl=1, 14:27:38Z ttl=1] — re-fetched after expiry at 14:27:11Z
+    (TTL reset to 1); TTL held at 1 for 5s, below the 5 this resolver handed
+    out fresh: an expired copy being served (Knot Resolver's serve_stale holds
+    TTL 1), unless the source lowered the record's TTL; refreshed at 14:27:23Z
+    (TTL 1); TTL held at 1 for 15s, below the 5 this resolver handed out
+    fresh: an expired copy being served (Knot Resolver's serve_stale holds TTL
+    1), unless the source lowered the record's TTL
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - knot: TTL held at 1 for 15s, below the 5 this resolver handed out fresh:
+    an expired copy being served (Knot Resolver's serve_stale holds TTL 1),
+    unless the source lowered the record's TTL.
+
+Next steps:
+  - Ask adguard and knot again within a second (dnsrel check -recheck 2): a
+    fresh TTL on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+7. [LOW] SERVING_STALE  stale.corp.example. A  (adguard vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but adguard is serving it past expiry with
+TTL held at 30 and pihole is serving it past expiry with TTL held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (3)   0.5ms
+  2026-12-15 14:27:06  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (3)   0.8ms
+  2026-12-15 14:27:12  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.3ms
+  2026-12-15 14:27:12  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:17  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.3ms
+  2026-12-15 14:27:17  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+  2026-12-15 14:27:23  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.4ms
+  2026-12-15 14:27:23  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.5ms
+  2026-12-15 14:27:38  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.4ms
+  2026-12-15 14:27:38  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.60 (30)  0.4ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=30, 14:27:17Z ttl=30,
+    14:27:23Z ttl=30, 14:27:38Z ttl=30] — served after expiry at 14:27:09Z
+    with TTL 30 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 30); still served stale at 14:27:23Z (TTL held at
+    30); still served stale at 14:27:38Z (TTL held at 30)
+  - pihole: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=0, 14:27:17Z ttl=0,
+    14:27:23Z ttl=0, 14:27:38Z ttl=0] — served after expiry at 14:27:09Z with
+    TTL 0 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 0); still served stale at 14:27:23Z (TTL held at
+    0); still served stale at 14:27:38Z (TTL held at 0)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Ask adguard and pihole again within a second (dnsrel check -recheck 2): a
+    fresh TTL on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+8. [LOW] SERVING_STALE  stale.corp.example. A  (bind vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but knot is serving it past expiry (likely)
+with TTL held at 1.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (5)   0.4ms
+  2026-12-15 14:27:06  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (3)   0.7ms
+  2026-12-15 14:27:12  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   4004.5ms
+  2026-12-15 14:27:16  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.8ms
+  2026-12-15 14:27:17  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   4004.9ms
+  2026-12-15 14:27:21  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.6ms
+  2026-12-15 14:27:23  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   2001.4ms
+  2026-12-15 14:27:25  bind     127.0.0.73:53  -        timeout  -                >6004ms
+  2026-12-15 14:27:38  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)   2000.7ms
+  2026-12-15 14:27:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.3ms
+
+How answers and TTLs changed over time:
+  - bind: 10.10.0.60 [14:27:06Z ttl=3, 14:27:16Z ttl=30, 14:27:21Z ttl=30] —
+    served after expiry at 14:27:09Z with TTL 30 at 14:27:16Z (stale-serving
+    signature); still served stale at 14:27:21Z (TTL held at 30) ⇒ no response
+    (timeout) [14:27:25Z] ⇒ 10.10.0.60 [14:27:40Z ttl=30]
+  - knot: 10.10.0.60 [14:27:06Z ttl=5, 14:27:12Z ttl=1, 14:27:17Z ttl=1,
+    14:27:23Z ttl=1, 14:27:38Z ttl=1] — re-fetched after expiry at 14:27:11Z
+    (TTL reset to 1); TTL held at 1 for 5s, below the 5 this resolver handed
+    out fresh: an expired copy being served (Knot Resolver's serve_stale holds
+    TTL 1), unless the source lowered the record's TTL; refreshed at 14:27:23Z
+    (TTL 1); TTL held at 1 for 15s, below the 5 this resolver handed out
+    fresh: an expired copy being served (Knot Resolver's serve_stale holds TTL
+    1), unless the source lowered the record's TTL
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - knot: TTL held at 1 for 15s, below the 5 this resolver handed out fresh:
+    an expired copy being served (Knot Resolver's serve_stale holds TTL 1),
+    unless the source lowered the record's TTL.
+
+Next steps:
+  - Ask knot again within a second (dnsrel check -recheck 2): a fresh TTL on
+    the second answer means the upstream is reachable and this is optimistic
+    caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+9. [LOW] SERVING_STALE  stale.corp.example. A  (bind vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but pihole is serving it past expiry with
+TTL held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:27:06  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (3)   0.5ms
+  2026-12-15 14:27:06  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (3)   0.7ms
+  2026-12-15 14:27:12  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.3ms
+  2026-12-15 14:27:16  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.8ms
+  2026-12-15 14:27:17  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.3ms
+  2026-12-15 14:27:21  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.6ms
+  2026-12-15 14:27:23  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.4ms
+  2026-12-15 14:27:25  bind     127.0.0.73:53  -        timeout  -                >6004ms
+  2026-12-15 14:27:38  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)   0.4ms
+  2026-12-15 14:27:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.60 (30)  0.3ms
+
+How answers and TTLs changed over time:
+  - bind: 10.10.0.60 [14:27:06Z ttl=3, 14:27:16Z ttl=30, 14:27:21Z ttl=30] —
+    served after expiry at 14:27:09Z with TTL 30 at 14:27:16Z (stale-serving
+    signature); still served stale at 14:27:21Z (TTL held at 30) ⇒ no response
+    (timeout) [14:27:25Z] ⇒ 10.10.0.60 [14:27:40Z ttl=30]
+  - pihole: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=0, 14:27:17Z ttl=0,
+    14:27:23Z ttl=0, 14:27:38Z ttl=0] — served after expiry at 14:27:09Z with
+    TTL 0 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 0); still served stale at 14:27:23Z (TTL held at
+    0); still served stale at 14:27:38Z (TTL held at 0)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Ask pihole again within a second (dnsrel check -recheck 2): a fresh TTL on
+    the second answer means the upstream is reachable and this is optimistic
+    caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+10. [LOW] SERVING_STALE  stale.corp.example. A  (knot vs pihole)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.60, but knot is serving it past expiry (likely)
+with TTL held at 1 and pihole is serving it past expiry with TTL held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:27:06  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (3)  0.5ms
+  2026-12-15 14:27:06  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (5)  0.4ms
+  2026-12-15 14:27:12  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)  0.3ms
+  2026-12-15 14:27:12  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)  4004.5ms
+  2026-12-15 14:27:17  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)  0.3ms
+  2026-12-15 14:27:17  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)  4004.9ms
+  2026-12-15 14:27:23  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)  0.4ms
+  2026-12-15 14:27:23  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)  2001.4ms
+  2026-12-15 14:27:38  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.60 (0)  0.4ms
+  2026-12-15 14:27:38  knot     127.0.0.72:53  NOERROR  answer   10.10.0.60 (1)  2000.7ms
+
+How answers and TTLs changed over time:
+  - knot: 10.10.0.60 [14:27:06Z ttl=5, 14:27:12Z ttl=1, 14:27:17Z ttl=1,
+    14:27:23Z ttl=1, 14:27:38Z ttl=1] — re-fetched after expiry at 14:27:11Z
+    (TTL reset to 1); TTL held at 1 for 5s, below the 5 this resolver handed
+    out fresh: an expired copy being served (Knot Resolver's serve_stale holds
+    TTL 1), unless the source lowered the record's TTL; refreshed at 14:27:23Z
+    (TTL 1); TTL held at 1 for 15s, below the 5 this resolver handed out
+    fresh: an expired copy being served (Knot Resolver's serve_stale holds TTL
+    1), unless the source lowered the record's TTL
+  - pihole: 10.10.0.60 [14:27:06Z ttl=3, 14:27:12Z ttl=0, 14:27:17Z ttl=0,
+    14:27:23Z ttl=0, 14:27:38Z ttl=0] — served after expiry at 14:27:09Z with
+    TTL 0 at 14:27:12Z (stale-serving signature); still served stale at
+    14:27:17Z (TTL held at 0); still served stale at 14:27:23Z (TTL held at
+    0); still served stale at 14:27:38Z (TTL held at 0)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - knot: TTL held at 1 for 15s, below the 5 this resolver handed out fresh:
+    an expired copy being served (Knot Resolver's serve_stale holds TTL 1),
+    unless the source lowered the record's TTL.
+
+Next steps:
+  - Ask knot and pihole again within a second (dnsrel check -recheck 2): a
+    fresh TTL on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

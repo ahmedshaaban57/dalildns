@@ -1,0 +1,37 @@
+### pihole 127.0.0.70 app.corp.example miss
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+### pihole 127.0.0.70 app.corp.example hit
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)
+### adguard 127.0.0.71 app.corp.example miss
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+### adguard 127.0.0.71 app.corp.example hit
+getaddrinfo app.corp.example: error -5 (No address associated with hostname)
+exit 2
+### knot 127.0.0.72 app.corp.example miss
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)
+### knot 127.0.0.72 app.corp.example hit
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 2 address(es)
+### bind 127.0.0.73 app.corp.example miss
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 2 address(es)
+### bind 127.0.0.73 app.corp.example hit
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 2 address(es)
+### resolved 127.0.0.53 app.corp.example miss
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)
+### resolved 127.0.0.53 app.corp.example hit
+getaddrinfo app.corp.example: 10.10.0.80
+getaddrinfo app.corp.example: 10.10.0.81
+getaddrinfo app.corp.example: 2 address(es)

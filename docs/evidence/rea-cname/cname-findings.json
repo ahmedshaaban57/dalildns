@@ -1,0 +1,611 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.30",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_50383e15dff752ca5d78ecd7f0bd4634b3bbd0356bc07d2283c2ce347517b0ce",
+   "is_error": false,
+   "label": "90-glibc-gai-ordered",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.31",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_2868b8bae3936c787aeb7ce0222b041547eee244eb284eb4a04a71e5610a23db",
+   "is_error": false,
+   "label": "90-glibc-gai-reordering",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.32",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_f071e85f3311e404d3f9f643575d6f8fe6e10a452e99e28926db780cea878072",
+   "is_error": false,
+   "label": "90-glibc-gai-coredns",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.33",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_b1cccec1ce39b1f5a09479a44bcac732ee808ab86c84376fb642f1f0d7cd4743",
+   "is_error": false,
+   "label": "90-glibc-gai-unbound",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.30",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-musl",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_0aaccaae03e179b158835e843c9861b3fee1f86a9b496d41cf9d8b5eec423dc7",
+   "is_error": false,
+   "label": "92-musl-gai-ordered",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.31",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-musl",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_cb84518625a0e68cea48869205848dbf8a55b75ac665a0c12a357908e7d098ca",
+   "is_error": false,
+   "label": "92-musl-gai-reordering",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.32",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-musl",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_dc87d1164c98fe87a3cd1aaa7a79c114ed5b2344ff01b4033f82fd7e6f94f375",
+   "is_error": false,
+   "label": "92-musl-gai-coredns",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.33",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-musl",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_099c3de873959d1e3211b354f1fcfe428ca01a90a9ee02030e5f8b597c332566",
+   "is_error": false,
+   "label": "92-musl-gai-unbound",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.30",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-go",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_463504323fcbddd90db2c9beeb4de103b513a59b4bc9a86a8a780d2007cd3610",
+   "is_error": false,
+   "label": "93-go-resolver-ordered",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.31",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-go",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_7ffc9e9b355d710f197b0326b6a39842533e2e1de2d566974fd8d917b528e8fb",
+   "is_error": false,
+   "label": "93-go-resolver-reordering",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.32",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-go",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_efabff2f988450e59d7d1848ede99d63425c223baedc80902e884068bb5c6b9c",
+   "is_error": false,
+   "label": "93-go-resolver-coredns",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "127.0.0.33",
+     "/root/dnsrel/out/cname/work",
+     "/root/dnsrel/out/cname/work/gai-go",
+     "app.corp.example"
+    ],
+    "executable": "/root/dnsrel/lab/cname/in-ns.sh",
+    "idle_timeout_ms": 15000,
+    "terminal": {
+     "columns": 120,
+     "rows": 20,
+     "scrollback": 200
+    },
+    "timeout_ms": 30000,
+    "working_directory": "/root/dnsrel/out/cname"
+   },
+   "evidence_id": "ev_d5778833642a76118cab70027e1ffcb37b248502244889c0a86c059a98da82e8",
+   "is_error": false,
+   "label": "93-go-resolver-unbound",
+   "tool": "capture_process_scenario"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.30, 127.0.0.31, 127.0.0.32, 127.0.0.33}",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.dstport",
+     "dns.qry.name",
+     "dns.resp.type",
+     "dns.resp.name",
+     "dns.a",
+     "dns.count.answers"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/out/cname/cname.pcap"
+   },
+   "evidence_id": "ev_fa27d519008dc2d8ed49bd01a0b3b7ae83234b5c39b4414a76bb6ef8d08f4fba",
+   "is_error": false,
+   "label": "91-cname-answer-order",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "answer_order": {
+   "evidence_id": "ev_fa27d519008dc2d8ed49bd01a0b3b7ae83234b5c39b4414a76bb6ef8d08f4fba",
+   "note": "dns.resp.type is TShark's numeric type: 1 = A, 5 = CNAME.",
+   "per_resolver": {
+    "coredns": {
+     "app.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ]
+      ],
+      "responses": 11
+     },
+     "chain.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ]
+      ],
+      "responses": 8
+     },
+     "direct.corp.example": {
+      "orders": [
+       [
+        "1 direct.corp.example"
+       ]
+      ],
+      "responses": 8
+     }
+    },
+    "ordered": {
+     "app.corp.example": {
+      "orders": [
+       [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ]
+      ],
+      "responses": 12
+     },
+     "chain.corp.example": {
+      "orders": [
+       [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ]
+      ],
+      "responses": 9
+     },
+     "direct.corp.example": {
+      "orders": [
+       [
+        "1 direct.corp.example"
+       ]
+      ],
+      "responses": 9
+     }
+    },
+    "reordering": {
+     "app-lb.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ]
+      ],
+      "responses": 1
+     },
+     "app.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 app.corp.example"
+       ]
+      ],
+      "responses": 13
+     },
+     "chain.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 chain.corp.example",
+        "5 hop.corp.example"
+       ]
+      ],
+      "responses": 10
+     },
+     "direct.corp.example": {
+      "orders": [
+       [
+        "1 direct.corp.example"
+       ]
+      ],
+      "responses": 10
+     },
+     "hop.corp.example": {
+      "orders": [
+       [
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example",
+        "5 hop.corp.example"
+       ]
+      ],
+      "responses": 1
+     }
+    },
+    "unbound": {
+     "app.corp.example": {
+      "orders": [
+       [
+        "5 app.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ]
+      ],
+      "responses": 11
+     },
+     "chain.corp.example": {
+      "orders": [
+       [
+        "5 chain.corp.example",
+        "5 hop.corp.example",
+        "1 app-lb.corp.example",
+        "1 app-lb.corp.example"
+       ]
+      ],
+      "responses": 8
+     },
+     "direct.corp.example": {
+      "orders": [
+       [
+        "1 direct.corp.example"
+       ]
+      ],
+      "responses": 8
+     }
+    }
+   },
+   "question": "With an upstream that sends CNAMEs last, what answer order reaches clients of each resolver?"
+  },
+  "client_matrix": {
+   "per_client": {
+    "glibc": {
+     "coredns": {
+      "evidence_id": "ev_f071e85f3311e404d3f9f643575d6f8fe6e10a452e99e28926db780cea878072",
+      "exit_code": 2,
+      "output": [
+       "getaddrinfo app.corp.example: error -5 (No address associated with hostname)"
+      ]
+     },
+     "ordered": {
+      "evidence_id": "ev_50383e15dff752ca5d78ecd7f0bd4634b3bbd0356bc07d2283c2ce347517b0ce",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "reordering": {
+      "evidence_id": "ev_2868b8bae3936c787aeb7ce0222b041547eee244eb284eb4a04a71e5610a23db",
+      "exit_code": 2,
+      "output": [
+       "getaddrinfo app.corp.example: error -5 (No address associated with hostname)"
+      ]
+     },
+     "unbound": {
+      "evidence_id": "ev_b1cccec1ce39b1f5a09479a44bcac732ee808ab86c84376fb642f1f0d7cd4743",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     }
+    },
+    "go": {
+     "coredns": {
+      "evidence_id": "ev_efabff2f988450e59d7d1848ede99d63425c223baedc80902e884068bb5c6b9c",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "ordered": {
+      "evidence_id": "ev_463504323fcbddd90db2c9beeb4de103b513a59b4bc9a86a8a780d2007cd3610",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "reordering": {
+      "evidence_id": "ev_7ffc9e9b355d710f197b0326b6a39842533e2e1de2d566974fd8d917b528e8fb",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "unbound": {
+      "evidence_id": "ev_d5778833642a76118cab70027e1ffcb37b248502244889c0a86c059a98da82e8",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     }
+    },
+    "musl": {
+     "coredns": {
+      "evidence_id": "ev_dc87d1164c98fe87a3cd1aaa7a79c114ed5b2344ff01b4033f82fd7e6f94f375",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "ordered": {
+      "evidence_id": "ev_0aaccaae03e179b158835e843c9861b3fee1f86a9b496d41cf9d8b5eec423dc7",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "reordering": {
+      "evidence_id": "ev_cb84518625a0e68cea48869205848dbf8a55b75ac665a0c12a357908e7d098ca",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     },
+     "unbound": {
+      "evidence_id": "ev_099c3de873959d1e3211b354f1fcfe428ca01a90a9ee02030e5f8b597c332566",
+      "exit_code": 0,
+      "output": [
+       "getaddrinfo app.corp.example: 10.10.0.81",
+       "getaddrinfo app.corp.example: 10.10.0.80",
+       "getaddrinfo app.corp.example: 2 address(es)"
+      ]
+     }
+    }
+   },
+   "question": "Same lookup with glibc 2.39, musl 1.2.4 (static) and Go's pure-Go resolver: which clients fail on CNAME-last answers?"
+  },
+  "glibc_getaddrinfo": {
+   "per_resolver": {
+    "coredns": {
+     "evidence_id": "ev_f071e85f3311e404d3f9f643575d6f8fe6e10a452e99e28926db780cea878072",
+     "exit_code": 2,
+     "output": [
+      "getaddrinfo app.corp.example: error -5 (No address associated with hostname)"
+     ]
+    },
+    "ordered": {
+     "evidence_id": "ev_50383e15dff752ca5d78ecd7f0bd4634b3bbd0356bc07d2283c2ce347517b0ce",
+     "exit_code": 0,
+     "output": [
+      "getaddrinfo app.corp.example: 10.10.0.80",
+      "getaddrinfo app.corp.example: 10.10.0.81",
+      "getaddrinfo app.corp.example: 2 address(es)"
+     ]
+    },
+    "reordering": {
+     "evidence_id": "ev_2868b8bae3936c787aeb7ce0222b041547eee244eb284eb4a04a71e5610a23db",
+     "exit_code": 2,
+     "output": [
+      "getaddrinfo app.corp.example: error -5 (No address associated with hostname)"
+     ]
+    },
+    "unbound": {
+     "evidence_id": "ev_b1cccec1ce39b1f5a09479a44bcac732ee808ab86c84376fb642f1f0d7cd4743",
+     "exit_code": 0,
+     "output": [
+      "getaddrinfo app.corp.example: 10.10.0.81",
+      "getaddrinfo app.corp.example: 10.10.0.80",
+      "getaddrinfo app.corp.example: 2 address(es)"
+     ]
+    }
+   },
+   "question": "What does glibc 2.39 getaddrinfo(app.corp.example, AF_INET) return from each resolver?"
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

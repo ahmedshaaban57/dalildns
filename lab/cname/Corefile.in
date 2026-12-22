@@ -1,0 +1,7 @@
+# CoreDNS 1.15.0 caching forwarder in front of the reordering upstream.
+corp.example.:53 {
+    bind 127.0.0.32
+    forward . 127.0.0.31:53
+    cache 300
+    log
+}

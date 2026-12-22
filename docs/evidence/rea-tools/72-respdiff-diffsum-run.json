@@ -1,0 +1,578 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_97779771a6fc676ac18e25e825b02c57a889a0e7286f923347edb0c84f913893\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"unknown\",\"reason\":\"withheld-by-caller\"},\"name\":null,\"local_path\":null},\"provider\":{\"id\":\"rea-process\",\"name\":\"REA process capture\",\"version\":\"3\"},\"analysis_profile\":null,\"predicate_type\":\"rea.process-capture\",\"operation\":\"capture_process_scenario\",\"parameters\":{\"executable_name\":\"python\",\"argument_count\":4,\"event_count\":0,\"filesystem_observation_path_count\":0,\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]}},\"raw_result\":null,\"normalized_result\":{\"manifest\":{\"rea_version\":\"7.1.0\",\"provider_version\":\"3\",\"platform\":\"linux\",\"architecture\":\"x64\",\"pty_backend\":\"node-pty\",\"started_at\":\"2026-12-12T02:01:59.849Z\",\"completed_at\":\"2026-12-12T02:02:00.613Z\",\"scenario\":{\"executable\":\"/root/upstream/respdiff/.venv/bin/python\",\"arguments\":[\"/root/upstream/respdiff/diffsum.py\",\"-c\",\"/root/dnsrel/evidence/tools-run/work/respdiff/respdiff.cfg\",\"/root/dnsrel/evidence/tools-run/work/respdiff/env\"],\"working_directory\":\"/root/upstream/respdiff\",\"environment\":{},\"filesystem_observation_paths\":[],\"terminal\":{\"columns\":200,\"rows\":100,\"scrollback\":2000},\"events\":[],\"timeout_ms\":120000,\"idle_timeout_ms\":60000,\"settle_ms\":100,\"limits\":{\"output_bytes\":1000000,\"files\":10000,\"file_bytes\":10000000,\"processes\":1000,\"filesystem_depth\":16},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\"},\"comparison_contract\":{\"working_directory\":\"/root/upstream/respdiff\",\"environment\":{},\"ambient_environment\":\"unknown\",\"filesystem_observation_paths\":[],\"terminal\":{\"columns\":200,\"rows\":100,\"scrollback\":2000},\"events\":[],\"timeout_ms\":120000,\"idle_timeout_ms\":60000,\"settle_ms\":100,\"limits\":{\"output_bytes\":1000000,\"files\":10000,\"file_bytes\":10000000,\"processes\":1000,\"filesystem_depth\":16},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"terminal_observation_version\":\"deferred-rendered-journal-v1\",\"pid_normalization_version\":\"sampled-identifiers-v2\",\"port_normalization_version\":\"contextual-endpoints-v3\",\"rendered_line_format\":\"trailing-spaces-trimmed-v1\"},\"full_scenario_sha256\":\"d7d5812cb30a2310cfa249009d2819491c5219ef8f6d234064b7b9f976afbdb4\",\"comparison_contract_sha256\":\"5c0b0b079803429662c11fab2d897c684ab8c9f550abcc3dfe749192cccf60fc\",\"selected_executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\",\"executable_sha256\":\"3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca\",\"executable_identity\":{\"state\":\"path_metadata_unchanged\",\"reason\":null},\"root_process\":{\"state\":\"withheld-by-caller\"},\"normalization_sha256\":\"5c58aa1aa890197f15f9c59ef755d01120e6e07f356fa1ef2f20787e63b6fa87\"},\"normalization\":{\"paths\":false,\"pids\":true,\"ports\":true,\"time_bucket_ms\":10,\"patterns\":[]},\"frames\":[{\"sequence\":0,\"at_ms\":520,\"data\":\"== Global statistics\\r\\nduration                       1           seconds                                        \\r\\nqueries                        7                                                          \\r\\nanswers                        7  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \\r\\ntarget disagrees               7  100.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\n\"},{\"sequence\":1,\"at_ms\":520,\"data\":\"Field      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nflags          6              85.71\\r\\nrcode          1              14.29\\r\\n\\r\\n== Field \\\"rcode\\\" mismatch statistics\\r\\nExpected    Got         Count    % of mimatches\\r\\n----------  --------  -------  ----------------\\r\\nNOERROR     NXDOMAIN        1             14.29\\r\\n\\r\\n== Field \\\"flags\\\" mismatch statistics\\r\\nExpected    Got            Count    % of mimatches\\r\\n----------  -----------  -------  ----------------\\r\\nQR AA RD    QR RD RA           5             71.43\\r\\nQR AA RD    QR TC RD RA        1             14.29\\r\\n\\r\\n== Field \\\"rcode\\\", mismatch \\\"expected 'NOERROR' got 'NXDOMAIN'\\\" query details\\r\\n    Count  Query\\r\\n        1  [33081] printer.corp.example. AAAA\\r\\n\\r\\n== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR RD RA'\\\" query details\\r\\n    Count  Query\\r\\n        1  [64082] api.corp.example. A\\r\\n        1  [53958] mail.corp.example. A\\r\\n        1  [04495] big.corp.example. A\\r\\n        1  [58213] git.corp.example. A\\r\\n        1  [30600] intranet.corp.example. A\\r\\n\\r\\n== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR TC RD RA'\\\" query details\\r\\n    Count  Query\\r\\n        1  [10524] huge.corp.example. A\\r\\n\\r\\n\"}],\"rendered_frames\":[{\"sequence\":0,\"at_ms\":520,\"columns\":200,\"rows\":100,\"cursor_x\":0,\"cursor_y\":12,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       1           seconds\",\"queries                        7\",\"answers                        7  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          0    0.00 % of answers (ignoring)\",\"target disagrees               7  100.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       1           seconds                                        \\r\\nqueries                        7                                                          \\r\\nanswers                        7  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \\r\\ntarget disagrees               7  100.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\u001b[1B\\u001b[23D\"},{\"sequence\":1,\"at_ms\":520,\"columns\":200,\"rows\":100,\"cursor_x\":0,\"cursor_y\":44,\"active_buffer\":\"normal\",\"lines\":[\"== Global statistics\",\"duration                       1           seconds\",\"queries                        7\",\"answers                        7  100.00 % of queries\",\"\",\"== Differences statistics\",\"manually ignored               0    0.00 % of answers (ignoring)\",\"upstream unstable              0    0.00 % of answers (ignoring)\",\"not 100% reproducible          0    0.00 % of answers (ignoring)\",\"target disagrees               7  100.00 % of not ignored answers\",\"\",\"== Target Disagreements\",\"Field      Count    % of mismatches\",\"-------  -------  -----------------\",\"flags          6              85.71\",\"rcode          1              14.29\",\"\",\"== Field \\\"rcode\\\" mismatch statistics\",\"Expected    Got         Count    % of mimatches\",\"----------  --------  -------  ----------------\",\"NOERROR     NXDOMAIN        1             14.29\",\"\",\"== Field \\\"flags\\\" mismatch statistics\",\"Expected    Got            Count    % of mimatches\",\"----------  -----------  -------  ----------------\",\"QR AA RD    QR RD RA           5             71.43\",\"QR AA RD    QR TC RD RA        1             14.29\",\"\",\"== Field \\\"rcode\\\", mismatch \\\"expected 'NOERROR' got 'NXDOMAIN'\\\" query details\",\"    Count  Query\",\"        1  [33081] printer.corp.example. AAAA\",\"\",\"== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR RD RA'\\\" query details\",\"    Count  Query\",\"        1  [64082] api.corp.example. A\",\"        1  [53958] mail.corp.example. A\",\"        1  [04495] big.corp.example. A\",\"        1  [58213] git.corp.example. A\",\"        1  [30600] intranet.corp.example. A\",\"\",\"== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR TC RD RA'\\\" query details\",\"    Count  Query\",\"        1  [10524] huge.corp.example. A\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"serialized_state\":\"== Global statistics\\r\\nduration                       1           seconds                                        \\r\\nqueries                        7                                                          \\r\\nanswers                        7  100.00 % of queries                                     \\r\\n\\r\\n== Differences statistics\\r\\nmanually ignored               0    0.00 % of answers (ignoring)                          \\r\\nupstream unstable              0    0.00 % of answers (ignoring)                          \\r\\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \\r\\ntarget disagrees               7  100.00 % of not ignored answers                         \\r\\n\\r\\n== Target Disagreements\\r\\nField      Count    % of mismatches\\r\\n-------  -------  -----------------\\r\\nflags          6              85.71\\r\\nrcode          1              14.29\\r\\n\\r\\n== Field \\\"rcode\\\" mismatch statistics\\r\\nExpected    Got         Count    % of mimatches\\r\\n----------  --------  -------  ----------------\\r\\nNOERROR     NXDOMAIN        1             14.29\\r\\n\\r\\n== Field \\\"flags\\\" mismatch statistics\\r\\nExpected    Got            Count    % of mimatches\\r\\n----------  -----------  -------  ----------------\\r\\nQR AA RD    QR RD RA           5             71.43\\r\\nQR AA RD    QR TC RD RA        1             14.29\\r\\n\\r\\n== Field \\\"rcode\\\", mismatch \\\"expected 'NOERROR' got 'NXDOMAIN'\\\" query details\\r\\n    Count  Query\\r\\n        1  [33081] printer.corp.example. AAAA\\r\\n\\r\\n== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR RD RA'\\\" query details\\r\\n    Count  Query\\r\\n        1  [64082] api.corp.example. A\\r\\n        1  [53958] mail.corp.example. A\\r\\n        1  [04495] big.corp.example. A\\r\\n        1  [58213] git.corp.example. A\\r\\n        1  [30600] intranet.corp.example. A\\r\\n\\r\\n== Field \\\"flags\\\", mismatch \\\"expected 'QR AA RD' got 'QR TC RD RA'\\\" query details\\r\\n    Count  Query\\r\\n        1  [10524] huge.corp.example. A\\u001b[2B\\u001b[39D\"}],\"interaction_events\":[],\"exit\":{\"code\":0,\"signal\":0,\"reason\":\"exited\"},\"settlement\":{\"state\":\"quiesced\",\"elapsed_ms\":98,\"cleanup_outcome\":\"not_required\"},\"process_samples\":[{\"at_ms\":10,\"pid\":1,\"parent_pid\":2,\"command\":\"/root/upstream/respdiff/.venv/bin/python /root/upstream/respdiff/diffsum.py -c /root/dnsrel/evidence/tools-run/work/respdiff/respdiff.cfg /root/dnsrel/evidence/tools-run/work/respdiff/env\",\"process_group_id\":1,\"session_id\":1}],\"filesystem_checkpoints\":[{\"name\":\"before\",\"at_ms\":0,\"files\":[],\"effects\":[],\"truncated\":false},{\"name\":\"after_settlement\",\"at_ms\":764,\"files\":[],\"effects\":[],\"truncated\":false}],\"event_journal\":[{\"capture_order\":0,\"collection\":\"filesystem_checkpoints\",\"index\":0},{\"capture_order\":1,\"collection\":\"process_samples\",\"index\":0},{\"capture_order\":2,\"collection\":\"frames\",\"index\":0},{\"capture_order\":3,\"collection\":\"frames\",\"index\":1},{\"capture_order\":4,\"collection\":\"lifecycle\",\"index\":0},{\"capture_order\":5,\"collection\":\"lifecycle\",\"index\":1},{\"capture_order\":6,\"collection\":\"filesystem_checkpoints\",\"index\":1},{\"capture_order\":7,\"collection\":\"rendered_frames\",\"index\":0},{\"capture_order\":8,\"collection\":\"rendered_frames\",\"index\":1}],\"files_before\":[],\"files_after\":[],\"filesystem_effects\":[],\"truncated\":false,\"truncation_details\":{\"raw_terminal\":{\"budget_bytes\":1000000,\"observed_bytes\":1900,\"retained_bytes\":1900,\"observed_frames\":2,\"retained_frames\":2},\"rendered_terminal\":{\"budget_bytes\":1000000,\"observed_bytes\":4668,\"retained_bytes\":4668,\"observed_frames\":2,\"retained_frames\":2},\"normalized_terminal\":{\"budget_bytes\":1000000,\"retained_bytes\":1900,\"omitted_frames\":0},\"filesystem_before\":{\"files_limit\":10000,\"depth_limit\":16,\"enumeration_truncated\":false,\"enumeration_reasons\":[],\"enumeration_omissions\":[],\"unobserved_subtrees\":[],\"hash_budget_bytes\":10000000,\"hashed_bytes\":0,\"hash_omissions\":[]},\"filesystem_after\":{\"files_limit\":10000,\"depth_limit\":16,\"enumeration_truncated\":false,\"enumeration_reasons\":[],\"enumeration_omissions\":[],\"unobserved_subtrees\":[],\"hash_budget_bytes\":10000000,\"hashed_bytes\":0,\"hash_omissions\":[]},\"process\":{\"sample_limit\":1000,\"sampling_partial\":false,\"retained_samples\":1,\"sample_limit_reached\":false,\"sampling_failures\":0,\"first_sampling_failure\":null,\"coverage\":\"sampled\"}},\"limitations\":[\"The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.\",\"Process trees are sampled and may omit short-lived descendants.\",\"The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.\",\"Filesystem observations are before/after snapshots, not syscall traces.\",\"Inherited host environment variables are not recorded and may affect results.\",\"No filesystem observation paths were selected; filesystem effects remain unknown.\"],\"residual_unknowns\":[{\"scope\":\"process\",\"reason\":\"Process trees are sampled and may omit short-lived descendants.\"},{\"scope\":\"process\",\"reason\":\"The executable digest is a prelaunch file sample; operating-system image binding is not atomically observed.\"},{\"scope\":\"environment\",\"reason\":\"Inherited host environment variables are not recorded.\"},{\"scope\":\"network\",\"reason\":\"Network activity is not observed by this capture.\"},{\"scope\":\"filesystem\",\"reason\":\"No filesystem observation paths were selected; filesystem effects remain unknown.\"}],\"cleanup\":{\"owned_process_group\":\"verified\",\"temporary_root\":\"removed\"}},\"confidence\":\"observed\",\"authority\":\"controlled-replay\",\"environment\":{\"id\":\"linux-x64\",\"platform\":\"linux\",\"architecture\":\"x64\",\"isolation\":\"process\"},\"limitations\":[\"The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.\",\"Process trees are sampled and may omit short-lived descendants.\",\"The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.\",\"Filesystem observations are before/after snapshots, not syscall traces.\",\"Inherited host environment variables are not recorded and may affect results.\",\"No filesystem observation paths were selected; filesystem effects remain unknown.\"],\"relationship_coverage\":null,\"locations\":[],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_97779771a6fc676ac18e25e825b02c57a889a0e7286f923347edb0c84f913893",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "unknown",
+    "reason": "withheld-by-caller"
+   },
+   "name": null,
+   "local_path": null
+  },
+  "provider": {
+   "id": "rea-process",
+   "name": "REA process capture",
+   "version": "3"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.process-capture",
+  "operation": "capture_process_scenario",
+  "parameters": {
+   "executable_name": "python",
+   "argument_count": 4,
+   "event_count": 0,
+   "filesystem_observation_path_count": 0,
+   "normalization": {
+    "paths": false,
+    "pids": true,
+    "ports": true,
+    "time_bucket_ms": 10,
+    "patterns": []
+   }
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "manifest": {
+    "rea_version": "7.1.0",
+    "provider_version": "3",
+    "platform": "linux",
+    "architecture": "x64",
+    "pty_backend": "node-pty",
+    "started_at": "2026-12-12T02:01:59.849Z",
+    "completed_at": "2026-12-12T02:02:00.613Z",
+    "scenario": {
+     "executable": "/root/upstream/respdiff/.venv/bin/python",
+     "arguments": [
+      "/root/upstream/respdiff/diffsum.py",
+      "-c",
+      "/root/dnsrel/evidence/tools-run/work/respdiff/respdiff.cfg",
+      "/root/dnsrel/evidence/tools-run/work/respdiff/env"
+     ],
+     "working_directory": "/root/upstream/respdiff",
+     "environment": {},
+     "filesystem_observation_paths": [],
+     "terminal": {
+      "columns": 200,
+      "rows": 100,
+      "scrollback": 2000
+     },
+     "events": [],
+     "timeout_ms": 120000,
+     "idle_timeout_ms": 60000,
+     "settle_ms": 100,
+     "limits": {
+      "output_bytes": 1000000,
+      "files": 10000,
+      "file_bytes": 10000000,
+      "processes": 1000,
+      "filesystem_depth": 16
+     },
+     "normalization": {
+      "paths": false,
+      "pids": true,
+      "ports": true,
+      "time_bucket_ms": 10,
+      "patterns": []
+     },
+     "executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca"
+    },
+    "comparison_contract": {
+     "working_directory": "/root/upstream/respdiff",
+     "environment": {},
+     "ambient_environment": "unknown",
+     "filesystem_observation_paths": [],
+     "terminal": {
+      "columns": 200,
+      "rows": 100,
+      "scrollback": 2000
+     },
+     "events": [],
+     "timeout_ms": 120000,
+     "idle_timeout_ms": 60000,
+     "settle_ms": 100,
+     "limits": {
+      "output_bytes": 1000000,
+      "files": 10000,
+      "file_bytes": 10000000,
+      "processes": 1000,
+      "filesystem_depth": 16
+     },
+     "normalization": {
+      "paths": false,
+      "pids": true,
+      "ports": true,
+      "time_bucket_ms": 10,
+      "patterns": []
+     },
+     "terminal_observation_version": "deferred-rendered-journal-v1",
+     "pid_normalization_version": "sampled-identifiers-v2",
+     "port_normalization_version": "contextual-endpoints-v3",
+     "rendered_line_format": "trailing-spaces-trimmed-v1"
+    },
+    "full_scenario_sha256": "d7d5812cb30a2310cfa249009d2819491c5219ef8f6d234064b7b9f976afbdb4",
+    "comparison_contract_sha256": "5c0b0b079803429662c11fab2d897c684ab8c9f550abcc3dfe749192cccf60fc",
+    "selected_executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+    "executable_sha256": "3fff8e682225671f0ab9659e9a0f540f7c81491352004fc1397b16f57bed56ca",
+    "executable_identity": {
+     "state": "path_metadata_unchanged",
+     "reason": null
+    },
+    "root_process": {
+     "state": "withheld-by-caller"
+    },
+    "normalization_sha256": "5c58aa1aa890197f15f9c59ef755d01120e6e07f356fa1ef2f20787e63b6fa87"
+   },
+   "normalization": {
+    "paths": false,
+    "pids": true,
+    "ports": true,
+    "time_bucket_ms": 10,
+    "patterns": []
+   },
+   "frames": [
+    {
+     "sequence": 0,
+     "at_ms": 520,
+     "data": "== Global statistics\r\nduration                       1           seconds                                        \r\nqueries                        7                                                          \r\nanswers                        7  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \r\ntarget disagrees               7  100.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\n"
+    },
+    {
+     "sequence": 1,
+     "at_ms": 520,
+     "data": "Field      Count    % of mismatches\r\n-------  -------  -----------------\r\nflags          6              85.71\r\nrcode          1              14.29\r\n\r\n== Field \"rcode\" mismatch statistics\r\nExpected    Got         Count    % of mimatches\r\n----------  --------  -------  ----------------\r\nNOERROR     NXDOMAIN        1             14.29\r\n\r\n== Field \"flags\" mismatch statistics\r\nExpected    Got            Count    % of mimatches\r\n----------  -----------  -------  ----------------\r\nQR AA RD    QR RD RA           5             71.43\r\nQR AA RD    QR TC RD RA        1             14.29\r\n\r\n== Field \"rcode\", mismatch \"expected 'NOERROR' got 'NXDOMAIN'\" query details\r\n    Count  Query\r\n        1  [33081] printer.corp.example. AAAA\r\n\r\n== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR RD RA'\" query details\r\n    Count  Query\r\n        1  [64082] api.corp.example. A\r\n        1  [53958] mail.corp.example. A\r\n        1  [04495] big.corp.example. A\r\n        1  [58213] git.corp.example. A\r\n        1  [30600] intranet.corp.example. A\r\n\r\n== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR TC RD RA'\" query details\r\n    Count  Query\r\n        1  [10524] huge.corp.example. A\r\n\r\n"
+    }
+   ],
+   "rendered_frames": [
+    {
+     "sequence": 0,
+     "at_ms": 520,
+     "columns": 200,
+     "rows": 100,
+     "cursor_x": 0,
+     "cursor_y": 12,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       1           seconds",
+      "queries                        7",
+      "answers                        7  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          0    0.00 % of answers (ignoring)",
+      "target disagrees               7  100.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       1           seconds                                        \r\nqueries                        7                                                          \r\nanswers                        7  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \r\ntarget disagrees               7  100.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\u001b[1B\u001b[23D"
+    },
+    {
+     "sequence": 1,
+     "at_ms": 520,
+     "columns": 200,
+     "rows": 100,
+     "cursor_x": 0,
+     "cursor_y": 44,
+     "active_buffer": "normal",
+     "lines": [
+      "== Global statistics",
+      "duration                       1           seconds",
+      "queries                        7",
+      "answers                        7  100.00 % of queries",
+      "",
+      "== Differences statistics",
+      "manually ignored               0    0.00 % of answers (ignoring)",
+      "upstream unstable              0    0.00 % of answers (ignoring)",
+      "not 100% reproducible          0    0.00 % of answers (ignoring)",
+      "target disagrees               7  100.00 % of not ignored answers",
+      "",
+      "== Target Disagreements",
+      "Field      Count    % of mismatches",
+      "-------  -------  -----------------",
+      "flags          6              85.71",
+      "rcode          1              14.29",
+      "",
+      "== Field \"rcode\" mismatch statistics",
+      "Expected    Got         Count    % of mimatches",
+      "----------  --------  -------  ----------------",
+      "NOERROR     NXDOMAIN        1             14.29",
+      "",
+      "== Field \"flags\" mismatch statistics",
+      "Expected    Got            Count    % of mimatches",
+      "----------  -----------  -------  ----------------",
+      "QR AA RD    QR RD RA           5             71.43",
+      "QR AA RD    QR TC RD RA        1             14.29",
+      "",
+      "== Field \"rcode\", mismatch \"expected 'NOERROR' got 'NXDOMAIN'\" query details",
+      "    Count  Query",
+      "        1  [33081] printer.corp.example. AAAA",
+      "",
+      "== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR RD RA'\" query details",
+      "    Count  Query",
+      "        1  [64082] api.corp.example. A",
+      "        1  [53958] mail.corp.example. A",
+      "        1  [04495] big.corp.example. A",
+      "        1  [58213] git.corp.example. A",
+      "        1  [30600] intranet.corp.example. A",
+      "",
+      "== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR TC RD RA'\" query details",
+      "    Count  Query",
+      "        1  [10524] huge.corp.example. A",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "serialized_state": "== Global statistics\r\nduration                       1           seconds                                        \r\nqueries                        7                                                          \r\nanswers                        7  100.00 % of queries                                     \r\n\r\n== Differences statistics\r\nmanually ignored               0    0.00 % of answers (ignoring)                          \r\nupstream unstable              0    0.00 % of answers (ignoring)                          \r\nnot 100% reproducible          0    0.00 % of answers (ignoring)                          \r\ntarget disagrees               7  100.00 % of not ignored answers                         \r\n\r\n== Target Disagreements\r\nField      Count    % of mismatches\r\n-------  -------  -----------------\r\nflags          6              85.71\r\nrcode          1              14.29\r\n\r\n== Field \"rcode\" mismatch statistics\r\nExpected    Got         Count    % of mimatches\r\n----------  --------  -------  ----------------\r\nNOERROR     NXDOMAIN        1             14.29\r\n\r\n== Field \"flags\" mismatch statistics\r\nExpected    Got            Count    % of mimatches\r\n----------  -----------  -------  ----------------\r\nQR AA RD    QR RD RA           5             71.43\r\nQR AA RD    QR TC RD RA        1             14.29\r\n\r\n== Field \"rcode\", mismatch \"expected 'NOERROR' got 'NXDOMAIN'\" query details\r\n    Count  Query\r\n        1  [33081] printer.corp.example. AAAA\r\n\r\n== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR RD RA'\" query details\r\n    Count  Query\r\n        1  [64082] api.corp.example. A\r\n        1  [53958] mail.corp.example. A\r\n        1  [04495] big.corp.example. A\r\n        1  [58213] git.corp.example. A\r\n        1  [30600] intranet.corp.example. A\r\n\r\n== Field \"flags\", mismatch \"expected 'QR AA RD' got 'QR TC RD RA'\" query details\r\n    Count  Query\r\n        1  [10524] huge.corp.example. A\u001b[2B\u001b[39D"
+    }
+   ],
+   "interaction_events": [],
+   "exit": {
+    "code": 0,
+    "signal": 0,
+    "reason": "exited"
+   },
+   "settlement": {
+    "state": "quiesced",
+    "elapsed_ms": 98,
+    "cleanup_outcome": "not_required"
+   },
+   "process_samples": [
+    {
+     "at_ms": 10,
+     "pid": 1,
+     "parent_pid": 2,
+     "command": "/root/upstream/respdiff/.venv/bin/python /root/upstream/respdiff/diffsum.py -c /root/dnsrel/evidence/tools-run/work/respdiff/respdiff.cfg /root/dnsrel/evidence/tools-run/work/respdiff/env",
+     "process_group_id": 1,
+     "session_id": 1
+    }
+   ],
+   "filesystem_checkpoints": [
+    {
+     "name": "before",
+     "at_ms": 0,
+     "files": [],
+     "effects": [],
+     "truncated": false
+    },
+    {
+     "name": "after_settlement",
+     "at_ms": 764,
+     "files": [],
+     "effects": [],
+     "truncated": false
+    }
+   ],
+   "event_journal": [
+    {
+     "capture_order": 0,
+     "collection": "filesystem_checkpoints",
+     "index": 0
+    },
+    {
+     "capture_order": 1,
+     "collection": "process_samples",
+     "index": 0
+    },
+    {
+     "capture_order": 2,
+     "collection": "frames",
+     "index": 0
+    },
+    {
+     "capture_order": 3,
+     "collection": "frames",
+     "index": 1
+    },
+    {
+     "capture_order": 4,
+     "collection": "lifecycle",
+     "index": 0
+    },
+    {
+     "capture_order": 5,
+     "collection": "lifecycle",
+     "index": 1
+    },
+    {
+     "capture_order": 6,
+     "collection": "filesystem_checkpoints",
+     "index": 1
+    },
+    {
+     "capture_order": 7,
+     "collection": "rendered_frames",
+     "index": 0
+    },
+    {
+     "capture_order": 8,
+     "collection": "rendered_frames",
+     "index": 1
+    }
+   ],
+   "files_before": [],
+   "files_after": [],
+   "filesystem_effects": [],
+   "truncated": false,
+   "truncation_details": {
+    "raw_terminal": {
+     "budget_bytes": 1000000,
+     "observed_bytes": 1900,
+     "retained_bytes": 1900,
+     "observed_frames": 2,
+     "retained_frames": 2
+    },
+    "rendered_terminal": {
+     "budget_bytes": 1000000,
+     "observed_bytes": 4668,
+     "retained_bytes": 4668,
+     "observed_frames": 2,
+     "retained_frames": 2
+    },
+    "normalized_terminal": {
+     "budget_bytes": 1000000,
+     "retained_bytes": 1900,
+     "omitted_frames": 0
+    },
+    "filesystem_before": {
+     "files_limit": 10000,
+     "depth_limit": 16,
+     "enumeration_truncated": false,
+     "enumeration_reasons": [],
+     "enumeration_omissions": [],
+     "unobserved_subtrees": [],
+     "hash_budget_bytes": 10000000,
+     "hashed_bytes": 0,
+     "hash_omissions": []
+    },
+    "filesystem_after": {
+     "files_limit": 10000,
+     "depth_limit": 16,
+     "enumeration_truncated": false,
+     "enumeration_reasons": [],
+     "enumeration_omissions": [],
+     "unobserved_subtrees": [],
+     "hash_budget_bytes": 10000000,
+     "hashed_bytes": 0,
+     "hash_omissions": []
+    },
+    "process": {
+     "sample_limit": 1000,
+     "sampling_partial": false,
+     "retained_samples": 1,
+     "sample_limit_reached": false,
+     "sampling_failures": 0,
+     "first_sampling_failure": null,
+     "coverage": "sampled"
+    }
+   },
+   "limitations": [
+    "The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.",
+    "Process trees are sampled and may omit short-lived descendants.",
+    "The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.",
+    "Filesystem observations are before/after snapshots, not syscall traces.",
+    "Inherited host environment variables are not recorded and may affect results.",
+    "No filesystem observation paths were selected; filesystem effects remain unknown."
+   ],
+   "residual_unknowns": [
+    {
+     "scope": "process",
+     "reason": "Process trees are sampled and may omit short-lived descendants."
+    },
+    {
+     "scope": "process",
+     "reason": "The executable digest is a prelaunch file sample; operating-system image binding is not atomically observed."
+    },
+    {
+     "scope": "environment",
+     "reason": "Inherited host environment variables are not recorded."
+    },
+    {
+     "scope": "network",
+     "reason": "Network activity is not observed by this capture."
+    },
+    {
+     "scope": "filesystem",
+     "reason": "No filesystem observation paths were selected; filesystem effects remain unknown."
+    }
+   ],
+   "cleanup": {
+    "owned_process_group": "verified",
+    "temporary_root": "removed"
+   }
+  },
+  "confidence": "observed",
+  "authority": "controlled-replay",
+  "environment": {
+   "id": "linux-x64",
+   "platform": "linux",
+   "architecture": "x64",
+   "isolation": "process"
+  },
+  "limitations": [
+   "The executable digest is a prelaunch file sample; matching path metadata immediately after spawn does not prove an atomic operating-system image binding.",
+   "Process trees are sampled and may omit short-lived descendants.",
+   "The target runs as the capture PTY session leader; still-running children in its foreground process group receive terminal SIGHUP when it exits unless they leave the group or ignore SIGHUP.",
+   "Filesystem observations are before/after snapshots, not syscall traces.",
+   "Inherited host environment variables are not recorded and may affect results.",
+   "No filesystem observation paths were selected; filesystem effects remain unknown."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+ }
+}

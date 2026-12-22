@@ -1,0 +1,36 @@
+### ordered app.corp.example
+probe_dns_answer_rrs 3
+probe_success 1
+### ordered chain.corp.example
+probe_dns_answer_rrs 4
+probe_success 1
+### ordered direct.corp.example
+probe_dns_answer_rrs 1
+probe_success 1
+### reordering app.corp.example
+probe_dns_answer_rrs 3
+probe_success 1
+### reordering chain.corp.example
+probe_dns_answer_rrs 4
+probe_success 1
+### reordering direct.corp.example
+probe_dns_answer_rrs 1
+probe_success 1
+### coredns app.corp.example
+probe_dns_answer_rrs 3
+probe_success 1
+### coredns chain.corp.example
+probe_dns_answer_rrs 4
+probe_success 1
+### coredns direct.corp.example
+probe_dns_answer_rrs 1
+probe_success 1
+### unbound app.corp.example
+probe_dns_answer_rrs 3
+probe_success 1
+### unbound chain.corp.example
+probe_dns_answer_rrs 4
+probe_success 1
+### unbound direct.corp.example
+probe_dns_answer_rrs 1
+probe_success 1

@@ -1,0 +1,42 @@
+# Heavy checks that need the real internet or kernel features:
+# public resolvers (1.1.1.1, 8.8.8.8, 9.9.9.9) on the Tranco top 100,
+# real tc netem loss/delay, and 5 minutes of fuzzing per target.
+# Started by hand only (Actions tab, "Run workflow"), like ci.yml.
+name: hard-scheduled
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends iproute2 "linux-modules-extra-$(uname -r)" || true
+          sudo modprobe sch_netem || true
+          sudo aa-teardown || true
+      - name: Public resolvers and netem
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p out/hard
+          sudo -E env "PATH=$PATH" go test -tags hard ./tests/hard/ -v -count=1 -timeout 40m \
+            -run 'TestH3_|TestH4_NetemRealQdisc' 2>&1 | tee out/hard/heavy.log
+          ! grep -E '^\s*--- SKIP' out/hard/heavy.log
+      - name: Fuzz 5 minutes per target
+        run: |
+          for f in FuzzFromMsg FuzzReadJSONL FuzzPolicyParse; do
+            go test -tags hard ./tests/hard/ -run '^$' -fuzz "^$f\$" -fuzztime 300s
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heavy-log
+          path: out/hard/

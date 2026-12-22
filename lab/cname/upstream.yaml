@@ -1,0 +1,23 @@
+# Two upstream resolvers for the CNAME-order lab (simulated, loopback only).
+# "reordering" puts CNAMEs after the records they point to, as 1.1.1.1 did
+# between 7 and 8 Jan 2026; "ordered" uses the usual owner order.
+zone: corp.example.
+start: 2026-12-12T09:00:00Z
+queries:
+  - {name: app.corp.example, type: A}
+resolvers:
+  - vantage: reordering
+    listen: 127.0.0.31:53
+    cname_order: last
+    serial: 2026121201
+    records: &recs
+      - {name: app.corp.example, type: CNAME, ttl: 300, data: app-lb.corp.example.}
+      - {name: app-lb.corp.example, type: A, ttl: 300, data: 10.10.0.80}
+      - {name: app-lb.corp.example, type: A, ttl: 300, data: 10.10.0.81}
+      - {name: chain.corp.example, type: CNAME, ttl: 300, data: hop.corp.example.}
+      - {name: hop.corp.example, type: CNAME, ttl: 300, data: app-lb.corp.example.}
+      - {name: direct.corp.example, type: A, ttl: 300, data: 10.10.0.90}
+  - vantage: ordered
+    listen: 127.0.0.30:53
+    serial: 2026121201
+    records: *recs

@@ -1,0 +1,74 @@
+# Offline demo scenario. Two simulated caching resolvers run on 127.0.0.1:
+# "office" (the office LAN resolver) and "vpn" (the resolver VPN clients are
+# given). Nothing here contacts a real DNS server. Times are on a simulated
+# clock, so a ten-minute sequence runs in about a second and is reproducible.
+description: Office vs VPN resolution of corp.example
+zone: corp.example.
+start: 2026-12-12T09:00:00Z
+rounds: 4            # probe rounds at 09:00, 09:02, 09:04, 09:06
+interval: 120s
+probe_timeout: 300ms
+recheck: 3           # re-ask names that disagree 3 times right after each round
+
+queries:
+  - {name: intranet.corp.example, type: A}   # case 1: declared split-horizon
+  - {name: git.corp.example,      type: A}   # case 2: unexpected address difference
+  - {name: api.corp.example,      type: A}   # case 3: same addresses, different order
+  - {name: wiki.corp.example,     type: A}   # stale cache sequence on the VPN resolver
+  - {name: printer.corp.example,  type: AAAA} # edge case: NODATA vs NXDOMAIN
+  - {name: legacy.corp.example,   type: A}   # edge case: timeout from one side
+  - {name: mail.corp.example,     type: A}   # baseline: identical
+  - {name: portal.corp.example,   type: A}   # same data, but the VPN resolver puts the CNAME last
+  - {name: pool.corp.example,     type: A}   # VPN resolver pool: one member has stale data
+
+resolvers:
+  - vantage: office
+    description: Office LAN resolver, internal view
+    serial: 2026121201
+    records:
+      - {name: intranet.corp.example, type: A, ttl: 300, data: 10.10.0.20}
+      - {name: git.corp.example,      type: A, ttl: 300, data: 10.10.0.30}
+      - {name: api.corp.example,      type: A, ttl: 120, data: 10.10.0.41}
+      - {name: api.corp.example,      type: A, ttl: 120, data: 10.10.0.42}
+      # wiki moved from .50 to .51 at 08:59:00, one minute before probing.
+      - {name: wiki.corp.example, type: A, ttl: 300, data: 10.10.0.50, until: 2026-12-12T08:59:00Z}
+      - {name: wiki.corp.example, type: A, ttl: 300, data: 10.10.0.51, from: 2026-12-12T08:59:00Z}
+      - {name: printer.corp.example,  type: A, ttl: 300, data: 10.10.0.60}   # A only, no AAAA
+      - {name: legacy.corp.example,   type: A, ttl: 300, data: 10.10.0.70}
+      - {name: mail.corp.example,     type: A, ttl: 300, data: 10.10.0.80}
+      - {name: portal.corp.example,   type: CNAME, ttl: 300, data: portal-lb.corp.example.}
+      - {name: portal-lb.corp.example, type: A, ttl: 300, data: 10.10.0.85}
+      - {name: pool.corp.example,     type: A, ttl: 60, data: 10.10.0.95}
+
+  - vantage: vpn
+    description: Resolver handed to VPN clients, VPN view
+    serial: 2026120801
+    records:
+      - {name: intranet.corp.example, type: A, ttl: 300, data: 172.16.0.20}
+      # Not declared anywhere: an override left behind on the VPN resolver.
+      - {name: git.corp.example,      type: A, ttl: 300, data: 10.99.0.30}
+      # Same two addresses as the office, returned in the opposite order.
+      - {name: api.corp.example,      type: A, ttl: 120, data: 10.10.0.42}
+      - {name: api.corp.example,      type: A, ttl: 120, data: 10.10.0.41}
+      - {name: wiki.corp.example, type: A, ttl: 300, data: 10.10.0.50, until: 2026-12-12T08:59:00Z}
+      - {name: wiki.corp.example, type: A, ttl: 300, data: 10.10.0.51, from: 2026-12-12T08:59:00Z}
+      # printer.corp.example is missing from this view entirely -> NXDOMAIN
+      - {name: legacy.corp.example,   type: A, ttl: 300, data: 10.10.0.70}
+      - {name: mail.corp.example,     type: A, ttl: 300, data: 10.10.0.80}
+      - {name: portal.corp.example,   type: CNAME, ttl: 300, data: portal-lb.corp.example.}
+      - {name: portal-lb.corp.example, type: A, ttl: 300, data: 10.10.0.85}
+    # Answers CNAME chains with the CNAME after the address, like 1.1.1.1 on
+    # 8 Jan 2026: same data, but glibc getaddrinfo on VPN clients gets nothing.
+    cname_order: last
+    # The VPN resolver address is a pool of two servers answering in turn;
+    # one still has the address from before a migration.
+    sequences:
+      - {name: pool.corp.example, type: A, ttl: 60, data: [10.99.0.95, 10.10.0.95], cycle: true}
+    cache_seed:
+      # The VPN resolver fetched wiki at 08:58:20, forty seconds before the
+      # change, and keeps serving that copy until its TTL runs out at 09:03:20.
+      - {name: wiki.corp.example, type: A, ttl: 300, data: [10.10.0.50], cached_at: 2026-12-12T08:58:20Z}
+    drop:
+      # legacy.corp.example is forwarded to an upstream the VPN resolver
+      # cannot reach, so queries for it get no response at all.
+      - legacy.corp.example

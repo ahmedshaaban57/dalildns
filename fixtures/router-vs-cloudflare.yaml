@@ -1,0 +1,32 @@
+# Policy for 6-router-vs-cloudflare.bat: your home router's DNS against
+# Cloudflare's public DNS (1.1.1.1).
+#
+# Big sites (Google, YouTube, Facebook, ...) are served from many places
+# (CDNs). Each DNS server gets the address of a copy near IT, so the router
+# (which asks your internet provider) and 1.1.1.1 often give DIFFERENT
+# addresses for the same site. That is normal, so these names are listed under
+# "cdn": different PUBLIC addresses are reported as CDN_DIFFERENCE (OK).
+# Still reported: a timeout, a name one server says does not exist, an empty
+# answer, a private or reserved address (192.168.x.x, 10.x.x.x, ...: a CDN
+# never returns one, so that looks like blocking or rewriting), or a
+# difference on the made-up name at the end of the list.
+vantages:
+  router:
+    description: Your home router (it passes questions on to your internet provider's DNS)
+  cloudflare:
+    description: Cloudflare public DNS 1.1.1.1
+
+cdn:
+  - name: google.com
+  - name: youtube.com
+  - name: facebook.com
+  - name: whatsapp.com
+  - name: microsoft.com
+  - name: wikipedia.org
+  - name: github.com
+  - name: cloudflare.com
+  - name: example.com
+  # type defaults to A; reason is optional
+
+ttl_tolerance_seconds: 2
+pair_window_seconds: 60

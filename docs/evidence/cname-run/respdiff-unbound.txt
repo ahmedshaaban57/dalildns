@@ -1,0 +1,11 @@
+== Global statistics
+duration                       1           seconds                                        
+queries                        3                                                          
+answers                        3  100.00 % of queries                                     
+
+== Differences statistics
+manually ignored               0    0.00 % of answers (ignoring)                          
+upstream unstable              0    0.00 % of answers (ignoring)                          
+not 100% reproducible          0    0.00 % of answers (ignoring)                          
+target disagrees               0    0.00 % of not ignored answers                         
+

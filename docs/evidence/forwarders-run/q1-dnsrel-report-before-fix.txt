@@ -1,0 +1,304 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 27, from 2026-12-14 19:12:54 to 2026-12-14 19:12:56 (UTC)
+Vantage points:
+  - blocky   (not described in policy)
+             resolver 127.0.0.60:53, 9 observations, 0 timeouts
+  - direct   (not described in policy)
+             resolver 127.0.0.40:53, 9 observations, 0 timeouts
+  - dnsmasq  (not described in policy)
+             resolver 127.0.0.50:53, 9 observations, 0 timeouts
+
+SUMMARY
+  #  SEVERITY  FINDING           NAME                  TYPE  VANTAGES
+  1  HIGH      CNAME_ORDER_RISK  app.corp.example.     A     blocky vs direct
+  2  HIGH      CNAME_ORDER_RISK  app.corp.example.     A     blocky vs dnsmasq
+  3  HIGH      CNAME_ORDER_RISK  app.corp.example.     A     direct vs dnsmasq
+  4  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     blocky vs direct
+  5  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     blocky vs dnsmasq
+  6  HIGH      CNAME_ORDER_RISK  chain.corp.example.   A     direct vs dnsmasq
+  7  OK        MATCH             direct.corp.example.  A     blocky vs direct
+  8  OK        MATCH             direct.corp.example.  A     blocky vs dnsmasq
+  9  OK        MATCH             direct.corp.example.  A     direct vs dnsmasq
+
+------------------------------------------------------------------------------
+1. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Same data at both locations, but blocky and direct returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME app-lb.corp.example. (299)  0.5ms
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME app-lb.corp.example. (298)  0.8ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (297), 10.10.0.81 (297), CNAME app-lb.corp.example. (297)  0.5ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+
+Interpretation:
+  - CNAME after the records it points to: blocky (127.0.0.60:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records; direct
+    (127.0.0.40:53) answered in the order [A app-lb.corp.example, A
+    app-lb.corp.example, CNAME app.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+2. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Same data at both locations, but blocky returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (299), 10.10.0.81 (299), CNAME app-lb.corp.example. (299)  0.5ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  0.6ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.4ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME app-lb.corp.example. (298)  0.8ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (297), 10.10.0.81 (297), CNAME app-lb.corp.example. (297)  0.5ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.1ms
+
+Interpretation:
+  - Example at 19:12:56Z: blocky order 10.10.0.80, 10.10.0.81,
+    app-lb.corp.example.; dnsmasq order app-lb.corp.example., 10.10.0.81,
+    10.10.0.80.
+  - blocky returned one stable order across 3 observations.
+  - dnsmasq returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: blocky (127.0.0.60:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. Measured in
+    the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order;
+    musl 1.2.4 (Alpine) and Go's built-in resolver still returned the
+    addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+3. [HIGH] CNAME_ORDER_RISK  app.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Same data at both locations, but direct returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                         LATENCY
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (300), 10.10.0.81 (300), 10.10.0.80 (300)  0.6ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (299), 10.10.0.80 (299), 10.10.0.81 (299)  0.4ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME app-lb.corp.example. (300)  0.3ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME app-lb.corp.example. (298), 10.10.0.81 (298), 10.10.0.80 (298)  0.1ms
+
+Interpretation:
+  - Example at 19:12:56Z: direct order 10.10.0.80, 10.10.0.81,
+    app-lb.corp.example.; dnsmasq order app-lb.corp.example., 10.10.0.81,
+    10.10.0.80.
+  - direct returned one stable order across 3 observations.
+  - dnsmasq returned 2 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    app.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. Measured in
+    the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order;
+    musl 1.2.4 (Alpine) and Go's built-in resolver still returned the
+    addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+4. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Same data at both locations, but blocky and direct returns the CNAME after the
+records it points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.0ms
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.2ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.7ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.5ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (297), 10.10.0.81 (297), CNAME hop.corp.example. (297), CNAME app-lb.corp.example. (297)  0.4ms
+
+Interpretation:
+  - CNAME after the records it points to: blocky (127.0.0.60:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records; direct (127.0.0.40:53) answered in the order [A
+    app-lb.corp.example, A app-lb.corp.example, CNAME chain.corp.example,
+    CNAME hop.corp.example]: an order-sensitive client like glibc getaddrinfo
+    follows the CNAME only from the top and sees 0 of 2 A records. Measured in
+    the dnsrel lab: glibc 2.39 getaddrinfo failed (EAI_NODATA) on this order;
+    musl 1.2.4 (Alpine) and Go's built-in resolver still returned the
+    addresses. So glibc-based hosts (most Debian, Ubuntu, RHEL servers and
+    desktops) are affected, Alpine containers and pure-Go services are not. A
+    plain lookup tool (dig, blackbox_exporter, respdiff) reports success. On 8
+    Jan 2026 the same ordering from 1.1.1.1 made glibc clients fail and some
+    Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+5. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Same data at both locations, but blocky returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  1.0ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.81 (299), 10.10.0.80 (299)  0.4ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (298), 10.10.0.81 (298), CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298)  0.7ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.80 (298), 10.10.0.81 (298)  0.3ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.80 (297), 10.10.0.81 (297), CNAME hop.corp.example. (297), CNAME app-lb.corp.example. (297)  0.4ms
+
+Interpretation:
+  - Example at 19:12:56Z: blocky order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; dnsmasq order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - blocky returned one stable order across 3 observations.
+  - dnsmasq returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: blocky (127.0.0.60:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+6. [HIGH] CNAME_ORDER_RISK  chain.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Same data at both locations, but direct returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                                                                                        LATENCY
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.4ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.9ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME hop.corp.example. (299), CNAME app-lb.corp.example. (299), 10.10.0.81 (299), 10.10.0.80 (299)  0.4ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.2ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.80 (300), 10.10.0.81 (300), CNAME hop.corp.example. (300), CNAME app-lb.corp.example. (300)  0.5ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   CNAME hop.corp.example. (298), CNAME app-lb.corp.example. (298), 10.10.0.80 (298), 10.10.0.81 (298)  0.3ms
+
+Interpretation:
+  - Example at 19:12:56Z: direct order 10.10.0.80, 10.10.0.81,
+    hop.corp.example., app-lb.corp.example.; dnsmasq order hop.corp.example.,
+    app-lb.corp.example., 10.10.0.80, 10.10.0.81.
+  - direct returned one stable order across 3 observations.
+  - dnsmasq returned 3 different orders of the same records across 3
+    observations: its resolver rotates the order between queries (Unbound's
+    rrset-roundrobin does this by default).
+  - CNAME after the records it points to: direct (127.0.0.40:53) answered in
+    the order [A app-lb.corp.example, A app-lb.corp.example, CNAME
+    chain.corp.example, CNAME hop.corp.example]: an order-sensitive client
+    like glibc getaddrinfo follows the CNAME only from the top and sees 0 of 2
+    A records. Measured in the dnsrel lab: glibc 2.39 getaddrinfo failed
+    (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and Go's built-in resolver
+    still returned the addresses. So glibc-based hosts (most Debian, Ubuntu,
+    RHEL servers and desktops) are affected, Alpine containers and pure-Go
+    services are not. A plain lookup tool (dig, blackbox_exporter, respdiff)
+    reports success. On 8 Jan 2026 the same ordering from 1.1.1.1 made glibc
+    clients fail and some Cisco switches reboot.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+
+------------------------------------------------------------------------------
+7. [OK] MATCH  direct.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (300)  1.2ms
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (298)  0.9ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (297)  0.7ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+
+------------------------------------------------------------------------------
+8. [OK] MATCH  direct.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-14 19:12:54  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (300)  1.2ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-14 19:12:55  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (298)  0.9ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (299)  0.2ms
+  2026-12-14 19:12:56  blocky   127.0.0.60:53  NOERROR  answer   10.10.0.90 (297)  0.7ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (298)  0.1ms
+
+------------------------------------------------------------------------------
+9. [OK] MATCH  direct.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.90.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-14 19:12:54  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-14 19:12:54  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (300)  1.1ms
+  2026-12-14 19:12:55  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.2ms
+  2026-12-14 19:12:55  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (299)  0.2ms
+  2026-12-14 19:12:56  direct   127.0.0.40:53  NOERROR  answer   10.10.0.90 (300)  0.4ms
+  2026-12-14 19:12:56  dnsmasq  127.0.0.50:53  NOERROR  answer   10.10.0.90 (298)  0.1ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

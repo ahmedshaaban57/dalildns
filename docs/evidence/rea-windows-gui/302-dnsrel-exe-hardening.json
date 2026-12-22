@@ -1,0 +1,245 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_d0e386927ad49434e89cd3f7ea64537e670940c3bfed34fd3a98b773054b5b58\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4\",\"selection\":null,\"format\":\"pe\",\"architecture\":\"x86_64\"},\"name\":\"dnsrel.exe\",\"local_path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},\"provider\":{\"id\":\"rea-binary-hardening\",\"name\":\"REA binary hardening parser\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_binary_hardening\",\"parameters\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\",\"max_file_bytes\":67108864},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\",\"sha256\":\"44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4\",\"bytes\":17660928},\"format\":\"pe\",\"images\":[{\"format\":\"pe\",\"status\":\"parsed\",\"reason\":null,\"architecture\":\"x86_64\",\"bits\":64,\"byte_order\":\"little\",\"machine\":34404,\"slice\":null,\"image_base\":\"0x140000000\",\"rows\":[{\"property\":\"dynamic_base\",\"state\":\"enabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x40 is set.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":null,\"next_probe\":null},{\"property\":\"high_entropy_va\",\"state\":\"enabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x20 is set.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":\"HIGH_ENTROPY_VA is defined for 64-bit images.\",\"next_probe\":null},{\"property\":\"nx_compat\",\"state\":\"enabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x100 is set.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":null,\"next_probe\":null},{\"property\":\"force_integrity\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x80 is clear.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":null,\"next_probe\":null},{\"property\":\"no_seh\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x400 is clear.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":null,\"next_probe\":null},{\"property\":\"guard_cf\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"DllCharacteristics bit 0x4000 is clear.\",\"location\":{\"offset\":222,\"bytes\":2},\"note\":null,\"next_probe\":null},{\"property\":\"cfg_instrumented\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"GuardFlags bit IMAGE_GUARD_CF_INSTRUMENTED is clear.\",\"location\":{\"offset\":6155656,\"bytes\":4},\"note\":\"IMAGE_GUARD_CF_INSTRUMENTED is a linker claim, not a check that CFG checks run.\",\"next_probe\":null},{\"property\":\"authenticode_present\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"IMAGE_DIRECTORY_ENTRY_SECURITY address and size are zero.\",\"location\":{\"offset\":296,\"bytes\":8},\"note\":null,\"next_probe\":null},{\"property\":\"debug_record_present\",\"state\":\"disabled\",\"confidence\":\"observed\",\"basis\":\"IMAGE_DIRECTORY_ENTRY_DEBUG address and size are zero.\",\"location\":{\"offset\":312,\"bytes\":8},\"note\":null,\"next_probe\":null}]}],\"limitations\":[\"This inspection reads headers, program tables, dynamic symbols, and imports. It does not execute the image or assess exploitability.\",\"A missing stack-protector or fortify symbol does not establish that the protection is absent.\",\"An undefined stack-protector or fortify symbol is a sign that some code uses the protection, not proof that all code does.\",\"Authenticode and Mach-O code-signature rows report table or load-command presence, not signature validity.\",\"PE control-flow guard state is the GuardFlags linker claim, not a check that CFG checks run.\",\"Mach-O hardened runtime is not read here. inspect_signature owns CodeDirectory flags.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"This inspection reads headers, program tables, dynamic symbols, and imports. It does not execute the image or assess exploitability.\",\"A missing stack-protector or fortify symbol does not establish that the protection is absent.\",\"An undefined stack-protector or fortify symbol is a sign that some code uses the protection, not proof that all code does.\",\"Authenticode and Mach-O code-signature rows report table or load-command presence, not signature validity.\",\"PE control-flow guard state is the GuardFlags linker claim, not a check that CFG checks run.\",\"Mach-O hardened runtime is not read here. inspect_signature owns CodeDirectory flags.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe\"},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":222,\"end\":224},{\"kind\":\"file-offset-range\",\"start\":6155656,\"end\":6155660},{\"kind\":\"file-offset-range\",\"start\":296,\"end\":304},{\"kind\":\"file-offset-range\",\"start\":312,\"end\":320}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_d0e386927ad49434e89cd3f7ea64537e670940c3bfed34fd3a98b773054b5b58",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4",
+    "selection": null,
+    "format": "pe",
+    "architecture": "x86_64"
+   },
+   "name": "dnsrel.exe",
+   "local_path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+  },
+  "provider": {
+   "id": "rea-binary-hardening",
+   "name": "REA binary hardening parser",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_binary_hardening",
+  "parameters": {
+   "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe",
+   "max_file_bytes": 67108864
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe",
+    "sha256": "44ed3263ebf8f9bec12f24827ab3b4a339942589ca59400bc2b93f0e611dbbb4",
+    "bytes": 17660928
+   },
+   "format": "pe",
+   "images": [
+    {
+     "format": "pe",
+     "status": "parsed",
+     "reason": null,
+     "architecture": "x86_64",
+     "bits": 64,
+     "byte_order": "little",
+     "machine": 34404,
+     "slice": null,
+     "image_base": "0x140000000",
+     "rows": [
+      {
+       "property": "dynamic_base",
+       "state": "enabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x40 is set.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "high_entropy_va",
+       "state": "enabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x20 is set.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": "HIGH_ENTROPY_VA is defined for 64-bit images.",
+       "next_probe": null
+      },
+      {
+       "property": "nx_compat",
+       "state": "enabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x100 is set.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "force_integrity",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x80 is clear.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "no_seh",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x400 is clear.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "guard_cf",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "DllCharacteristics bit 0x4000 is clear.",
+       "location": {
+        "offset": 222,
+        "bytes": 2
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "cfg_instrumented",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "GuardFlags bit IMAGE_GUARD_CF_INSTRUMENTED is clear.",
+       "location": {
+        "offset": 6155656,
+        "bytes": 4
+       },
+       "note": "IMAGE_GUARD_CF_INSTRUMENTED is a linker claim, not a check that CFG checks run.",
+       "next_probe": null
+      },
+      {
+       "property": "authenticode_present",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "IMAGE_DIRECTORY_ENTRY_SECURITY address and size are zero.",
+       "location": {
+        "offset": 296,
+        "bytes": 8
+       },
+       "note": null,
+       "next_probe": null
+      },
+      {
+       "property": "debug_record_present",
+       "state": "disabled",
+       "confidence": "observed",
+       "basis": "IMAGE_DIRECTORY_ENTRY_DEBUG address and size are zero.",
+       "location": {
+        "offset": 312,
+        "bytes": 8
+       },
+       "note": null,
+       "next_probe": null
+      }
+     ]
+    }
+   ],
+   "limitations": [
+    "This inspection reads headers, program tables, dynamic symbols, and imports. It does not execute the image or assess exploitability.",
+    "A missing stack-protector or fortify symbol does not establish that the protection is absent.",
+    "An undefined stack-protector or fortify symbol is a sign that some code uses the protection, not proof that all code does.",
+    "Authenticode and Mach-O code-signature rows report table or load-command presence, not signature validity.",
+    "PE control-flow guard state is the GuardFlags linker claim, not a check that CFG checks run.",
+    "Mach-O hardened runtime is not read here. inspect_signature owns CodeDirectory flags."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "This inspection reads headers, program tables, dynamic symbols, and imports. It does not execute the image or assess exploitability.",
+   "A missing stack-protector or fortify symbol does not establish that the protection is absent.",
+   "An undefined stack-protector or fortify symbol is a sign that some code uses the protection, not proof that all code does.",
+   "Authenticode and Mach-O code-signature rows report table or load-command presence, not signature validity.",
+   "PE control-flow guard state is the GuardFlags linker claim, not a check that CFG checks run.",
+   "Mach-O hardened runtime is not read here. inspect_signature owns CodeDirectory flags."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/dist/dnsrel-windows/dnsrel.exe"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 222,
+    "end": 224
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 6155656,
+    "end": 6155660
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 296,
+    "end": 304
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 312,
+    "end": 320
+   }
+  ],
+  "evidence_links": []
+ }
+}

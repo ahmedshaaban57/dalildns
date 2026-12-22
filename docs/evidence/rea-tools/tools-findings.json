@@ -1,0 +1,465 @@
+{
+ "artifacts": {
+  "blackbox_exporter": {
+   "evidence_id": "ev_2534c577e5d7841225aa6f209601058c9de3daacfd89bc698ad39960e7c3eef2",
+   "go_version": "go1.27.4",
+   "main_module": "github.com/prometheus/blackbox_exporter@v0.30.0",
+   "miekg_dns": "v1.1.74",
+   "sha256": "e10b60fdafcb9185219071bf954d142b45b67aa8c6754a169a81a3df76fe0801",
+   "vcs.revision": "7e14eb2dbd65c994e7246622061ff61a33f942d2"
+  }
+ },
+ "calls": [
+  {
+   "arguments": {
+    "detail": "complete",
+    "path": "/root/upstream/bbe/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter"
+   },
+   "evidence_id": "ev_2534c577e5d7841225aa6f209601058c9de3daacfd89bc698ad39960e7c3eef2",
+   "is_error": false,
+   "label": "70-blackbox-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "decode_as": [
+     "tcp.port==5310,dns",
+     "tcp.port==5320,dns",
+     "udp.port==5310,dns",
+     "udp.port==5320,dns"
+    ],
+    "display_filter": "dns && (udp.port == 5310 || udp.port == 5320 || tcp.port == 5310 || tcp.port == 5320)",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number",
+     "tcp.srcport",
+     "tcp.dstport",
+     "dns.flags.truncated",
+     "dns.rr.udp_payload_size",
+     "dns.flags.authoritative"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/evidence/tools-run/tools.pcap"
+   },
+   "evidence_id": "ev_92e73e54663d74e291e01bed6c4c5ab770a9f3db1a1416ba48c8ee9d1624edad",
+   "is_error": false,
+   "label": "71-tools-all-client-dns",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "arguments": [
+     "/root/upstream/respdiff/diffsum.py",
+     "-c",
+     "/root/dnsrel/evidence/tools-run/work/respdiff/respdiff.cfg",
+     "/root/dnsrel/evidence/tools-run/work/respdiff/env"
+    ],
+    "executable": "/root/upstream/respdiff/.venv/bin/python",
+    "idle_timeout_ms": 60000,
+    "terminal": {
+     "columns": 200,
+     "rows": 100,
+     "scrollback": 2000
+    },
+    "timeout_ms": 120000,
+    "working_directory": "/root/upstream/respdiff"
+   },
+   "evidence_id": "ev_97779771a6fc676ac18e25e825b02c57a889a0e7286f923347edb0c84f913893",
+   "is_error": false,
+   "label": "72-respdiff-diffsum-run",
+   "tool": "capture_process_scenario"
+  }
+ ],
+ "findings": {
+  "respdiff_diffsum": {
+   "evidence_id": "ev_97779771a6fc676ac18e25e825b02c57a889a0e7286f923347edb0c84f913893",
+   "normalized_result_keys": [
+    "cleanup",
+    "event_journal",
+    "exit",
+    "files_after",
+    "files_before",
+    "filesystem_checkpoints",
+    "filesystem_effects",
+    "frames",
+    "interaction_events",
+    "limitations",
+    "manifest",
+    "normalization",
+    "process_samples",
+    "rendered_frames",
+    "residual_unknowns",
+    "settlement",
+    "truncated",
+    "truncation_details"
+   ]
+  },
+  "truncation_handling": {
+   "per_tool": {
+    "blackbox": {
+     "aa_by_resolver": {
+      "5310": [
+       false
+      ],
+      "5320": [
+       true
+      ]
+     },
+     "big.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 2,
+      "query_edns_sizes": [],
+      "responses": [
+       {
+        "answers": 29,
+        "port": 5320,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       }
+      ]
+     },
+     "git.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 2,
+      "query_edns_sizes": [],
+      "responses": [
+       {
+        "answers": 1,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     },
+     "huge.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 2,
+      "query_edns_sizes": [],
+      "responses": [
+       {
+        "answers": 29,
+        "port": 5320,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       }
+      ]
+     }
+    },
+    "dnsrel": {
+     "aa_by_resolver": {
+      "5310": [
+       false
+      ],
+      "5320": [
+       true
+      ]
+     },
+     "big.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 6,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       1232
+      ],
+      "responses": [
+       {
+        "answers": 40,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     },
+     "git.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 6,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       1232
+      ],
+      "responses": [
+       {
+        "answers": 1,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     },
+     "huge.corp.example": {
+      "queries_tcp": 6,
+      "queries_udp": 6,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       1232
+      ],
+      "responses": [
+       {
+        "answers": 74,
+        "port": 5320,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5320,
+        "tc": false,
+        "tcp": true
+       },
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5310,
+        "tc": false,
+        "tcp": true
+       },
+       {
+        "answers": 74,
+        "port": 5320,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5320,
+        "tc": false,
+        "tcp": true
+       },
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5310,
+        "tc": false,
+        "tcp": true
+       },
+       {
+        "answers": 74,
+        "port": 5320,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5320,
+        "tc": false,
+        "tcp": true
+       },
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5310,
+        "tc": false,
+        "tcp": true
+       }
+      ]
+     }
+    },
+    "respdiff": {
+     "aa_by_resolver": {
+      "5310": [
+       false
+      ],
+      "5320": [
+       true
+      ]
+     },
+     "big.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       4096
+      ],
+      "responses": [
+       {
+        "answers": 40,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 40,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     },
+     "git.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       4096
+      ],
+      "responses": [
+       {
+        "answers": 1,
+        "port": 5310,
+        "tc": false,
+        "tcp": false
+       },
+       {
+        "answers": 1,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     },
+     "huge.corp.example": {
+      "queries_tcp": 0,
+      "queries_udp": 2,
+      "queries_without_edns": 0,
+      "query_edns_sizes": [
+       4096
+      ],
+      "responses": [
+       {
+        "answers": 0,
+        "port": 5310,
+        "tc": true,
+        "tcp": false
+       },
+       {
+        "answers": 100,
+        "port": 5320,
+        "tc": false,
+        "tcp": false
+       }
+      ]
+     }
+    }
+   },
+   "question": "Given the same oversized answers, what does each tool send and receive (EDNS size, TC, TCP retry)?"
+  }
+ },
+ "phases": {
+  "blackbox": {
+   "end": 1797040914.2677164,
+   "start": 1797040912.659433
+  },
+  "dnsrel": {
+   "end": 1797040906.9483938,
+   "start": 1797040900.8972826
+  },
+  "respdiff": {
+   "end": 1797040911.637899,
+   "start": 1797040907.9682374
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

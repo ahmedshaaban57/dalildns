@@ -1,0 +1,155 @@
+{
+  "start_time": 1797040909,
+  "end_time": 1797040910,
+  "total_queries": 7,
+  "total_answers": 7,
+  "other_disagreements": {
+    "queries": []
+  },
+  "target_disagreements": {
+    "count": 7,
+    "fields": {
+      "flags": {
+        "count": 2,
+        "mismatches": [
+          {
+            "count": 6,
+            "exp_val": "QR AA RD",
+            "got_val": "QR RD RA",
+            "queries": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": "QR AA RD",
+            "got_val": "QR TC RD RA",
+            "queries": [
+              7
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "count": 3,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": [
+              "intranet.corp.example. 30 IN A 10.10.0.20"
+            ],
+            "got_val": [
+              "intranet.corp.example. 21 IN A 172.16.0.20"
+            ],
+            "queries": [
+              1
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": [
+              "git.corp.example. 30 IN A 10.10.0.30"
+            ],
+            "got_val": [
+              "git.corp.example. 21 IN A 10.99.0.30"
+            ],
+            "queries": [
+              2
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": [
+              "huge.corp.example. 30 IN A 10.21.0.1\nhuge.corp.example. 30 IN A 10.21.0.2\nhuge.corp.example. 30 IN A 10.21.0.3\nhuge.corp.example. 30 IN A 10.21.0.4\nhuge.corp.example. 30 IN A 10.21.0.5\nhuge.corp.example. 30 IN A 10.21.0.6\nhuge.corp.example. 30 IN A 10.21.0.7\nhuge.corp.example. 30 IN A 10.21.0.8\nhuge.corp.example. 30 IN A 10.21.0.9\nhuge.corp.example. 30 IN A 10.21.0.10\nhuge.corp.example. 30 IN A 10.21.0.11\nhuge.corp.example. 30 IN A 10.21.0.12\nhuge.corp.example. 30 IN A 10.21.0.13\nhuge.corp.example. 30 IN A 10.21.0.14\nhuge.corp.example. 30 IN A 10.21.0.15\nhuge.corp.example. 30 IN A 10.21.0.16\nhuge.corp.example. 30 IN A 10.21.0.17\nhuge.corp.example. 30 IN A 10.21.0.18\nhuge.corp.example. 30 IN A 10.21.0.19\nhuge.corp.example. 30 IN A 10.21.0.20\nhuge.corp.example. 30 IN A 10.21.0.21\nhuge.corp.example. 30 IN A 10.21.0.22\nhuge.corp.example. 30 IN A 10.21.0.23\nhuge.corp.example. 30 IN A 10.21.0.24\nhuge.corp.example. 30 IN A 10.21.0.25\nhuge.corp.example. 30 IN A 10.21.0.26\nhuge.corp.example. 30 IN A 10.21.0.27\nhuge.corp.example. 30 IN A 10.21.0.28\nhuge.corp.example. 30 IN A 10.21.0.29\nhuge.corp.example. 30 IN A 10.21.0.30\nhuge.corp.example. 30 IN A 10.21.0.31\nhuge.corp.example. 30 IN A 10.21.0.32\nhuge.corp.example. 30 IN A 10.21.0.33\nhuge.corp.example. 30 IN A 10.21.0.34\nhuge.corp.example. 30 IN A 10.21.0.35\nhuge.corp.example. 30 IN A 10.21.0.36\nhuge.corp.example. 30 IN A 10.21.0.37\nhuge.corp.example. 30 IN A 10.21.0.38\nhuge.corp.example. 30 IN A 10.21.0.39\nhuge.corp.example. 30 IN A 10.21.0.40\nhuge.corp.example. 30 IN A 10.21.0.41\nhuge.corp.example. 30 IN A 10.21.0.42\nhuge.corp.example. 30 IN A 10.21.0.43\nhuge.corp.example. 30 IN A 10.21.0.44\nhuge.corp.example. 30 IN A 10.21.0.45\nhuge.corp.example. 30 IN A 10.21.0.46\nhuge.corp.example. 30 IN A 10.21.0.47\nhuge.corp.example. 30 IN A 10.21.0.48\nhuge.corp.example. 30 IN A 10.21.0.49\nhuge.corp.example. 30 IN A 10.21.0.50\nhuge.corp.example. 30 IN A 10.21.0.51\nhuge.corp.example. 30 IN A 10.21.0.52\nhuge.corp.example. 30 IN A 10.21.0.53\nhuge.corp.example. 30 IN A 10.21.0.54\nhuge.corp.example. 30 IN A 10.21.0.55\nhuge.corp.example. 30 IN A 10.21.0.56\nhuge.corp.example. 30 IN A 10.21.0.57\nhuge.corp.example. 30 IN A 10.21.0.58\nhuge.corp.example. 30 IN A 10.21.0.59\nhuge.corp.example. 30 IN A 10.21.0.60\nhuge.corp.example. 30 IN A 10.21.0.61\nhuge.corp.example. 30 IN A 10.21.0.62\nhuge.corp.example. 30 IN A 10.21.0.63\nhuge.corp.example. 30 IN A 10.21.0.64\nhuge.corp.example. 30 IN A 10.21.0.65\nhuge.corp.example. 30 IN A 10.21.0.66\nhuge.corp.example. 30 IN A 10.21.0.67\nhuge.corp.example. 30 IN A 10.21.0.68\nhuge.corp.example. 30 IN A 10.21.0.69\nhuge.corp.example. 30 IN A 10.21.0.70\nhuge.corp.example. 30 IN A 10.21.0.71\nhuge.corp.example. 30 IN A 10.21.0.72\nhuge.corp.example. 30 IN A 10.21.0.73\nhuge.corp.example. 30 IN A 10.21.0.74\nhuge.corp.example. 30 IN A 10.21.0.75\nhuge.corp.example. 30 IN A 10.21.0.76\nhuge.corp.example. 30 IN A 10.21.0.77\nhuge.corp.example. 30 IN A 10.21.0.78\nhuge.corp.example. 30 IN A 10.21.0.79\nhuge.corp.example. 30 IN A 10.21.0.80\nhuge.corp.example. 30 IN A 10.21.0.81\nhuge.corp.example. 30 IN A 10.21.0.82\nhuge.corp.example. 30 IN A 10.21.0.83\nhuge.corp.example. 30 IN A 10.21.0.84\nhuge.corp.example. 30 IN A 10.21.0.85\nhuge.corp.example. 30 IN A 10.21.0.86\nhuge.corp.example. 30 IN A 10.21.0.87\nhuge.corp.example. 30 IN A 10.21.0.88\nhuge.corp.example. 30 IN A 10.21.0.89\nhuge.corp.example. 30 IN A 10.21.0.90\nhuge.corp.example. 30 IN A 10.21.0.91\nhuge.corp.example. 30 IN A 10.21.0.92\nhuge.corp.example. 30 IN A 10.21.0.93\nhuge.corp.example. 30 IN A 10.21.0.94\nhuge.corp.example. 30 IN A 10.21.0.95\nhuge.corp.example. 30 IN A 10.21.0.96\nhuge.corp.example. 30 IN A 10.21.0.97\nhuge.corp.example. 30 IN A 10.21.0.98\nhuge.corp.example. 30 IN A 10.21.0.99\nhuge.corp.example. 30 IN A 10.21.0.100"
+            ],
+            "got_val": [],
+            "queries": [
+              7
+            ]
+          }
+        ]
+      },
+      "rcode": {
+        "count": 1,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": "NOERROR",
+            "got_val": "NXDOMAIN",
+            "queries": [
+              4
+            ]
+          }
+        ]
+      },
+      "answertypes": {
+        "count": 1,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": [
+              "A"
+            ],
+            "got_val": [],
+            "queries": [
+              7
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "upstream_unstable": 0,
+    "usable_answers": 7,
+    "not_reproducible": 0,
+    "manual_ignore": 0,
+    "count": 7,
+    "fields": {
+      "flags": {
+        "count": 2,
+        "mismatches": [
+          {
+            "count": 5,
+            "exp_val": "QR AA RD",
+            "got_val": "QR RD RA",
+            "queries": [
+              1,
+              2,
+              3,
+              5,
+              6
+            ]
+          },
+          {
+            "count": 1,
+            "exp_val": "QR AA RD",
+            "got_val": "QR TC RD RA",
+            "queries": [
+              7
+            ]
+          }
+        ]
+      },
+      "rcode": {
+        "count": 1,
+        "mismatches": [
+          {
+            "count": 1,
+            "exp_val": "NOERROR",
+            "got_val": "NXDOMAIN",
+            "queries": [
+              4
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "reprodata": null
+}

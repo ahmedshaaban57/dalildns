@@ -1,0 +1,8 @@
+{
+  "name": "dnsrel-rea-tools",
+  "private": true,
+  "description": "Project-local install of REA (morluto/rea, MIT) used to study upstream DNS software.",
+  "dependencies": {
+    "rea-agents": "7.1.0"
+  }
+}

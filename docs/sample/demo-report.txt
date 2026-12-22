@@ -1,0 +1,415 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 204, from 2026-12-12 09:00:00 to 2026-12-12 09:06:00 (UTC)
+Vantage points:
+  - office   Office LAN (10.10.0.0/16), resolver on the office network
+             resolver 127.0.0.1:42723, 36 observations, 0 timeouts
+  - vpn      Remote users on the VPN (172.16.0.0/16), resolver pushed by the VPN
+             resolver 127.0.0.1:51068, 36 observations, 4 timeouts
+Zone versions (latest SOA serial per vantage):
+  - corp.example.: office 2026121201, vpn 2026120801 (DIFFER)
+
+SUMMARY
+  #  SEVERITY  FINDING                      NAME                    TYPE  VANTAGES
+  1  HIGH      UNEXPECTED_DIFFERENCE        git.corp.example.       A     office vs vpn
+  2  HIGH      CNAME_ORDER_RISK             portal.corp.example.    A     office vs vpn
+  3  MEDIUM    INCONCLUSIVE                 legacy.corp.example.    A     office vs vpn
+  4  MEDIUM    INTERMITTENT_DIFFERENCE      pool.corp.example.      A     office vs vpn
+  5  MEDIUM    OUTCOME_DIFFERENCE           printer.corp.example.   AAAA  office vs vpn
+  6  LOW       RESOLVED_STALE_CACHE_LIKELY  wiki.corp.example.      A     office vs vpn
+  7  INFO      ORDER_ONLY                   api.corp.example.       A     office vs vpn
+  8  OK        DECLARED_SPLIT_HORIZON       intranet.corp.example.  A     office vs vpn
+  9  OK        MATCH                        mail.corp.example.      A     office vs vpn
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  HIGH vpn: sends the CNAME after the records it points to (glibc clients get
+  no address). Names: portal.corp.example A. Findings 2.
+
+------------------------------------------------------------------------------
+1. [HIGH] UNEXPECTED_DIFFERENCE  git.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+office returns 10.10.0.30 but vpn returns 10.99.0.30, and no split-horizon
+declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.30 (300)  0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.30 (300)  0.4ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.30 (180)  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.30 (180)  0.2ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.30 (60)   0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.30 (60)   0.2ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.30 (300)  0.3ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.30 (300)  0.3ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.30 [09:00:00Z ttl=300, 09:02:00Z ttl=180, 09:04:00Z
+    ttl=60, 09:06:00Z ttl=300] — TTL fell 120s in 120s (countdown) ×2;
+    re-fetched after expiry at 09:05:00Z (TTL reset to 300)
+  - vpn: 10.99.0.30 [09:00:00Z ttl=300, 09:02:00Z ttl=180, 09:04:00Z ttl=60,
+    09:06:00Z ttl=300] — TTL fell 120s in 120s (countdown) ×2; re-fetched
+    after expiry at 09:05:00Z (TTL reset to 300)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - office kept returning 10.10.0.30 after its cached copy had expired and
+    been fetched again (copy seen at 09:04:00Z with TTL 60s expired at
+    09:05:00Z; at 09:06:00Z the same data came back with TTL 300s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - vpn kept returning 10.99.0.30 after its cached copy had expired and been
+    fetched again (copy seen at 09:04:00Z with TTL 60s expired at 09:05:00Z;
+    at 09:06:00Z the same data came back with TTL 300s). A stale cache entry
+    cannot explain a difference that survives re-fetching; this points to a
+    difference in what the resolver is configured to consult (view, forwarder,
+    local override).
+  - Re-asked 3 times right after the round-4 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): office: 10.10.0.30
+    ×4 | vpn: 10.99.0.30 ×4.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+2. [HIGH] CNAME_ORDER_RISK  portal.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Same data at both locations, but vpn returns the CNAME after the records it
+points to: glibc-based clients there (getaddrinfo) get no address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)                                          LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   CNAME portal-lb.corp.example. (300), 10.10.0.85 (300)  0.3ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.85 (300), CNAME portal-lb.corp.example. (300)  0.4ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   CNAME portal-lb.corp.example. (180), 10.10.0.85 (180)  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.85 (180), CNAME portal-lb.corp.example. (180)  0.3ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   CNAME portal-lb.corp.example. (60), 10.10.0.85 (60)    0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.85 (60), CNAME portal-lb.corp.example. (60)    0.3ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   CNAME portal-lb.corp.example. (300), 10.10.0.85 (300)  0.2ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.85 (300), CNAME portal-lb.corp.example. (300)  0.4ms
+
+Interpretation:
+  - Example at 09:06:00Z: office order portal-lb.corp.example., 10.10.0.85;
+    vpn order 10.10.0.85, portal-lb.corp.example..
+  - office returned one stable order across 4 observations.
+  - vpn returned one stable order across 4 observations.
+  - CNAME after the records it points to: vpn (127.0.0.1:51068) answered in
+    the order [A portal-lb.corp.example, CNAME portal.corp.example]: an
+    order-sensitive client like glibc getaddrinfo follows the CNAME only from
+    the top and sees 0 of 1 A records. Measured in the dnsrel lab: glibc 2.39
+    getaddrinfo failed (EAI_NODATA) on this order; musl 1.2.4 (Alpine) and
+    Go's built-in resolver still returned the addresses. So glibc-based hosts
+    (most Debian, Ubuntu, RHEL servers and desktops) are affected, Alpine
+    containers and pure-Go services are not. A plain lookup tool (dig,
+    blackbox_exporter, respdiff) reports success. On 8 Jan 2026 the same
+    ordering from 1.1.1.1 made glibc clients fail and some Cisco switches
+    reboot.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - Find which resolver on that path reorders the answer section (probe each
+    hop with dnsrel probe) and fix or replace it; until then, glibc-based
+    hosts behind it cannot resolve this name.
+  - Which servers pass a CNAME-last answer through, measured in the dnsrel
+    labs: on every answer AdGuard Home v0.107.80, Blocky 0.38.0 and CoreDNS
+    1.15.0 (forward); on the first lookup after each expiry only dnsmasq 2.91
+    and Pi-hole FTL v6.9; never (they rebuild it CNAME-first) Unbound 1.19.2,
+    BIND 9.18, Knot Resolver 5.7.2 and systemd-resolved 255. Pointing affected
+    clients at one of the rebuilding resolvers works around a CNAME-last
+    upstream until it is fixed.
+
+------------------------------------------------------------------------------
+3. [MEDIUM] INCONCLUSIVE  legacy.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+No usable answer from vpn (no response (timeout) via 127.0.0.1:51068), so the
+two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.70 (300)  0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  -        timeout  -                 >301ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.70 (180)  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  -        timeout  -                 >301ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.70 (60)   0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  -        timeout  -                 >301ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.70 (300)  0.2ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  -        timeout  -                 >301ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - office answered 10.10.0.70 at the same time.
+  - vpn's resolver answered 32 of its 36 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-4 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): office: 10.10.0.70
+    ×4 | vpn: no response (timeout) ×4.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+4. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Intermittent: the difference came back in 1 of 3 immediate re-asks. Some
+queries get the other answer, so some clients fail some of the time.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.95 (60)  0.1ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.95 (60)  0.1ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.95 (60)  0.1ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.95 (60)  0.1ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.95 (60)  0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.95 (60)  0.1ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.95 (60)  0.1ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.99.0.95 (60)  0.1ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.95 [09:00:00Z ttl=60, 09:02:00Z ttl=60, 09:04:00Z ttl=60,
+    09:06:00Z ttl=60] — re-fetched after expiry at 09:01:00Z (TTL reset to
+    60); re-fetched after expiry at 09:03:00Z (TTL reset to 60); re-fetched
+    after expiry at 09:05:00Z (TTL reset to 60)
+  - vpn: 10.99.0.95 [09:00:00Z ttl=60, 09:02:00Z ttl=60, 09:04:00Z ttl=60,
+    09:06:00Z ttl=60] — re-fetched after expiry at 09:01:00Z (TTL reset to
+    60); re-fetched after expiry at 09:03:00Z (TTL reset to 60); re-fetched
+    after expiry at 09:05:00Z (TTL reset to 60)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - office kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 09:04:00Z with TTL 60s expired at
+    09:05:00Z; at 09:06:00Z the same data came back with TTL 60s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - vpn kept returning 10.99.0.95 after its cached copy had expired and been
+    fetched again (copy seen at 09:04:00Z with TTL 60s expired at 09:05:00Z;
+    at 09:06:00Z the same data came back with TTL 60s). A stale cache entry
+    cannot explain a difference that survives re-fetching; this points to a
+    difference in what the resolver is configured to consult (view, forwarder,
+    local override).
+  - Re-asked 3 times right after the round-4 disagreement: the difference was
+    reproduced 1/3. Answers seen (first query + re-asks): office: 10.10.0.95
+    ×4 | vpn: 10.10.0.95 ×2; 10.99.0.95 ×2.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - Look for a resolver pool or anycast group behind this address where
+    members disagree; probe each member directly with dnsrel probe.
+  - Do not treat this as noise: a tool that keeps only fully reproducible
+    differences (respdiff diffsum's default) hides it.
+
+------------------------------------------------------------------------------
+5. [MEDIUM] OUTCOME_DIFFERENCE  printer.corp.example. AAAA  (office vs vpn)
+------------------------------------------------------------------------------
+office gets NOERROR with an empty answer (NODATA) but vpn gets NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE     OUTCOME   ANSWERS (ttl)                            LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR   nodata    - [SOA corp.example. serial 2026121201]  0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NXDOMAIN  nxdomain  - [SOA corp.example. serial 2026120801]  0.5ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR   nodata    - [SOA corp.example. serial 2026121201]  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NXDOMAIN  nxdomain  - [SOA corp.example. serial 2026120801]  0.2ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR   nodata    - [SOA corp.example. serial 2026121201]  0.2ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NXDOMAIN  nxdomain  - [SOA corp.example. serial 2026120801]  0.2ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR   nodata    - [SOA corp.example. serial 2026121201]  0.3ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NXDOMAIN  nxdomain  - [SOA corp.example. serial 2026120801]  0.2ms
+
+Interpretation:
+  - NOERROR with an empty answer means the name exists but has no records of
+    this type. NXDOMAIN means the name does not exist at all. These are
+    different statements, so the two resolvers are consulting different data
+    for this name, not merely returning different addresses.
+  - office's negative answer came with SOA corp.example. serial 2026121201
+    (negative-cache TTL 60s).
+  - vpn's negative answer came with SOA corp.example. serial 2026120801
+    (negative-cache TTL 60s).
+  - The SOA serials differ, so the two resolvers are reading different
+    versions or different views of the zone.
+  - Re-asked 3 times right after the round-4 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): office: NOERROR with
+    an empty answer (NODATA) ×4 | vpn: NXDOMAIN ×4.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+6. [LOW] RESOLVED_STALE_CACHE_LIKELY  wiki.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+vpn returned 10.10.0.50 while office returned 10.10.0.51, until 09:04:00Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.51 (300)  0.3ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.50 (200)  0.5ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.51 (180)  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.50 (80)   0.3ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.51 (60)   0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.51 (300)  0.3ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.51 (300)  0.2ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.51 (180)  0.4ms
+
+How answers and TTLs changed over time:
+  - office: 10.10.0.51 [09:00:00Z ttl=300, 09:02:00Z ttl=180, 09:04:00Z
+    ttl=60, 09:06:00Z ttl=300] — TTL fell 120s in 120s (countdown) ×2;
+    re-fetched after expiry at 09:05:00Z (TTL reset to 300)
+  - vpn: 10.10.0.50 [09:00:00Z ttl=200, 09:02:00Z ttl=80] — TTL fell 120s in
+    120s (countdown) ⇒ 10.10.0.51 [09:04:00Z ttl=300, 09:06:00Z ttl=180] — TTL
+    fell 120s in 120s (countdown)
+
+Interpretation:
+  - The old answer was observed fresh 2 times and its TTL counted down in step
+    with the clock (200s at 09:00:00Z to 80s at 09:02:00Z), so the resolver
+    was serving one stored copy.
+  - That countdown predicts the copy would expire at 09:03:20Z.
+  - The new answer was first seen at 09:04:00Z, after the predicted expiry,
+    with TTL 300s.
+  - This sequence is consistent with a stale cache entry that expired and was
+    re-fetched. It is strong circumstantial evidence, not proof: a
+    configuration change made at the same moment would look identical from
+    outside. The next steps below can settle it.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+Next steps:
+  - To confirm caching: on vpn's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask vpn's resolver non-recursively (RD=0): a cache hit is answered, a miss
+    is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+7. [INFO] ORDER_ONLY  api.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Both locations return the same 2 records, in a different order (in 4 of 4
+paired observations).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)                       LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.41 (120), 10.10.0.42 (120)  0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.42 (120), 10.10.0.41 (120)  0.4ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.41 (120), 10.10.0.42 (120)  0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.42 (120), 10.10.0.41 (120)  0.2ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.41 (120), 10.10.0.42 (120)  0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.42 (120), 10.10.0.41 (120)  0.2ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.41 (120), 10.10.0.42 (120)  0.2ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.42 (120), 10.10.0.41 (120)  0.3ms
+
+Interpretation:
+  - Example at 09:06:00Z: office order 10.10.0.41, 10.10.0.42; vpn order
+    10.10.0.42, 10.10.0.41.
+  - office returned one stable order across 4 observations.
+  - vpn returned one stable order across 4 observations.
+  - Record order within an answer carries no meaning in DNS and resolvers
+    commonly rotate it. After normalisation the answers are identical, so this
+    is not a resolution difference.
+  - It can still matter if clients always connect to the first address; if one
+    backend gets all of one location's traffic, look at client behaviour, not
+    DNS data.
+
+------------------------------------------------------------------------------
+8. [OK] DECLARED_SPLIT_HORIZON  intranet.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+office returns 10.10.0.20 and vpn returns 172.16.0.20, as declared in policy.
+
+Policy declaration:
+  reason: VPN users reach the intranet through the VPN reverse proxy, office
+  users directly.
+  owner: network-team
+  expected from office: 10.10.0.0/24
+  expected from vpn: 172.16.0.20
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)      LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.20 (300)   0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   172.16.0.20 (300)  0.3ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.20 (180)   0.2ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   172.16.0.20 (180)  0.2ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.20 (60)    0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   172.16.0.20 (60)   0.2ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.20 (300)   0.3ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   172.16.0.20 (300)  0.3ms
+
+Interpretation:
+  - Policy reason: VPN users reach the intranet through the VPN reverse proxy,
+    office users directly.
+  - Zone corp.example. serials: office 2026121201 (negative answer), vpn
+    2026120801 (negative answer). They differ, so the two resolvers are
+    reading different versions or views of the zone. A cache lag alone does
+    not change the serial a resolver reports for the zone it is currently
+    serving.
+
+------------------------------------------------------------------------------
+9. [OK] MATCH  mail.corp.example. A  (office vs vpn)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.80.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER         RCODE    OUTCOME  ANSWERS (ttl)     LATENCY
+  2026-12-12 09:00:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.80 (300)  0.4ms
+  2026-12-12 09:00:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.80 (300)  0.4ms
+  2026-12-12 09:02:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.80 (180)  0.1ms
+  2026-12-12 09:02:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.80 (180)  0.2ms
+  2026-12-12 09:04:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.80 (60)   0.1ms
+  2026-12-12 09:04:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.80 (60)   0.1ms
+  2026-12-12 09:06:00  office   127.0.0.1:42723  NOERROR  answer   10.10.0.80 (300)  0.3ms
+  2026-12-12 09:06:00  vpn      127.0.0.1:51068  NOERROR  answer   10.10.0.80 (300)  0.2ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

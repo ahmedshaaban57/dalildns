@@ -1,0 +1,301 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "decode_as": [
+     "tcp.port==5310,dns",
+     "tcp.port==5320,dns",
+     "udp.port==5310,dns",
+     "udp.port==5320,dns"
+    ],
+    "display_filter": "dns && (udp.port == 5310 || udp.port == 5320 || tcp.port == 5310 || tcp.port == 5320)",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.qry.name",
+     "dns.flags.rcode",
+     "dns.a",
+     "dns.resp.ttl",
+     "dns.count.answers",
+     "dns.flags.recdesired",
+     "dns.flags.recavail",
+     "dns.soa.serial_number",
+     "tcp.srcport",
+     "tcp.dstport",
+     "dns.flags.truncated",
+     "dns.rr.udp_payload_size"
+    ],
+    "match_limit": null,
+    "path": "/root/dnsrel/out/serve/serve.pcap"
+   },
+   "evidence_id": "ev_1677b8fa7198edb1999f86262843a9ec097b301d1a78af843283f777632e30f4",
+   "is_error": false,
+   "label": "80-serve-client-dns",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "final_response_per_tool": {
+   "blackbox": {
+    "by_vantage_name": {
+     "office api.corp.example": {
+      "last_answers": 3,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office big.corp.example": {
+      "last_answers": 29,
+      "last_tc": true,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 1,
+      "tcp_responses": 0
+     },
+     "office git.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office huge.corp.example": {
+      "last_answers": 29,
+      "last_tc": true,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 1,
+      "tcp_responses": 0
+     },
+     "office intranet.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office mail.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office printer.corp.example": {
+      "last_answers": 0,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn api.corp.example": {
+      "last_answers": 3,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn big.corp.example": {
+      "last_answers": 0,
+      "last_tc": true,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 1,
+      "tcp_responses": 0
+     },
+     "vpn git.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn huge.corp.example": {
+      "last_answers": 0,
+      "last_tc": true,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 1,
+      "tcp_responses": 0
+     },
+     "vpn intranet.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn mail.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn printer.corp.example": {
+      "last_answers": 0,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 1,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     }
+    },
+    "evidence_id": "ev_1677b8fa7198edb1999f86262843a9ec097b301d1a78af843283f777632e30f4",
+    "queries_without_edns": 14,
+    "query_edns_sizes": []
+   },
+   "dnsrel": {
+    "by_vantage_name": {
+     "office api.corp.example": {
+      "last_answers": 3,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office big.corp.example": {
+      "last_answers": 40,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office git.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office huge.corp.example": {
+      "last_answers": 100,
+      "last_tc": false,
+      "last_tcp": true,
+      "responses": 8,
+      "tc_udp_responses": 4,
+      "tcp_responses": 4
+     },
+     "office intranet.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office mail.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "office printer.corp.example": {
+      "last_answers": 0,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn api.corp.example": {
+      "last_answers": 3,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn big.corp.example": {
+      "last_answers": 40,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn git.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn huge.corp.example": {
+      "last_answers": 100,
+      "last_tc": false,
+      "last_tcp": true,
+      "responses": 8,
+      "tc_udp_responses": 4,
+      "tcp_responses": 4
+     },
+     "vpn intranet.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn mail.corp.example": {
+      "last_answers": 1,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     },
+     "vpn printer.corp.example": {
+      "last_answers": 0,
+      "last_tc": false,
+      "last_tcp": false,
+      "responses": 4,
+      "tc_udp_responses": 0,
+      "tcp_responses": 0
+     }
+    },
+    "evidence_id": "ev_1677b8fa7198edb1999f86262843a9ec097b301d1a78af843283f777632e30f4",
+    "queries_without_edns": 0,
+    "query_edns_sizes": [
+     1232
+    ]
+   }
+  }
+ },
+ "phases": {
+  "blackbox": {
+   "end": 1797041658.6628304,
+   "start": 1797041658.5627596
+  },
+  "dnsrel": {
+   "end": 1797041657.5414128,
+   "start": 1797041648.3991373
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

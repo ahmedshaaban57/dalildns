@@ -1,0 +1,12 @@
+$ORIGIN corp.example.
+$TTL 30
+@        IN SOA ns1 hostmaster 2026120802 3600 600 86400 10
+@        IN NS  ns1
+ns1      IN A   10.10.0.2
+intranet 30 IN A 172.16.0.20
+git      30 IN A 10.99.0.30
+api      30 IN A 10.10.0.41
+api      30 IN A 10.10.0.42
+api      30 IN A 10.10.0.43
+wiki     20 IN A 10.10.0.51
+mail     10 IN A 10.10.0.80

@@ -1,0 +1,2045 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+Observations: 558, from 2026-12-15 14:26:34 to 2026-12-15 14:27:03 (UTC)
+Vantage points:
+  - adguard  (not described in policy)
+             resolver 127.0.0.71:53, 24 observations, 0 timeouts
+  - bind     (not described in policy)
+             resolver 127.0.0.73:53, 24 observations, 0 timeouts
+  - knot     (not described in policy)
+             resolver 127.0.0.72:53, 24 observations, 0 timeouts
+  - member-a (not described in policy)
+             resolver 127.0.0.42:53, 24 observations, 0 timeouts
+  - pihole   (not described in policy)
+             resolver 127.0.0.70:53, 24 observations, 0 timeouts
+  - resolved (not described in policy)
+             resolver 127.0.0.53:53, 24 observations, 0 timeouts
+
+SUMMARY
+  #   SEVERITY  FINDING                        NAME                TYPE  VANTAGES
+  1   HIGH      UNEXPECTED_DIFFERENCE          pool.corp.example.  A     bind vs pihole
+  2   HIGH      UNEXPECTED_DIFFERENCE          pool.corp.example.  A     knot vs pihole
+  3   HIGH      UNEXPECTED_DIFFERENCE          pool.corp.example.  A     member-a vs pihole
+  4   HIGH      UNEXPECTED_DIFFERENCE          pool.corp.example.  A     pihole vs resolved
+  5   MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     adguard vs bind
+  6   MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     adguard vs knot
+  7   MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     adguard vs member-a
+  8   MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     adguard vs pihole
+  9   MEDIUM    INTERMITTENT_DIFFERENCE        pool.corp.example.  A     adguard vs resolved
+  10  LOW       RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example.  A     bind vs knot
+  11  LOW       RESOLVED_STALE_CACHE_LIKELY    pool.corp.example.  A     bind vs member-a
+  12  LOW       RESOLVED_STALE_CACHE_LIKELY    pool.corp.example.  A     bind vs resolved
+  13  LOW       RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example.  A     knot vs member-a
+  14  LOW       RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example.  A     knot vs resolved
+  15  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     adguard vs bind
+  16  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     adguard vs knot
+  17  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     adguard vs member-a
+  18  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     adguard vs pihole
+  19  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     adguard vs resolved
+  20  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     bind vs pihole
+  21  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     knot vs pihole
+  22  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     member-a vs pihole
+  23  INFO      OPTIMISTIC_CACHE               same.corp.example.  A     pihole vs resolved
+  24  OK        MATCH                          pool.corp.example.  A     member-a vs resolved
+  25  OK        MATCH                          same.corp.example.  A     bind vs knot
+  26  OK        MATCH                          same.corp.example.  A     bind vs member-a
+  27  OK        MATCH                          same.corp.example.  A     bind vs resolved
+  28  OK        MATCH                          same.corp.example.  A     knot vs member-a
+  29  OK        MATCH                          same.corp.example.  A     knot vs resolved
+  30  OK        MATCH                          same.corp.example.  A     member-a vs resolved
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  MEDIUM adguard: switches between answers (its upstreams disagree). Names:
+  pool.corp.example A. Findings 5-9.
+  INFO adguard: serves expired answers while refreshing (optimistic caching).
+  Names: same.corp.example A. Findings 15-19.
+  INFO pihole: serves expired answers while refreshing (optimistic caching).
+  Names: same.corp.example A. Findings 18, 20-23.
+
+------------------------------------------------------------------------------
+1. [HIGH] UNEXPECTED_DIFFERENCE  pool.corp.example. A  (bind vs pihole)
+------------------------------------------------------------------------------
+bind returns 10.10.0.95 but pihole returns 10.99.0.95, and no split-horizon
+declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.5ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.8ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  2.1ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+How answers and TTLs changed over time:
+  - bind: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1] — re-fetched after expiry at 14:26:35Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:38Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:41Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:43Z (TTL reset to 1); re-fetched after expiry at 14:26:46Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:48Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:51Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:54Z (TTL reset to 1) ⇒ 10.10.0.95 [14:26:58Z ttl=1,
+    14:27:00Z ttl=1, 14:27:03Z ttl=1] — re-fetched after expiry at 14:26:59Z
+    (TTL reset to 1); re-fetched after expiry at 14:27:01Z (TTL reset to 1)
+  - pihole: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - bind kept returning 10.10.0.95 after its cached copy had expired and been
+    fetched again (copy seen at 14:27:00Z with TTL 1s expired at 14:27:01Z; at
+    14:27:03Z the same data came back with TTL 1s). A stale cache entry cannot
+    explain a difference that survives re-fetching; this points to a
+    difference in what the resolver is configured to consult (view, forwarder,
+    local override).
+  - pihole is serving 10.99.0.95 past its expiry (served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature)). Stale
+    serving means the resolver could not refresh the entry, so this difference
+    may be an outage of pihole's upstream rather than a configuration
+    difference. Check the upstream's reachability from that resolver.
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: 10.10.0.95 ×4
+    | pihole: 10.99.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+2. [HIGH] UNEXPECTED_DIFFERENCE  pool.corp.example. A  (knot vs pihole)
+------------------------------------------------------------------------------
+knot returns 10.10.0.95 but pihole returns 10.99.0.95, and no split-horizon
+declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.9ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.6ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  0.3ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.4ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  1.0ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  1.8ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.8ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (5)  0.8ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (2)  0.2ms
+
+How answers and TTLs changed over time:
+  - knot: 10.99.0.95 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0] — TTL fell 3s in 3s
+    (countdown); re-fetched after expiry at 14:26:39Z (TTL reset to 5); TTL
+    fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown); re-fetched after
+    expiry at 14:26:45Z (TTL reset to 5); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:52Z (TTL reset to 5); TTL fell 2s in 3s
+    (countdown); TTL fell 3s in 3s (countdown) ⇒ 10.10.0.95 [14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown)
+  - pihole: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - knot's TTL is counting down in step with the clock and has not expired yet
+    (expected expiry 14:27:05Z). Caching is still a possible explanation;
+    re-probe after that time.
+  - pihole is serving 10.99.0.95 past its expiry (served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature)). Stale
+    serving means the resolver could not refresh the entry, so this difference
+    may be an outage of pihole's upstream rather than a configuration
+    difference. Check the upstream's reachability from that resolver.
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): knot: 10.10.0.95 ×4
+    | pihole: 10.99.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+3. [HIGH] UNEXPECTED_DIFFERENCE  pool.corp.example. A  (member-a vs pihole)
+------------------------------------------------------------------------------
+member-a returns 10.10.0.95 but pihole returns 10.99.0.95, and no
+split-horizon declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:42  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:45  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:47  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-15 14:26:50  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:53  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:55  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.8ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-15 14:26:58  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:00  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+
+How answers and TTLs changed over time:
+  - member-a: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+  - pihole: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - member-a kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 14:27:00Z with TTL 1s expired at
+    14:27:01Z; at 14:27:03Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - pihole is serving 10.99.0.95 past its expiry (served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature)). Stale
+    serving means the resolver could not refresh the entry, so this difference
+    may be an outage of pihole's upstream rather than a configuration
+    difference. Check the upstream's reachability from that resolver.
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): member-a: 10.10.0.95
+    ×4 | pihole: 10.99.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+4. [HIGH] UNEXPECTED_DIFFERENCE  pool.corp.example. A  (pihole vs resolved)
+------------------------------------------------------------------------------
+pihole returns 10.99.0.95 but resolved returns 10.10.0.95, and no
+split-horizon declaration covers this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:42  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:45  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:47  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.5ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.3ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  3.9ms
+  2026-12-15 14:26:55  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.8ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-15 14:26:58  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:00  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:27:03  pihole    127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)  0.2ms
+
+How answers and TTLs changed over time:
+  - pihole: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+  - resolved: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - pihole is serving 10.99.0.95 past its expiry (served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature)). Stale
+    serving means the resolver could not refresh the entry, so this difference
+    may be an outage of pihole's upstream rather than a configuration
+    difference. Check the upstream's reachability from that resolver.
+  - resolved kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 14:27:00Z with TTL 1s expired at
+    14:27:01Z; at 14:27:03Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): pihole: 10.99.0.95
+    ×4 | resolved: 10.10.0.95 ×4.
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+
+------------------------------------------------------------------------------
+5. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Intermittent: adguard keeps switching between answers for this name, so
+clients there get one answer or the other from query to query.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.8ms
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (1)   1.5ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.9ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.8ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.7ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.5ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.8ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.8ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.7ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   0.7ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  2.0ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)   2.1ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  1.0ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)   0.6ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)   1.0ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.4ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - adguard cannot be judged from TTLs alone: TTL held at 30 for 3s: matches a
+    stale-reply TTL, but a non-caching source publishing TTL 30 looks the
+    same. Re-probe after 14:27:25Z; if adguard still returns 10.99.0.95 with a
+    fresh countdown after a second expiry, the difference is configuration.
+  - bind kept returning 10.10.0.95 after its cached copy had expired and been
+    fetched again (copy seen at 14:27:00Z with TTL 1s expired at 14:27:01Z; at
+    14:27:03Z the same data came back with TTL 1s). A stale cache entry cannot
+    explain a difference that survives re-fetching; this points to a
+    difference in what the resolver is configured to consult (view, forwarder,
+    local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: 10.99.0.95
+    ×4 | bind: 10.10.0.95 ×4.
+  - Flapping: adguard (127.0.0.71:53) changed its answer 4 times in the window
+    and went back to an earlier answer (2 different answers). A cache that
+    expired explains one change, not a return to the old answer. Measured in
+    the dnsrel labs: a forwarder whose upstreams disagree does exactly this
+    (Blocky 0.38.0 parallel_best and AdGuard Home v0.107.80 load_balance,
+    their defaults, switched most; BIND 9.18 and Knot Resolver 5.7.2 switched
+    now and then; dnsmasq 2.91, Pi-hole FTL v6.9 and systemd-resolved 255
+    stayed on one upstream).
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - List the upstream servers that adguard forwards to and probe each directly
+    with dnsrel probe; remove or fix the one that gives the other answer.
+
+------------------------------------------------------------------------------
+6. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (adguard vs knot)
+------------------------------------------------------------------------------
+Intermittent: adguard keeps switching between answers for this name, so
+clients there get one answer or the other from query to query.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (1)   1.5ms
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)   0.9ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)   0.6ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)   0.4ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)   0.3ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)   0.6ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)   0.4ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)   0.4ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.7ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)   1.0ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  2.0ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)   1.8ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  1.0ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)   0.4ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (5)   0.8ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.4ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (2)   0.2ms
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - adguard cannot be judged from TTLs alone: TTL held at 30 for 3s: matches a
+    stale-reply TTL, but a non-caching source publishing TTL 30 looks the
+    same. Re-probe after 14:27:25Z; if adguard still returns 10.99.0.95 with a
+    fresh countdown after a second expiry, the difference is configuration.
+  - knot's TTL is counting down in step with the clock and has not expired yet
+    (expected expiry 14:27:05Z). Caching is still a possible explanation;
+    re-probe after that time.
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: 10.99.0.95
+    ×4 | knot: 10.10.0.95 ×4.
+  - Flapping: adguard (127.0.0.71:53) changed its answer 4 times in the window
+    and went back to an earlier answer (2 different answers). A cache that
+    expired explains one change, not a return to the old answer. Measured in
+    the dnsrel labs: a forwarder whose upstreams disagree does exactly this
+    (Blocky 0.38.0 parallel_best and AdGuard Home v0.107.80 load_balance,
+    their defaults, switched most; BIND 9.18 and Knot Resolver 5.7.2 switched
+    now and then; dnsmasq 2.91, Pi-hole FTL v6.9 and systemd-resolved 255
+    stayed on one upstream).
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - List the upstream servers that adguard forwards to and probe each directly
+    with dnsrel probe; remove or fix the one that gives the other answer.
+
+------------------------------------------------------------------------------
+7. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (adguard vs member-a)
+------------------------------------------------------------------------------
+Intermittent: adguard keeps switching between answers for this name, so
+clients there get one answer or the other from query to query.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (1)   1.5ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.6ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.8ms
+  2026-12-15 14:26:37  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:40  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.4ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.4ms
+  2026-12-15 14:26:42  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.4ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.3ms
+  2026-12-15 14:26:47  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:50  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:26:53  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.7ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.4ms
+  2026-12-15 14:26:55  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  2.0ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.9ms
+  2026-12-15 14:26:58  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  1.0ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.2ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:27:00  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:27:03  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.4ms
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - adguard cannot be judged from TTLs alone: TTL held at 30 for 3s: matches a
+    stale-reply TTL, but a non-caching source publishing TTL 30 looks the
+    same. Re-probe after 14:27:25Z; if adguard still returns 10.99.0.95 with a
+    fresh countdown after a second expiry, the difference is configuration.
+  - member-a kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 14:27:00Z with TTL 1s expired at
+    14:27:01Z; at 14:27:03Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: 10.99.0.95
+    ×4 | member-a: 10.10.0.95 ×4.
+  - Flapping: adguard (127.0.0.71:53) changed its answer 4 times in the window
+    and went back to an earlier answer (2 different answers). A cache that
+    expired explains one change, not a return to the old answer. Measured in
+    the dnsrel labs: a forwarder whose upstreams disagree does exactly this
+    (Blocky 0.38.0 parallel_best and AdGuard Home v0.107.80 load_balance,
+    their defaults, switched most; BIND 9.18 and Knot Resolver 5.7.2 switched
+    now and then; dnsmasq 2.91, Pi-hole FTL v6.9 and systemd-resolved 255
+    stayed on one upstream).
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - List the upstream servers that adguard forwards to and probe each directly
+    with dnsrel probe; remove or fix the one that gives the other answer.
+
+------------------------------------------------------------------------------
+8. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (adguard vs pihole)
+------------------------------------------------------------------------------
+Intermittent: adguard keeps switching between answers for this name, so
+clients there get one answer or the other from query to query.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (1)   0.8ms
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (1)   1.5ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.2ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.6ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.5ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.3ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.4ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.5ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.7ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.3ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  2.0ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.8ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  1.0ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.2ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.4ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.99.0.95 (0)   0.2ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.4ms
+
+Interpretation:
+  - The TTLs before the change do not follow a clean countdown, so caching can
+    neither be confirmed nor ruled out from these observations.
+  - Latest observations: adguard is serving it past expiry with TTL held at 30
+    and pihole is serving it past expiry with TTL held at 0. Expired copies
+    are being served: either the resolver cannot refresh from its source, or
+    it uses optimistic caching (see SERVING_STALE).
+  - Flapping: adguard (127.0.0.71:53) changed its answer 4 times in the window
+    and went back to an earlier answer (2 different answers). A cache that
+    expired explains one change, not a return to the old answer. Measured in
+    the dnsrel labs: a forwarder whose upstreams disagree does exactly this
+    (Blocky 0.38.0 parallel_best and AdGuard Home v0.107.80 load_balance,
+    their defaults, switched most; BIND 9.18 and Knot Resolver 5.7.2 switched
+    now and then; dnsmasq 2.91, Pi-hole FTL v6.9 and systemd-resolved 255
+    stayed on one upstream).
+
+Next steps:
+  - To confirm caching: on adguard's resolver, inspect or flush the cache
+    entry for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask adguard's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+  - List the upstream servers that adguard forwards to and probe each directly
+    with dnsrel probe; remove or fix the one that gives the other answer.
+
+------------------------------------------------------------------------------
+9. [MEDIUM] INTERMITTENT_DIFFERENCE  pool.corp.example. A  (adguard vs resolved)
+------------------------------------------------------------------------------
+Intermittent: adguard keeps switching between answers for this name, so
+clients there get one answer or the other from query to query.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   1.1ms
+  2026-12-15 14:26:34  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (1)   1.5ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.8ms
+  2026-12-15 14:26:37  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.4ms
+  2026-12-15 14:26:40  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.9ms
+  2026-12-15 14:26:42  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.6ms
+  2026-12-15 14:26:45  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.8ms
+  2026-12-15 14:26:47  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.6ms
+  2026-12-15 14:26:50  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.5ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:26:53  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.95 (30)  0.7ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   3.9ms
+  2026-12-15 14:26:55  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  2.0ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.7ms
+  2026-12-15 14:26:58  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  1.0ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   0.5ms
+  2026-12-15 14:27:00  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.7ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)   1.1ms
+  2026-12-15 14:27:03  adguard   127.0.0.71:53  NOERROR  answer   10.99.0.95 (30)  0.4ms
+
+Interpretation:
+  - Answer sets were compared after sorting and ignoring TTLs, so this is a
+    difference in data, not in ordering.
+  - adguard cannot be judged from TTLs alone: TTL held at 30 for 3s: matches a
+    stale-reply TTL, but a non-caching source publishing TTL 30 looks the
+    same. Re-probe after 14:27:25Z; if adguard still returns 10.99.0.95 with a
+    fresh countdown after a second expiry, the difference is configuration.
+  - resolved kept returning 10.10.0.95 after its cached copy had expired and
+    been fetched again (copy seen at 14:27:00Z with TTL 1s expired at
+    14:27:01Z; at 14:27:03Z the same data came back with TTL 1s). A stale
+    cache entry cannot explain a difference that survives re-fetching; this
+    points to a difference in what the resolver is configured to consult
+    (view, forwarder, local override).
+  - Re-asked 3 times right after the round-12 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: 10.99.0.95
+    ×4 | resolved: 10.10.0.95 ×4.
+  - Flapping: adguard (127.0.0.71:53) changed its answer 4 times in the window
+    and went back to an earlier answer (2 different answers). A cache that
+    expired explains one change, not a return to the old answer. Measured in
+    the dnsrel labs: a forwarder whose upstreams disagree does exactly this
+    (Blocky 0.38.0 parallel_best and AdGuard Home v0.107.80 load_balance,
+    their defaults, switched most; BIND 9.18 and Knot Resolver 5.7.2 switched
+    now and then; dnsmasq 2.91, Pi-hole FTL v6.9 and systemd-resolved 255
+    stayed on one upstream).
+
+Next steps:
+  - If this difference is intended, declare it under split_horizon in the
+    policy file with the expected addresses per vantage.
+  - If it is not intended, compare the two resolvers' configuration for this
+    zone: forwarders, conditional forwarding / stub zones, views and local
+    overrides.
+  - Query each resolver for the zone's SOA and compare serials; query the
+    authoritative server for the zone directly from both vantage points.
+  - List the upstream servers that adguard forwards to and probe each directly
+    with dnsrel probe; remove or fix the one that gives the other answer.
+
+------------------------------------------------------------------------------
+10. [LOW] RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example. A  (bind vs knot)
+------------------------------------------------------------------------------
+knot returned 10.99.0.95 while bind returned 10.10.0.95, until 14:27:00Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.9ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.6ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  0.3ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.5ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.4ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  1.0ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  1.8ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  2.1ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (5)  0.8ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.95 (2)  0.2ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+How answers and TTLs changed over time:
+  - bind: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1] — re-fetched after expiry at 14:26:35Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:38Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:41Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:43Z (TTL reset to 1); re-fetched after expiry at 14:26:46Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:48Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:51Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:54Z (TTL reset to 1) ⇒ 10.10.0.95 [14:26:58Z ttl=1,
+    14:27:00Z ttl=1, 14:27:03Z ttl=1] — re-fetched after expiry at 14:26:59Z
+    (TTL reset to 1); re-fetched after expiry at 14:27:01Z (TTL reset to 1)
+  - knot: 10.99.0.95 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0] — TTL fell 3s in 3s
+    (countdown); re-fetched after expiry at 14:26:39Z (TTL reset to 5); TTL
+    fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown); re-fetched after
+    expiry at 14:26:45Z (TTL reset to 5); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:52Z (TTL reset to 5); TTL fell 2s in 3s
+    (countdown); TTL fell 3s in 3s (countdown) ⇒ 10.10.0.95 [14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown)
+
+Interpretation:
+  - The TTLs before the change do not follow a clean countdown, so caching can
+    neither be confirmed nor ruled out from these observations.
+
+Next steps:
+  - To confirm caching: on knot's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask knot's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+11. [LOW] RESOLVED_STALE_CACHE_LIKELY  pool.corp.example. A  (bind vs member-a)
+------------------------------------------------------------------------------
+bind returned 10.99.0.95 while member-a returned 10.10.0.95, until 14:26:58Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:42  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:45  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.5ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:47  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-15 14:26:50  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:53  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:55  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  2.1ms
+  2026-12-15 14:26:58  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-15 14:27:00  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+How answers and TTLs changed over time:
+  - bind: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1] — re-fetched after expiry at 14:26:35Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:38Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:41Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:43Z (TTL reset to 1); re-fetched after expiry at 14:26:46Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:48Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:51Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:54Z (TTL reset to 1) ⇒ 10.10.0.95 [14:26:58Z ttl=1,
+    14:27:00Z ttl=1, 14:27:03Z ttl=1] — re-fetched after expiry at 14:26:59Z
+    (TTL reset to 1); re-fetched after expiry at 14:27:01Z (TTL reset to 1)
+  - member-a: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - The old answer was observed fresh 9 times and its TTL counted down in step
+    with the clock (1s at 14:26:34Z to 1s at 14:26:55Z), so the resolver was
+    serving one stored copy.
+  - That countdown predicts the copy would expire at 14:26:56Z.
+  - The new answer was first seen at 14:26:58Z, after the predicted expiry,
+    with TTL 1s.
+  - This sequence is consistent with a stale cache entry that expired and was
+    re-fetched. It is strong circumstantial evidence, not proof: a
+    configuration change made at the same moment would look identical from
+    outside. The next steps below can settle it.
+
+Next steps:
+  - To confirm caching: on bind's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask bind's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+12. [LOW] RESOLVED_STALE_CACHE_LIKELY  pool.corp.example. A  (bind vs resolved)
+------------------------------------------------------------------------------
+bind returned 10.99.0.95 while resolved returned 10.10.0.95, until 14:26:58Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.9ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:42  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:45  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.5ms
+  2026-12-15 14:26:47  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  0.7ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  3.9ms
+  2026-12-15 14:26:55  bind      127.0.0.73:53  NOERROR  answer   10.99.0.95 (1)  2.1ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-15 14:26:58  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:27:00  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  1.0ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:27:03  bind      127.0.0.73:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+How answers and TTLs changed over time:
+  - bind: 10.99.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1] — re-fetched after expiry at 14:26:35Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:38Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:41Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:43Z (TTL reset to 1); re-fetched after expiry at 14:26:46Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:48Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:51Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:54Z (TTL reset to 1) ⇒ 10.10.0.95 [14:26:58Z ttl=1,
+    14:27:00Z ttl=1, 14:27:03Z ttl=1] — re-fetched after expiry at 14:26:59Z
+    (TTL reset to 1); re-fetched after expiry at 14:27:01Z (TTL reset to 1)
+  - resolved: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - The old answer was observed fresh 9 times and its TTL counted down in step
+    with the clock (1s at 14:26:34Z to 1s at 14:26:55Z), so the resolver was
+    serving one stored copy.
+  - That countdown predicts the copy would expire at 14:26:56Z.
+  - The new answer was first seen at 14:26:58Z, after the predicted expiry,
+    with TTL 1s.
+  - This sequence is consistent with a stale cache entry that expired and was
+    re-fetched. It is strong circumstantial evidence, not proof: a
+    configuration change made at the same moment would look identical from
+    outside. The next steps below can settle it.
+
+Next steps:
+  - To confirm caching: on bind's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask bind's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+13. [LOW] RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example. A  (knot vs member-a)
+------------------------------------------------------------------------------
+knot returned 10.99.0.95 while member-a returned 10.10.0.95, until 14:27:00Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.9ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.6ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:42  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  0.3ms
+  2026-12-15 14:26:45  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:47  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:50  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.4ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:53  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  1.0ms
+  2026-12-15 14:26:55  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  1.8ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:58  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:00  knot      127.0.0.72:53  NOERROR  answer   10.10.0.95 (5)  0.8ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  knot      127.0.0.72:53  NOERROR  answer   10.10.0.95 (2)  0.2ms
+
+How answers and TTLs changed over time:
+  - knot: 10.99.0.95 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0] — TTL fell 3s in 3s
+    (countdown); re-fetched after expiry at 14:26:39Z (TTL reset to 5); TTL
+    fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown); re-fetched after
+    expiry at 14:26:45Z (TTL reset to 5); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:52Z (TTL reset to 5); TTL fell 2s in 3s
+    (countdown); TTL fell 3s in 3s (countdown) ⇒ 10.10.0.95 [14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown)
+  - member-a: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - The TTLs before the change do not follow a clean countdown, so caching can
+    neither be confirmed nor ruled out from these observations.
+
+Next steps:
+  - To confirm caching: on knot's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask knot's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+14. [LOW] RESOLVED_TRANSIENT_DIFFERENCE  pool.corp.example. A  (knot vs resolved)
+------------------------------------------------------------------------------
+knot returned 10.99.0.95 while resolved returned 10.10.0.95, until 14:27:00Z;
+since then both agree.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:26:34  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.9ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.6ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:42  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  0.3ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:45  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.6ms
+  2026-12-15 14:26:47  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  0.4ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (2)  0.4ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (5)  1.0ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  3.9ms
+  2026-12-15 14:26:55  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (3)  1.8ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-15 14:26:58  knot      127.0.0.72:53  NOERROR  answer   10.99.0.95 (0)  0.4ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:00  knot      127.0.0.72:53  NOERROR  answer   10.10.0.95 (5)  0.8ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:27:03  knot      127.0.0.72:53  NOERROR  answer   10.10.0.95 (2)  0.2ms
+
+How answers and TTLs changed over time:
+  - knot: 10.99.0.95 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0] — TTL fell 3s in 3s
+    (countdown); re-fetched after expiry at 14:26:39Z (TTL reset to 5); TTL
+    fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown); re-fetched after
+    expiry at 14:26:45Z (TTL reset to 5); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:52Z (TTL reset to 5); TTL fell 2s in 3s
+    (countdown); TTL fell 3s in 3s (countdown) ⇒ 10.10.0.95 [14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown)
+  - resolved: 10.10.0.95 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - The TTLs before the change do not follow a clean countdown, so caching can
+    neither be confirmed nor ruled out from these observations.
+
+Next steps:
+  - To confirm caching: on knot's resolver, inspect or flush the cache entry
+    for this name and re-probe; a cached answer disappears on flush,
+    configured data does not.
+  - Ask knot's resolver non-recursively (RD=0): a cache hit is answered, a
+    miss is not, without changing the cache.
+  - Record the zone's SOA serial from each resolver and the time of the last
+    zone change; a change shortly before the divergence started supports the
+    cache explanation.
+
+------------------------------------------------------------------------------
+15. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return the same data; adguard serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (1)   1.1ms
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.8ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.9ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.4ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.9ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.6ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.5ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  3.9ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   2.0ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.9ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.7ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.5ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=30, 14:26:40Z ttl=30,
+    14:26:42Z ttl=30, 14:26:45Z ttl=30, 14:26:47Z ttl=30, 14:26:50Z ttl=30,
+    14:26:53Z ttl=30, 14:26:55Z ttl=30, 14:26:58Z ttl=30, 14:27:00Z ttl=30,
+    14:27:03Z ttl=30] — re-fetched after expiry at 14:26:35Z (TTL reset to
+    30); TTL held at 30 for 3s: matches a stale-reply TTL, but a non-caching
+    source publishing TTL 30 looks the same; still served stale at 14:26:42Z
+    (TTL held at 30); still served stale at 14:26:45Z (TTL held at 30); still
+    served stale at 14:26:47Z (TTL held at 30); still served stale at
+    14:26:50Z (TTL held at 30); still served stale at 14:26:53Z (TTL held at
+    30); still served stale at 14:26:55Z (TTL held at 30); still served stale
+    at 14:26:58Z (TTL held at 30); still served stale at 14:27:00Z (TTL held
+    at 30); still served stale at 14:27:03Z (TTL held at 30)
+  - bind: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - Optimistic caching: adguard (127.0.0.71:53) answered with the expired copy
+    (TTL 30) and a fresh copy followed within 10s 17 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on adguard (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+16. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (adguard vs knot)
+------------------------------------------------------------------------------
+Both locations return the same data; adguard serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (1)   1.1ms
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)   0.9ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.8ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)   0.7ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)   0.3ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.4ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)   0.8ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)   0.5ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)   0.2ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)   0.5ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)   0.5ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  3.9ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)   1.8ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.9ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.7ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)   0.8ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)   0.4ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=30, 14:26:40Z ttl=30,
+    14:26:42Z ttl=30, 14:26:45Z ttl=30, 14:26:47Z ttl=30, 14:26:50Z ttl=30,
+    14:26:53Z ttl=30, 14:26:55Z ttl=30, 14:26:58Z ttl=30, 14:27:00Z ttl=30,
+    14:27:03Z ttl=30] — re-fetched after expiry at 14:26:35Z (TTL reset to
+    30); TTL held at 30 for 3s: matches a stale-reply TTL, but a non-caching
+    source publishing TTL 30 looks the same; still served stale at 14:26:42Z
+    (TTL held at 30); still served stale at 14:26:45Z (TTL held at 30); still
+    served stale at 14:26:47Z (TTL held at 30); still served stale at
+    14:26:50Z (TTL held at 30); still served stale at 14:26:53Z (TTL held at
+    30); still served stale at 14:26:55Z (TTL held at 30); still served stale
+    at 14:26:58Z (TTL held at 30); still served stale at 14:27:00Z (TTL held
+    at 30); still served stale at 14:27:03Z (TTL held at 30)
+  - knot: 10.10.0.97 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0, 14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown); re-fetched after expiry
+    at 14:26:39Z (TTL reset to 5); TTL fell 2s in 3s (countdown); TTL fell 3s
+    in 3s (countdown); re-fetched after expiry at 14:26:45Z (TTL reset to 5);
+    TTL fell 3s in 3s (countdown); re-fetched after expiry at 14:26:52Z (TTL
+    reset to 5); TTL fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:58Z (TTL reset to 5); TTL fell 3s in 3s
+    (countdown)
+
+Interpretation:
+  - Optimistic caching: adguard (127.0.0.71:53) answered with the expired copy
+    (TTL 30) and a fresh copy followed within 10s 17 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on adguard (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+17. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (adguard vs member-a)
+------------------------------------------------------------------------------
+Both locations return the same data; adguard serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (1)   1.1ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:26:37  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.8ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.4ms
+  2026-12-15 14:26:40  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.4ms
+  2026-12-15 14:26:42  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.4ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.5ms
+  2026-12-15 14:26:45  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.2ms
+  2026-12-15 14:26:47  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:50  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.4ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.3ms
+  2026-12-15 14:26:53  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:55  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  3.9ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   2.6ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.2ms
+  2026-12-15 14:26:58  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.9ms
+  2026-12-15 14:27:00  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.7ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.4ms
+  2026-12-15 14:27:03  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)   0.5ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=30, 14:26:40Z ttl=30,
+    14:26:42Z ttl=30, 14:26:45Z ttl=30, 14:26:47Z ttl=30, 14:26:50Z ttl=30,
+    14:26:53Z ttl=30, 14:26:55Z ttl=30, 14:26:58Z ttl=30, 14:27:00Z ttl=30,
+    14:27:03Z ttl=30] — re-fetched after expiry at 14:26:35Z (TTL reset to
+    30); TTL held at 30 for 3s: matches a stale-reply TTL, but a non-caching
+    source publishing TTL 30 looks the same; still served stale at 14:26:42Z
+    (TTL held at 30); still served stale at 14:26:45Z (TTL held at 30); still
+    served stale at 14:26:47Z (TTL held at 30); still served stale at
+    14:26:50Z (TTL held at 30); still served stale at 14:26:53Z (TTL held at
+    30); still served stale at 14:26:55Z (TTL held at 30); still served stale
+    at 14:26:58Z (TTL held at 30); still served stale at 14:27:00Z (TTL held
+    at 30); still served stale at 14:27:03Z (TTL held at 30)
+  - member-a: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - Optimistic caching: adguard (127.0.0.71:53) answered with the expired copy
+    (TTL 30) and a fresh copy followed within 10s 17 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on adguard (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+18. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (adguard vs pihole)
+------------------------------------------------------------------------------
+Both locations return the same data; adguard and pihole serves expired copies
+on purpose and refreshes them in the background (optimistic caching). The
+upstream is reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:34  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (1)   1.1ms
+  2026-12-15 14:26:37  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.8ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:40  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:42  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.4ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.4ms
+  2026-12-15 14:26:45  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.2ms
+  2026-12-15 14:26:47  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:50  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:26:53  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:55  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  3.9ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   2.0ms
+  2026-12-15 14:26:58  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.9ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.4ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.3ms
+  2026-12-15 14:27:00  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.7ms
+  2026-12-15 14:27:03  adguard  127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)   0.2ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=30, 14:26:40Z ttl=30,
+    14:26:42Z ttl=30, 14:26:45Z ttl=30, 14:26:47Z ttl=30, 14:26:50Z ttl=30,
+    14:26:53Z ttl=30, 14:26:55Z ttl=30, 14:26:58Z ttl=30, 14:27:00Z ttl=30,
+    14:27:03Z ttl=30] — re-fetched after expiry at 14:26:35Z (TTL reset to
+    30); TTL held at 30 for 3s: matches a stale-reply TTL, but a non-caching
+    source publishing TTL 30 looks the same; still served stale at 14:26:42Z
+    (TTL held at 30); still served stale at 14:26:45Z (TTL held at 30); still
+    served stale at 14:26:47Z (TTL held at 30); still served stale at
+    14:26:50Z (TTL held at 30); still served stale at 14:26:53Z (TTL held at
+    30); still served stale at 14:26:55Z (TTL held at 30); still served stale
+    at 14:26:58Z (TTL held at 30); still served stale at 14:27:00Z (TTL held
+    at 30); still served stale at 14:27:03Z (TTL held at 30)
+  - pihole: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Optimistic caching: adguard (127.0.0.71:53) answered with the expired copy
+    (TTL 30) and a fresh copy followed within 10s 17 time(s); pihole
+    (127.0.0.70:53) answered with the expired copy (TTL 0) and a fresh copy
+    followed within 10s 23 time(s). A resolver that cannot reach its upstream
+    keeps the stale TTL; one that gets a fresh TTL a moment later has
+    refreshed. Measured in the dnsrel resolvers lab with a healthy upstream:
+    AdGuard Home v0.107.80 with cache_optimistic (TTL 30) and Pi-hole FTL v6.9
+    with its default dns.cache.optimizer (TTL 0) do exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on adguard and pihole (AdGuard Home:
+    dns.cache_optimistic false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+19. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (adguard vs resolved)
+------------------------------------------------------------------------------
+Both locations return the same data; adguard serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   1.4ms
+  2026-12-15 14:26:34  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (1)   1.1ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:37  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.8ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.4ms
+  2026-12-15 14:26:40  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.9ms
+  2026-12-15 14:26:42  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.4ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:26:45  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.9ms
+  2026-12-15 14:26:47  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.6ms
+  2026-12-15 14:26:50  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:26:53  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.3ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   3.9ms
+  2026-12-15 14:26:55  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  3.9ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.8ms
+  2026-12-15 14:26:58  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.9ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.6ms
+  2026-12-15 14:27:00  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.7ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)   0.7ms
+  2026-12-15 14:27:03  adguard   127.0.0.71:53  NOERROR  answer   10.10.0.97 (30)  0.6ms
+
+How answers and TTLs changed over time:
+  - adguard: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=30, 14:26:40Z ttl=30,
+    14:26:42Z ttl=30, 14:26:45Z ttl=30, 14:26:47Z ttl=30, 14:26:50Z ttl=30,
+    14:26:53Z ttl=30, 14:26:55Z ttl=30, 14:26:58Z ttl=30, 14:27:00Z ttl=30,
+    14:27:03Z ttl=30] — re-fetched after expiry at 14:26:35Z (TTL reset to
+    30); TTL held at 30 for 3s: matches a stale-reply TTL, but a non-caching
+    source publishing TTL 30 looks the same; still served stale at 14:26:42Z
+    (TTL held at 30); still served stale at 14:26:45Z (TTL held at 30); still
+    served stale at 14:26:47Z (TTL held at 30); still served stale at
+    14:26:50Z (TTL held at 30); still served stale at 14:26:53Z (TTL held at
+    30); still served stale at 14:26:55Z (TTL held at 30); still served stale
+    at 14:26:58Z (TTL held at 30); still served stale at 14:27:00Z (TTL held
+    at 30); still served stale at 14:27:03Z (TTL held at 30)
+  - resolved: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - Optimistic caching: adguard (127.0.0.71:53) answered with the expired copy
+    (TTL 30) and a fresh copy followed within 10s 17 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on adguard (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+20. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (bind vs pihole)
+------------------------------------------------------------------------------
+Both locations return the same data; pihole serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  2.0ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  2.0ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+
+How answers and TTLs changed over time:
+  - bind: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+  - pihole: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Optimistic caching: pihole (127.0.0.70:53) answered with the expired copy
+    (TTL 0) and a fresh copy followed within 10s 23 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on pihole (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+21. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (knot vs pihole)
+------------------------------------------------------------------------------
+Both locations return the same data; pihole serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.9ms
+  2026-12-15 14:26:37  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.7ms
+  2026-12-15 14:26:40  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.3ms
+  2026-12-15 14:26:42  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  0.8ms
+  2026-12-15 14:26:45  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.5ms
+  2026-12-15 14:26:47  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.2ms
+  2026-12-15 14:26:50  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.5ms
+  2026-12-15 14:26:53  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.5ms
+  2026-12-15 14:26:55  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  2.0ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  1.8ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:58  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:27:00  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.8ms
+  2026-12-15 14:27:03  pihole   127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.4ms
+
+How answers and TTLs changed over time:
+  - knot: 10.10.0.97 [14:26:34Z ttl=5, 14:26:37Z ttl=2, 14:26:40Z ttl=5,
+    14:26:42Z ttl=3, 14:26:45Z ttl=0, 14:26:47Z ttl=5, 14:26:50Z ttl=2,
+    14:26:53Z ttl=5, 14:26:55Z ttl=3, 14:26:58Z ttl=0, 14:27:00Z ttl=5,
+    14:27:03Z ttl=2] — TTL fell 3s in 3s (countdown); re-fetched after expiry
+    at 14:26:39Z (TTL reset to 5); TTL fell 2s in 3s (countdown); TTL fell 3s
+    in 3s (countdown); re-fetched after expiry at 14:26:45Z (TTL reset to 5);
+    TTL fell 3s in 3s (countdown); re-fetched after expiry at 14:26:52Z (TTL
+    reset to 5); TTL fell 2s in 3s (countdown); TTL fell 3s in 3s (countdown);
+    re-fetched after expiry at 14:26:58Z (TTL reset to 5); TTL fell 3s in 3s
+    (countdown)
+  - pihole: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Optimistic caching: pihole (127.0.0.70:53) answered with the expired copy
+    (TTL 0) and a fresh copy followed within 10s 23 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on pihole (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+22. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (member-a vs pihole)
+------------------------------------------------------------------------------
+Both locations return the same data; pihole serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:42  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:45  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:47  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:26:50  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-15 14:26:53  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  2.6ms
+  2026-12-15 14:26:55  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  2.0ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:58  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:27:00  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+
+How answers and TTLs changed over time:
+  - member-a: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+  - pihole: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+
+Interpretation:
+  - Optimistic caching: pihole (127.0.0.70:53) answered with the expired copy
+    (TTL 0) and a fresh copy followed within 10s 23 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on pihole (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+23. [INFO] OPTIMISTIC_CACHE  same.corp.example. A  (pihole vs resolved)
+------------------------------------------------------------------------------
+Both locations return the same data; pihole serves expired copies on purpose
+and refreshes them in the background (optimistic caching). The upstream is
+reachable.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  1.4ms
+  2026-12-15 14:26:34  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:42  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:45  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:47  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:53  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  3.9ms
+  2026-12-15 14:26:55  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  2.0ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:58  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.4ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:27:00  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:27:03  pihole    127.0.0.70:53  NOERROR  answer   10.10.0.97 (0)  0.2ms
+
+How answers and TTLs changed over time:
+  - pihole: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=0, 14:26:40Z ttl=0,
+    14:26:42Z ttl=0, 14:26:45Z ttl=0, 14:26:47Z ttl=0, 14:26:50Z ttl=0,
+    14:26:53Z ttl=0, 14:26:55Z ttl=0, 14:26:58Z ttl=0, 14:27:00Z ttl=0,
+    14:27:03Z ttl=0] — TTL fell 1s in 3s (countdown); served after expiry at
+    14:26:37Z with TTL 0 at 14:26:40Z (stale-serving signature); still served
+    stale at 14:26:42Z (TTL held at 0); still served stale at 14:26:45Z (TTL
+    held at 0); still served stale at 14:26:47Z (TTL held at 0); still served
+    stale at 14:26:50Z (TTL held at 0); still served stale at 14:26:53Z (TTL
+    held at 0); still served stale at 14:26:55Z (TTL held at 0); still served
+    stale at 14:26:58Z (TTL held at 0); still served stale at 14:27:00Z (TTL
+    held at 0); still served stale at 14:27:03Z (TTL held at 0)
+  - resolved: 10.10.0.97 [14:26:34Z ttl=1, 14:26:37Z ttl=1, 14:26:40Z ttl=1,
+    14:26:42Z ttl=1, 14:26:45Z ttl=1, 14:26:47Z ttl=1, 14:26:50Z ttl=1,
+    14:26:53Z ttl=1, 14:26:55Z ttl=1, 14:26:58Z ttl=1, 14:27:00Z ttl=1,
+    14:27:03Z ttl=1] — re-fetched after expiry at 14:26:35Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:38Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:41Z (TTL reset to 1); re-fetched after expiry at 14:26:43Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:46Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:48Z (TTL reset to 1); re-fetched after
+    expiry at 14:26:51Z (TTL reset to 1); re-fetched after expiry at 14:26:54Z
+    (TTL reset to 1); re-fetched after expiry at 14:26:56Z (TTL reset to 1);
+    re-fetched after expiry at 14:26:59Z (TTL reset to 1); re-fetched after
+    expiry at 14:27:01Z (TTL reset to 1)
+
+Interpretation:
+  - Optimistic caching: pihole (127.0.0.70:53) answered with the expired copy
+    (TTL 0) and a fresh copy followed within 10s 23 time(s). A resolver that
+    cannot reach its upstream keeps the stale TTL; one that gets a fresh TTL a
+    moment later has refreshed. Measured in the dnsrel resolvers lab with a
+    healthy upstream: AdGuard Home v0.107.80 with cache_optimistic (TTL 30)
+    and Pi-hole FTL v6.9 with its default dns.cache.optimizer (TTL 0) do
+    exactly this.
+  - Effect: after a record changes, the first client to ask once the old copy
+    has expired still gets the old answer; the next one gets the new answer.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Nothing is broken. If changes must be seen on the very first query, turn
+    optimistic caching off on pihole (AdGuard Home: dns.cache_optimistic
+    false; Pi-hole: dns.cache.optimizer 0).
+
+------------------------------------------------------------------------------
+24. [OK] MATCH  pool.corp.example. A  (member-a vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.95.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.6ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.3ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.8ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.4ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  3.9ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.9ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.7ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.2ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.95 (1)  1.1ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.95 (1)  0.5ms
+
+------------------------------------------------------------------------------
+25. [OK] MATCH  same.corp.example. A  (bind vs knot)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.9ms
+  2026-12-15 14:26:34  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.7ms
+  2026-12-15 14:26:37  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:40  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.3ms
+  2026-12-15 14:26:40  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:42  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:42  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  0.8ms
+  2026-12-15 14:26:45  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.5ms
+  2026-12-15 14:26:45  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:47  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.2ms
+  2026-12-15 14:26:47  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.5ms
+  2026-12-15 14:26:50  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:53  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.5ms
+  2026-12-15 14:26:53  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:55  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  1.8ms
+  2026-12-15 14:26:55  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  2.0ms
+  2026-12-15 14:26:58  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:26:58  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:27:00  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.8ms
+  2026-12-15 14:27:00  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  knot     127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.4ms
+  2026-12-15 14:27:03  bind     127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+
+------------------------------------------------------------------------------
+26. [OK] MATCH  same.corp.example. A  (bind vs member-a)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:42  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:45  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:47  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-15 14:26:53  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  2.6ms
+  2026-12-15 14:26:55  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  2.0ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:58  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:27:00  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+
+------------------------------------------------------------------------------
+27. [OK] MATCH  same.corp.example. A  (bind vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  1.4ms
+  2026-12-15 14:26:34  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:42  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:45  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:47  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:53  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  3.9ms
+  2026-12-15 14:26:55  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  2.0ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:58  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:27:00  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:27:03  bind      127.0.0.73:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+
+------------------------------------------------------------------------------
+28. [OK] MATCH  same.corp.example. A  (knot vs member-a)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.9ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.7ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.3ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:42  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  0.8ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:45  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.5ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:47  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.2ms
+  2026-12-15 14:26:50  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.5ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-15 14:26:53  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.5ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  2.6ms
+  2026-12-15 14:26:55  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  1.8ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:58  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:27:00  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.8ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:27:03  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.4ms
+
+------------------------------------------------------------------------------
+29. [OK] MATCH  same.corp.example. A  (knot vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  1.4ms
+  2026-12-15 14:26:34  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.9ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.7ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.3ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:42  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  0.8ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:45  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.5ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:47  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.2ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.5ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:53  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.5ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  3.9ms
+  2026-12-15 14:26:55  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (3)  1.8ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:58  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (0)  0.3ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:27:00  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (5)  0.8ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:27:03  knot      127.0.0.72:53  NOERROR  answer   10.10.0.97 (2)  0.4ms
+
+------------------------------------------------------------------------------
+30. [OK] MATCH  same.corp.example. A  (member-a vs resolved)
+------------------------------------------------------------------------------
+Both locations return 10.10.0.97.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-15 14:26:34  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  1.4ms
+  2026-12-15 14:26:34  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:37  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:37  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:40  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:40  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:42  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:42  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:45  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:45  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+  2026-12-15 14:26:47  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.9ms
+  2026-12-15 14:26:47  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:26:50  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:26:50  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:26:53  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:26:53  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.3ms
+  2026-12-15 14:26:55  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  3.9ms
+  2026-12-15 14:26:55  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  2.6ms
+  2026-12-15 14:26:58  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.8ms
+  2026-12-15 14:26:58  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.2ms
+  2026-12-15 14:27:00  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.6ms
+  2026-12-15 14:27:00  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.4ms
+  2026-12-15 14:27:03  resolved  127.0.0.53:53  NOERROR  answer   10.10.0.97 (1)  0.7ms
+  2026-12-15 14:27:03  member-a  127.0.0.42:53  NOERROR  answer   10.10.0.97 (1)  0.5ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================
