@@ -15,7 +15,8 @@ the command are called `dnsrel`.
 
 - **Made for people who don't know DNS.** One green, amber or red answer, in English or Arabic. Expert details are one click away.
 - **Careful with its verdicts.** A timeout is never read as "the name does not exist", normal address differences of big sites are not alarms, and an old cached answer is not called a wrong setting.
-- **Private.** It runs on your computer, needs no account and no installation, and sends nothing except the DNS questions, to the servers you pick.
+- **Private.** It runs on your computer, needs no account and no installation, and sends DNS questions only to the servers you pick. When they give different addresses for a website, it also connects to those addresses to see whether they are really that site; it opens no page.
+- **Checks for tampering.** It also asks one server over encrypted DNS, whose answers nobody can change on the way, and says so when every ordinary server gives something else.
 - **More for experts.** The command line does scripted checks, live monitoring with Prometheus metrics, webhook alerts and remote agents.
 
 ## Quick start
@@ -57,10 +58,11 @@ These pictures were taken with simulated DNS servers, so the addresses are not r
 | Label | Means |
 |---|---|
 | NXDOMAIN_REWRITING | A server gives an address for names that do not exist (often an ads page). |
-| MISSING_NAME_NO_ANSWER | A server answers real names but never says "not found" for names that do not exist: it stays silent (apps wait for the full timeout) or replies with an error. |
+| MISSING_NAME_NO_ANSWER | A server answers real names but never says "not found" for names that do not exist: it stays silent or takes seconds (apps wait for the full timeout), or replies with an error. |
 | DNSSEC_FAILURE_LIKELY | A server refuses a name because its DNSSEC signatures do not check out. |
 | UNEXPECTED_DIFFERENCE | Two servers give different addresses and nothing explains why. |
 | OUTCOME_DIFFERENCE | One server says "does not exist" (or SERVFAIL) while the other answers. |
+| BLOCKED_NAME | A server answers with a dead-end address (0.0.0.0), as ad blockers and filters do on purpose. |
 | CNAME_ORDER_RISK | Same data, but in an order that breaks some programs (glibc). |
 | INCONCLUSIVE | A server did not answer; it says how long it waited and how often it tried. |
 | SERVING_STALE, RESOLVED_STALE_CACHE_LIKELY, INTERMITTENT_DIFFERENCE, EDNS_DROPPED | Caching and flaky-path problems, explained with the TTL timeline. |
@@ -95,12 +97,12 @@ retry failed). All 6 are fixed, each with a regression test.
 ## Honest limitations
 
 - It sees only the places you run it from. It does not check a zone's own setup (delegation, glue) the way Zonemaster does, and its DNSSEC check is a hint (SERVFAIL that goes away with CD=1), not a full validation like DNSViz.
-- UDP and TCP only: no DNS over TLS, HTTPS or QUIC yet. With UDP completely blocked and TCP open, it reports a timeout and does not switch to TCP (like dig and kdig).
+- Encrypted DNS means DNS over HTTPS only: no DNS over TLS or QUIC. Networks that block it get a note, and then changed answers cannot be detected. With UDP completely blocked and TCP open, it reports a timeout and does not switch to TCP (like dig and kdig).
 - The page checks IPv4 addresses (A records). The command line can ask for other types.
-- Big sites that are not in the built-in list may show "different addresses" between two public servers; the advice says this is often normal.
+- Different addresses for a website are settled by its security certificate (port 443). A site without HTTPS, or any site on a network that opens secure connections, cannot be settled that way and shows as "worth a look". The command line does not make this check.
 - The missing-name check asks one random `.com` name per server per round; on a network that blocks the public internet that name cannot be judged.
 - Windows' per-name DNS rules (NRPT, used by Tailscale and some other VPNs) are not read, so names that only those rules can find are not checked.
-- v0.9.0-rc1 was checked on one Windows laptop, with a VPN on and off. The new page has been tested in Chromium on Linux, not yet on Windows. macOS has not been tested.
+- The page, encrypted DNS and the verdicts of v0.9.0-rc3 were checked on one Windows laptop, except for the last small fixes (slow "not found" while the question is repeated, and two servers that block the same name), which were tested on Linux only. macOS and company networks have not been tested.
 - The test against public resolvers on 100 popular sites, and the one with real kernel packet loss, have not been run.
 
 How it compares with dig, kdig, DNSDiag, DNSViz, Zonemaster, dnsperf, respdiff,
@@ -126,7 +128,7 @@ RIPE Atlas tools, blackbox_exporter, GRC DNS Benchmark and PRTG:
 | `cmd/dnsrel/` | The program: command line (`gui`, `check`, `probe`, `compare`, `serve`, `agent`, `demo`, `selftest`, ...) |
 | `internal/gui/` | The browser page: set-up, live progress, results in English and Arabic (`i18n.js`, `arabic.go`), practice check (`practice.go`) |
 | `internal/brand/` | The product name and the shared look of the report pages. Change the name here |
-| `internal/probe/` | Sends DNS questions, checks replies strictly, records each observation; finds this computer's DNS servers and router |
+| `internal/probe/` | Sends DNS questions (plain and over HTTPS), checks replies strictly, checks whether an address is really a website, records each observation; finds this computer's DNS servers and router |
 | `internal/compare/` | Compares observations and decides each label; text, Markdown, HTML and JSON reports |
 | `internal/policy/` | Policy file: intended differences (split horizon), CDN names, tolerances |
 | `internal/recheck/` | Query rounds, re-asks of disagreeing names, the missing-name check |

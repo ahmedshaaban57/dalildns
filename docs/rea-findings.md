@@ -215,6 +215,36 @@ Each product ran with its defaults plus: per-domain forwarding (`stale.` and `po
 ### F15 seen again
 AdGuard Home's default `load_balance` switched between the disagreeing pool members (10 switches in 48 answers); BIND and Knot switched 1-3 times per run; Pi-hole and resolved stayed on one. dnsrel's flapping check (F15) caught AdGuard; the flapping note now names the measured products (`TestREA_F15b_AdGuardLoadBalanceFlaps`).
 
+### Verdicts lab (2026-12-23): F20-F22
+`lab/verdicts-lab.sh` (`docs/evidence/verdicts-run/`, REA results in `docs/evidence/rea-verdicts/`, script `tools/rea_analyze_verdicts.py`), loopback only. It checks the verdicts that are new in v0.9.0-rc3 (blocked name, slow "not found", encrypted DNS) against what real DNS software sends. The upstream answers real names at once and says NXDOMAIN after 3 s.
+
+| Product | Version | License | How obtained | REA identity call |
+|---|---|---|---|---|
+| dnsmasq | 2.91 (Ubuntu `2.91-0ubuntu0.24.04.2`) | GPL-2.0/3.0 | apt | `inspect_elf_notes` ev_379b48cd… |
+| Blocky | 0.38.0 | Apache-2.0 | GitHub release, SHA-256 checked | `inspect_go_binary` ev_2b1281c9…: go1.27.1, `vcs.revision=b8176d2c…` |
+| AdGuard Home | v0.107.80 | GPL-3.0 | official image (`tools/fetch_oci.py`) | `inspect_go_binary` ev_8fdf2e6a… |
+| Unbound | 1.19.2 | BSD-3-Clause | apt | `inspect_elf_notes` ev_3c34010d… |
+| BIND 9 | 9.18.39 (Ubuntu `9.18.39-0ubuntu0.24.04.9`) | MPL-2.0 | apt | `inspect_elf_notes` ev_fd126d70… |
+
+### F20. A blocked name: 0.0.0.0 with five different TTLs, or NXDOMAIN
+- **REA:** `inspect_packet_capture` (ev_eb1eb95b…). dnsmasq, Blocky, AdGuard Home and Unbound (`always_null`) answer `0.0.0.0` for A and `::` for AAAA, with TTL 0, 21600, 10 and 3600. BIND's response policy zone (`CNAME .`) answers NXDOMAIN.
+- **Gaps found in dnsrel** (`plain-report-before-fix.txt`): when two servers blocked a name and one of them was dnsmasq, its TTL 0 was read as SERVING_STALE ("serves answers past their expiry"). A server that blocks with 0.0.0.0 next to one that blocks with NXDOMAIN was OUTCOME_DIFFERENCE, MEDIUM.
+- **Decision:** a dead-end answer is never stale, and a dead-end answer next to "does not exist" is BLOCKED_NAME. NXDOMAIN next to a public address stays OUTCOME_DIFFERENCE, because it can also be a missing record; the text now names a filter as a possible reason.
+- **Tests:** `TestREA_F20_BlockedNameByProduct`, `TestBlockedNameIsNotStale`. **Pass.**
+
+### F21. A slow "not found" looks fine when the server answers the repeated question too
+- **REA:** `inspect_packet_capture` (ev_6976c39a…), dnsrel asking at 0 s and again at 2 s. dnsmasq, AdGuard Home and (in one of two rounds) Unbound answered at 3.0 s, while the second try was waiting. BIND answered NXDOMAIN after 8.2 s. Blocky answered SERVFAIL 6.0 s after each question. In the other round Unbound sent no reply at all.
+- **Gap found in dnsrel:** dnsmasq and AdGuard Home were "missing-name check: OK" although a client waits 3 s. Only a server that lets both tries time out was called slow.
+- **Decision:** "not found" that arrives during a later try, at least 0.5 s into it, counts as slow. A quick reply to the second try still means a lost packet.
+- **Tests:** `TestREA_F21_SlowNotFoundByProduct`, `TestSlowNotFoundDuringLaterTry`. **Pass.**
+- **Limits:** dnsrel stops after 6 s, so BIND's 8.2 s and Blocky's late SERVFAIL are both reported as no answer.
+
+### F22. DNS over HTTPS against BIND and Unbound
+- **REA:** `inspect_packet_capture` (ev_d8f9b157…, ev_df4c5b42…). BIND's session keys are stored in the capture, so its HTTPS is readable: `POST /dns-query`, `application/dns-message`, HTTP/2, DNS id 0 (RFC 8484 section 4.1), status 200 with the right address. For Unbound REA sees only the TLS handshake (it has no key log); dnsrel's own report shows its answers.
+- **Gap found in dnsrel:** a timeout over HTTPS was described as "over UDP". Fixed.
+- **Tests:** `TestREA_F22_DoHRequest`, `TestNoReplyTextNamesHTTPS`. **Pass.**
+- **Limits:** a lab certificate and loopback. Public encrypted DNS was checked on a Windows laptop, not with REA. The website certificate check (`probe.CheckSite`) has no REA evidence.
+
 ## Limits of this evidence
 - One lab run on loopback with short TTLs (10–30 s). Rotation counts and stale timing depend on timing, so re-running the lab gives different numbers. The acceptance tests compare the two channels on the same committed run.
 - Unbound and CoreDNS ran with the settings in `lab/`. Other settings (for example `serve-expired-client-timeout`, `prefetch`, `cache-min-ttl`) change what you'd see.

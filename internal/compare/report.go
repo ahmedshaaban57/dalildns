@@ -224,7 +224,7 @@ func ReadingGuide(r Report) []string {
 		out = append(out, "NXDOMAIN_REWRITING (HIGH) = a DNS server answered a made-up name that cannot exist with a real address instead of 'not found'. Providers and routers do this to show ads or a search page; programs that expect 'not found' get a wrong address.")
 	}
 	if n := classCount(r, ClassMissingNoAnswer); n > 0 {
-		out = append(out, "MISSING_NAME_NO_ANSWER (MEDIUM) = a DNS server answers real names but never says 'not found' for names that do not exist. It stays silent, so apps wait for the full timeout, or it replies with an error, so apps see a DNS failure instead of a mistyped or blocked name. The finding says which.")
+		out = append(out, "MISSING_NAME_NO_ANSWER (MEDIUM) = a DNS server answers real names but never says 'not found' for names that do not exist. It stays silent or takes seconds, so apps wait for the full timeout, or it replies with an error, so apps see a DNS failure instead of a mistyped or blocked name. The finding says which.")
 	}
 	for _, f := range r.Findings {
 		if f.Class == ClassOutcome || f.Class == ClassDNSSECFailure || f.Class == ClassInconclusive {
@@ -243,6 +243,9 @@ func ReadingGuide(r Report) []string {
 	}
 	if n := classCount(r, ClassDNSSECFailure); n > 0 {
 		out = append(out, "DNSSEC_FAILURE_LIKELY (HIGH) = one DNS server refused to answer (SERVFAIL) but answered when asked to skip the DNSSEC signature check. Either the domain's DNSSEC is broken, or something on the path tampers with answers.")
+	}
+	if n := classCount(r, ClassBlocked); n > 0 {
+		out = append(out, "BLOCKED_NAME = one DNS server answers with a dead-end address such as 0.0.0.0. Ad blockers and filters do that on purpose.")
 	}
 	if cdn > 0 {
 		out = append(out, "CDN_DIFFERENCE (OK) = big sites are served from many places, so two DNS servers often give different addresses for the same site. When every address is a public one that is normal, not a fault.")

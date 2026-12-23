@@ -17,6 +17,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os/exec"
 	"regexp"
 	"runtime"
@@ -66,6 +67,11 @@ type App struct {
 	Resolvers func() ([]probe.Candidate, error)
 	Gateways  func() ([]probe.Gateway, error)
 
+	// CheckSite asks an address to prove that it is a website; see checkSites.
+	CheckSite func(ctx context.Context, name, addr string) probe.SiteCheck
+	// HTTP is used for encrypted DNS; nil means the default client.
+	HTTP *http.Client
+
 	Ctx   context.Context
 	token string
 
@@ -83,6 +89,9 @@ func New(ctx context.Context) *App {
 		Interval: 5 * time.Second, Timeout: 2 * time.Second, Tries: 2, Recheck: 3,
 		RecheckGap: 200 * time.Millisecond, NXZone: "com",
 		Resolvers: probe.SystemResolvers, Gateways: probe.SystemGateways,
+		CheckSite: func(ctx context.Context, name, addr string) probe.SiteCheck {
+			return probe.CheckSite(ctx, name, addr, siteTimeout, nil)
+		},
 		Ctx: ctx, token: hex.EncodeToString(b), jobs: map[string]*job{},
 	}
 	var y strings.Builder
@@ -171,6 +180,9 @@ type Setup struct {
 }
 
 func shortAddr(a string) string {
+	if u, err := url.Parse(a); err == nil && probe.IsDoH(a) {
+		return u.Host
+	}
 	if ap, err := netip.ParseAddrPort(a); err == nil && ap.Port() == 53 {
 		return ap.Addr().String()
 	}
@@ -182,10 +194,14 @@ func (a *App) setup() Setup {
 	seen := map[string]bool{}
 	add := func(id, label, addr, kind string, def bool) {
 		s.Servers = append(s.Servers, SetupServer{ID: id, Label: label, Addr: addr, Kind: kind})
-		if def && !seen[shortAddr(addr)] {
+		key := shortAddr(addr)
+		if probe.IsDoH(addr) {
+			key = addr // the same machine over HTTPS is another way in
+		}
+		if def && !seen[key] {
 			s.Default = append(s.Default, id)
 		}
-		seen[shortAddr(addr)] = true
+		seen[key] = true
 	}
 	if cs, err := a.Resolvers(); err != nil {
 		s.NoteKeys = append(s.NoteKeys, "no-system")
@@ -203,6 +219,7 @@ func (a *App) setup() Setup {
 	}
 	add("cloudflare", "Cloudflare (1.1.1.1)", "1.1.1.1:53", "cloudflare", true)
 	add("google", "Google (8.8.8.8)", "8.8.8.8:53", "google", len(s.Default) < 2)
+	add("doh", "Cloudflare encrypted (1.1.1.1)", "https://1.1.1.1/dns-query", "doh", true)
 	return s
 }
 
@@ -237,9 +254,16 @@ type inputError struct{ Key, Value, Msg string }
 
 func (e *inputError) Error() string { return e.Msg }
 
-// normAddr checks an IP with optional port and returns host:port.
+// normAddr checks an IP with optional port and returns host:port. An https://
+// address (encrypted DNS) is kept as it is.
 func normAddr(s string) (string, error) {
 	s = strings.TrimSpace(s)
+	if probe.IsDoH(s) {
+		if err := probe.CheckDoH(s); err != nil {
+			return "", &inputError{"eAddr", s, err.Error()}
+		}
+		return s, nil
+	}
 	ap, err := netip.ParseAddrPort(s)
 	if err != nil {
 		var ad netip.Addr
@@ -305,7 +329,7 @@ func (req CheckRequest) Validate() (CheckRequest, error) {
 
 func knownKind(k string) string {
 	switch k {
-	case "system", "router", "cloudflare", "google", "custom":
+	case "system", "router", "cloudflare", "google", "doh", "custom":
 		return k
 	}
 	return ""
@@ -421,7 +445,7 @@ type runOptions struct {
 func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 	var probers []probe.Prober
 	for _, s := range req.Servers {
-		probers = append(probers, probe.Prober{Vantage: s.Label, Resolver: s.Addr, Timeout: o.timeout, Tries: o.tries, CDRetry: true})
+		probers = append(probers, probe.Prober{Vantage: s.Label, Resolver: s.Addr, Timeout: o.timeout, Tries: o.tries, CDRetry: true, HTTP: a.HTTP})
 	}
 	var queries []sim.Query
 	for _, n := range req.Names {
@@ -448,7 +472,15 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 			return
 		}
 	}
-	rep := compare.Run(obs, a.cdn)
+	var opt compare.Options
+	if !j.Practice {
+		opt.Sites = a.checkSites(ctx, obs)
+	}
+	if ctx.Err() != nil {
+		a.set(j, func() { j.State, j.Error = "failed", "Stopped." })
+		return
+	}
+	rep := compare.RunWith(obs, a.cdn, opt)
 	rep.Intro = []string{o.intro}
 	v := Summarize(rep, req.Servers)
 	rows := buildRows(obs, req)

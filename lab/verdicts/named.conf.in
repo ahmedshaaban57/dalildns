@@ -1,0 +1,17 @@
+// BIND 9.18 for lab/verdicts-lab.sh (127.0.0.85): DNS and DNS over HTTPS, one
+// name blocked by a response policy zone with "CNAME ." (NXDOMAIN).
+tls lab { key-file "@WORK@/key.pem"; cert-file "@WORK@/cert.pem"; };
+options {
+  directory "@WORK@/bind";
+  pid-file "@WORK@/bind/named.pid";
+  session-keyfile "@WORK@/bind/session.key";
+  listen-on port 53 { 127.0.0.85; };
+  listen-on port 443 tls lab http default { 127.0.0.85; };
+  listen-on-v6 { none; };
+  recursion yes; allow-query { any; };
+  dnssec-validation no;
+  forward only; forwarders { 127.0.0.44; };
+  response-policy { zone "rpz.lab"; } qname-wait-recurse no;
+};
+controls { };
+zone "rpz.lab" { type primary; file "rpz.zone"; };

@@ -39,6 +39,8 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 			switch {
 			case o.Outcome == probe.OutcomeAnswer && len(probe.Addresses(o.Answers)) > 0:
 				rewritten = append(rewritten, o)
+			case slowNotFound(o) > 0:
+				failed = append(failed, o)
 			case o.Outcome == probe.OutcomeNXDomain || o.Outcome == probe.OutcomeNoData:
 				correct = append(correct, o)
 			case o.Outcome == probe.OutcomeRefused:
@@ -87,8 +89,20 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 					why = noReplyText(o)
 				}
 			}
+			ms := slowestLate(failed)
+			if ms > 0 {
+				label = "SLOW"
+				how = fmt.Sprintf("needs about %.1f seconds to say that a name does not exist", ms/1000)
+				impact = "Apps usually give up before that, so a mistyped or blocked name feels like a hang."
+				meaning = "With a longer wait the resolver did answer 'not found', so it is slow with missing names, not silent."
+				issue = "is very slow for names that do not exist"
+			}
 			status[v] = fmt.Sprintf("%s for missing names (%d of %d tests failed)", label, len(failed), judged)
 			f.Summary = fmt.Sprintf("%s answers real names but %s (%s; %d of %d tests failed: %s). %s", v, how, why, len(failed), judged, failureBreakdown(failed), impact)
+			if ms > 0 {
+				status[v] = fmt.Sprintf("%s for missing names (%d of %d tests needed a longer wait)", label, len(failed), judged)
+				f.Summary = fmt.Sprintf("%s answers real names but %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, len(failed), judged, impact)
+			}
 			f.Interpretation = []string{
 				fmt.Sprintf("%s's resolver answered %d of its %d ordinary queries, so it is reachable and working for names that exist.", v, answeredNormal, len(normal[v])),
 				meaning,
@@ -96,6 +110,9 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 			f.NextSteps = []string{
 				"Ask the resolver for a made-up name with dig and look for NXDOMAIN; try the router's upstream DNS directly to see whether the fault is the router or the upstream.",
 				"Update the router firmware or point clients at a different DNS server.",
+			}
+			if ms > 0 {
+				f.NextSteps[0] = "Time a made-up name with dig and a wait of 10 seconds; ask the router's upstream DNS directly to see whether the delay comes from the router or the upstream."
 			}
 			f.Causes = []Cause{{Vantage: v, Issue: issue}}
 			fs = append(fs, f)
@@ -116,7 +133,7 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 // that got a reply which is not a usable answer (SERVFAIL, an error, ...).
 func splitFailures(failed []probe.Result) (silent, replied int) {
 	for _, o := range failed {
-		if o.Outcome == probe.OutcomeTimeout {
+		if o.Outcome == probe.OutcomeTimeout || slowNotFound(o) > 0 {
 			silent++
 		} else {
 			replied++
@@ -125,15 +142,52 @@ func splitFailures(failed []probe.Result) (silent, replied int) {
 	return
 }
 
+// slowNotFound is how long, in ms, a server took to say that a made-up name does
+// not exist when that was longer than one try waits; 0 when it was in time or
+// never did. Many forwarders (dnsmasq, AdGuard Home, Unbound) answer the repeated
+// question together with the first one, so the answer arrives during a later try.
+func slowNotFound(o probe.Result) float64 {
+	if o.LateMS > 0 {
+		return o.LateMS
+	}
+	if o.Outcome != probe.OutcomeNXDomain && o.Outcome != probe.OutcomeNoData || o.Tries < 2 || o.EDNSFallback {
+		return 0
+	}
+	// A quick reply to the later try means that the first packet was lost.
+	if o.LatencyMS-float64((o.Tries-1)*o.TimeoutMS) < 500 {
+		return 0
+	}
+	return o.LatencyMS
+}
+
+// slowestLate is the longest slowNotFound of the failed tests; 0 unless all of
+// them were answered in the end.
+func slowestLate(failed []probe.Result) (ms float64) {
+	for _, o := range failed {
+		late := slowNotFound(o)
+		if late == 0 {
+			return 0
+		}
+		ms = max(ms, late)
+	}
+	return ms
+}
+
+// MissingNameDelay is slowestLate for a MISSING_NAME_NO_ANSWER finding.
+func MissingNameDelay(f Finding) float64 { return slowestLate(failedMissing(f)) }
+
 // MissingNameFailures is splitFailures for a MISSING_NAME_NO_ANSWER finding.
 func MissingNameFailures(f Finding) (silent, replied int) {
-	var failed []probe.Result
+	return splitFailures(failedMissing(f))
+}
+
+func failedMissing(f Finding) (failed []probe.Result) {
 	for _, o := range f.Evidence {
-		if !usable(o) && o.Outcome != probe.OutcomeRefused {
+		if (!usable(o) || slowNotFound(o) > 0) && o.Outcome != probe.OutcomeRefused {
 			failed = append(failed, o)
 		}
 	}
-	return splitFailures(failed)
+	return failed
 }
 
 // missingWords describes the failure: only silence makes apps wait for the
@@ -176,10 +230,12 @@ func missingDisplayName(qname string) string {
 func failureBreakdown(rs []probe.Result) string {
 	n := map[string]int{}
 	for _, o := range rs {
-		switch o.Outcome {
-		case probe.OutcomeTimeout:
+		switch {
+		case slowNotFound(o) > 0:
+			n["'not found' after a long wait"]++
+		case o.Outcome == probe.OutcomeTimeout:
 			n["no reply"]++
-		case probe.OutcomeServFail:
+		case o.Outcome == probe.OutcomeServFail:
 			n["SERVFAIL"]++
 		default:
 			n[string(o.Outcome)]++

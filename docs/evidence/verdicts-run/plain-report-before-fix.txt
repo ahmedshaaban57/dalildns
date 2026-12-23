@@ -1,0 +1,1194 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+WHAT THIS MEANS (plain English)
+  - This report compares what each location's DNS server answered for the same
+    names at the same times. DNS is the service that turns a name such as
+    git.corp.example into an address.
+  - Severity: HIGH = people at one location probably reach the wrong server or
+    none; MEDIUM = worth checking; LOW and INFO = minor or explained; OK = the
+    locations agree, or differ in a way the policy file says is intended.
+  - MISSING_NAME_NO_ANSWER (MEDIUM) = a DNS server answers real names but
+    never says 'not found' for names that do not exist. It stays silent or
+    takes seconds, so apps wait for the full timeout, or it replies with an
+    error, so apps see a DNS failure instead of a mistyped or blocked name.
+    The finding says which.
+  - BLOCKED_NAME = one DNS server answers with a dead-end address such as
+    0.0.0.0. Ad blockers and filters do that on purpose.
+  - This run: 48 finding(s), 0 HIGH and 13 MEDIUM. Each one below says what
+    differs, the evidence (every query used) and what to do next.
+==============================================================================
+Observations: 120, from 2026-12-23 15:05:06 to 2026-12-23 15:05:19 (UTC)
+Vantage points:
+  - adguard  (not described in policy)
+             resolver 127.0.0.82:53, 6 observations, 0 timeouts, answers in 1.2ms median (slowest 3.0ms)
+             missing-name check: OK (2 of 2 tests got NXDOMAIN/NODATA)
+  - bind     (not described in policy)
+             resolver 127.0.0.85:53, 6 observations, 0 timeouts, answers in 1.1ms median (slowest 2.5ms)
+             missing-name check: NO ANSWER for missing names (2 of 2 tests
+                                 failed)
+  - blocky   (not described in policy)
+             resolver 127.0.0.81:53, 6 observations, 0 timeouts, answers in 1.1ms median (slowest 3.7ms)
+             missing-name check: NO ANSWER for missing names (2 of 2 tests
+                                 failed)
+  - direct   (not described in policy)
+             resolver 127.0.0.44:53, 6 observations, 0 timeouts, answers in 1.8ms median (slowest 2.5ms)
+             missing-name check: SLOW for missing names (2 of 2 tests needed a
+                                 longer wait)
+  - dnsmasq  (not described in policy)
+             resolver 127.0.0.80:53, 6 observations, 0 timeouts, answers in 0.7ms median (slowest 3.2ms)
+             missing-name check: OK (2 of 2 tests got NXDOMAIN/NODATA)
+  - unbound  (not described in policy)
+             resolver 127.0.0.84:53, 6 observations, 0 timeouts, answers in 0.9ms median (slowest 2.5ms)
+             missing-name check: OK (1 of 2 tests got NXDOMAIN/NODATA; 1
+                                 failed, not more than half)
+
+SUMMARY
+  #   SEVERITY  FINDING                 NAME                       TYPE  VANTAGES
+  1   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          A     adguard vs bind
+  2   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          A     bind vs blocky
+  3   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          A     bind vs direct
+  4   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          A     bind vs dnsmasq
+  5   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          A     bind vs unbound
+  6   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          AAAA  adguard vs bind
+  7   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          AAAA  bind vs blocky
+  8   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          AAAA  bind vs direct
+  9   MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          AAAA  bind vs dnsmasq
+  10  MEDIUM    OUTCOME_DIFFERENCE      ads.corp.example.          AAAA  bind vs unbound
+  11  MEDIUM    MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example.  A     bind
+  12  MEDIUM    MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example.  A     blocky
+  13  MEDIUM    MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example.  A     direct
+  14  LOW       BLOCKED_NAME            ads.corp.example.          A     adguard vs direct
+  15  LOW       SERVING_STALE           ads.corp.example.          A     adguard vs dnsmasq
+  16  LOW       BLOCKED_NAME            ads.corp.example.          A     blocky vs direct
+  17  LOW       SERVING_STALE           ads.corp.example.          A     blocky vs dnsmasq
+  18  LOW       BLOCKED_NAME            ads.corp.example.          A     direct vs dnsmasq
+  19  LOW       BLOCKED_NAME            ads.corp.example.          A     direct vs unbound
+  20  LOW       SERVING_STALE           ads.corp.example.          A     dnsmasq vs unbound
+  21  LOW       BLOCKED_NAME            ads.corp.example.          AAAA  adguard vs direct
+  22  LOW       SERVING_STALE           ads.corp.example.          AAAA  adguard vs dnsmasq
+  23  LOW       BLOCKED_NAME            ads.corp.example.          AAAA  blocky vs direct
+  24  LOW       SERVING_STALE           ads.corp.example.          AAAA  blocky vs dnsmasq
+  25  LOW       BLOCKED_NAME            ads.corp.example.          AAAA  direct vs dnsmasq
+  26  LOW       BLOCKED_NAME            ads.corp.example.          AAAA  direct vs unbound
+  27  LOW       SERVING_STALE           ads.corp.example.          AAAA  dnsmasq vs unbound
+  28  OK        MATCH                   ads.corp.example.          A     adguard vs blocky
+  29  OK        MATCH                   ads.corp.example.          A     adguard vs unbound
+  30  OK        MATCH                   ads.corp.example.          A     blocky vs unbound
+  31  OK        MATCH                   ads.corp.example.          AAAA  adguard vs blocky
+  32  OK        MATCH                   ads.corp.example.          AAAA  adguard vs unbound
+  33  OK        MATCH                   ads.corp.example.          AAAA  blocky vs unbound
+  34  OK        MATCH                   www.corp.example.          A     adguard vs bind
+  35  OK        MATCH                   www.corp.example.          A     adguard vs blocky
+  36  OK        MATCH                   www.corp.example.          A     adguard vs direct
+  37  OK        MATCH                   www.corp.example.          A     adguard vs dnsmasq
+  38  OK        MATCH                   www.corp.example.          A     adguard vs unbound
+  39  OK        MATCH                   www.corp.example.          A     bind vs blocky
+  40  OK        MATCH                   www.corp.example.          A     bind vs direct
+  41  OK        MATCH                   www.corp.example.          A     bind vs dnsmasq
+  42  OK        MATCH                   www.corp.example.          A     bind vs unbound
+  43  OK        MATCH                   www.corp.example.          A     blocky vs direct
+  44  OK        MATCH                   www.corp.example.          A     blocky vs dnsmasq
+  45  OK        MATCH                   www.corp.example.          A     blocky vs unbound
+  46  OK        MATCH                   www.corp.example.          A     direct vs dnsmasq
+  47  OK        MATCH                   www.corp.example.          A     direct vs unbound
+  48  OK        MATCH                   www.corp.example.          A     dnsmasq vs unbound
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  MEDIUM bind: does not answer names that do not exist. Names:
+  dnsrel-nx-*.corp.example A. Findings 11.
+  MEDIUM blocky: does not answer names that do not exist. Names:
+  dnsrel-nx-*.corp.example A. Findings 12.
+  MEDIUM direct: is very slow for names that do not exist. Names:
+  dnsrel-nx-*.corp.example A. Findings 13.
+  LOW adguard: blocks names (answers with a dead-end address). Names:
+  ads.corp.example A, ads.corp.example AAAA. Findings 14, 21.
+  LOW blocky: blocks names (answers with a dead-end address). Names:
+  ads.corp.example A, ads.corp.example AAAA. Findings 16, 23.
+  LOW dnsmasq: serves answers past their expiry. Names: ads.corp.example A,
+  ads.corp.example AAAA. Findings 15, 17, 20, 22, 24, 27.
+  LOW dnsmasq: blocks names (answers with a dead-end address). Names:
+  ads.corp.example A, ads.corp.example AAAA. Findings 18, 25.
+  LOW unbound: blocks names (answers with a dead-end address). Names:
+  ads.corp.example A, ads.corp.example AAAA. Findings 19, 26.
+
+------------------------------------------------------------------------------
+1. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+adguard gets 0.0.0.0 but bind gets NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR   answer    0.0.0.0 (10)   1.6ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              2.1ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.7ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR   answer    0.0.0.0 (10)   0.9ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: 0.0.0.0 ×4
+    | bind: NXDOMAIN ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but blocky gets 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)    LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                2.1ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR   answer    0.0.0.0 (21600)  1.5ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                0.7ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR   answer    0.0.0.0 (21600)  0.6ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    blocky: 0.0.0.0 ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+3. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but direct gets 151.101.65.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)        LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                    2.1ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)  2.3ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                    0.7ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)  1.3ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    direct: 151.101.65.140 ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+4. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but dnsmasq gets 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              2.1ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR   answer    0.0.0.0 (0)    1.0ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.7ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR   answer    0.0.0.0 (0)    0.2ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    dnsmasq: 0.0.0.0 ×4.
+  - Header flags differ (bind: qr rd ra; dnsmasq: qr aa rd ra). Not treated as
+    a resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+5. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but unbound gets 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)   LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR   answer    0.0.0.0 (3600)  1.4ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -               2.1ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR   answer    0.0.0.0 (3600)  0.3ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -               0.7ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    unbound: 0.0.0.0 ×4.
+  - Header flags differ (bind: qr rd ra; unbound: qr aa rd ra). Not treated as
+    a resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+6. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. AAAA  (adguard vs bind)
+------------------------------------------------------------------------------
+adguard gets :: but bind gets NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.6ms
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR   answer    :: (10)        1.5ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.2ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR   answer    :: (10)        0.3ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: :: ×4 |
+    bind: NXDOMAIN ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+7. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. AAAA  (bind vs blocky)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but blocky gets ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.6ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR   answer    :: (21600)     1.7ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.2ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR   answer    :: (21600)     0.3ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    blocky: :: ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+8. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. AAAA  (bind vs direct)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but direct gets 2a04:4e42:200::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)            LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                        1.6ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR   answer    2a04:4e42:200::396 (60)  2.5ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                        0.2ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR   answer    2a04:4e42:200::396 (60)  1.0ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    direct: 2a04:4e42:200::396 ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+9. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. AAAA  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but dnsmasq gets ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.6ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR   answer    :: (0)         1.5ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.2ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR   answer    :: (0)         0.4ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    dnsmasq: :: ×4.
+  - Header flags differ (bind: qr rd ra; dnsmasq: qr aa rd ra). Not treated as
+    a resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+10. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. AAAA  (bind vs unbound)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but unbound gets ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR   answer    :: (3600)      1.6ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.6ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR   answer    :: (3600)      0.3ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              0.2ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Re-asked 3 times right after the round-2 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    unbound: :: ×4.
+  - Header flags differ (bind: qr rd ra; unbound: qr aa rd ra). Not treated as
+    a resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+11. [MEDIUM] MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example. A  (bind)
+------------------------------------------------------------------------------
+bind answers real names but does not answer names that don't exist (no reply
+after 2 tries of 2s each over UDP; 2 of 2 tests failed: no reply x2). Apps
+wait for the full timeout before they give up on a mistyped or blocked name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  bind     127.0.0.85:53  -      timeout (after 2 tries)  -              >6003ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  -      timeout (after 2 tries)  -              >6002ms
+
+Interpretation:
+  - bind's resolver answered 6 of its 6 ordinary queries, so it is reachable
+    and working for names that exist.
+  - A timeout here is not 'name does not exist': the resolver (often a home or
+    office router) fails to pass the negative answer along, so every lookup of
+    a missing name stalls.
+
+Next steps:
+  - Ask the resolver for a made-up name with dig and look for NXDOMAIN; try
+    the router's upstream DNS directly to see whether the fault is the router
+    or the upstream.
+  - Update the router firmware or point clients at a different DNS server.
+
+------------------------------------------------------------------------------
+12. [MEDIUM] MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example. A  (blocky)
+------------------------------------------------------------------------------
+blocky answers real names but does not answer names that don't exist (no reply
+after 2 tries of 2s each over UDP; 2 of 2 tests failed: no reply x2). Apps
+wait for the full timeout before they give up on a mistyped or blocked name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  -      timeout (after 2 tries)  -              >6003ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  -      timeout (after 2 tries)  -              >6002ms
+
+Interpretation:
+  - blocky's resolver answered 6 of its 6 ordinary queries, so it is reachable
+    and working for names that exist.
+  - A timeout here is not 'name does not exist': the resolver (often a home or
+    office router) fails to pass the negative answer along, so every lookup of
+    a missing name stalls.
+
+Next steps:
+  - Ask the resolver for a made-up name with dig and look for NXDOMAIN; try
+    the router's upstream DNS directly to see whether the fault is the router
+    or the upstream.
+  - Update the router firmware or point clients at a different DNS server.
+
+------------------------------------------------------------------------------
+13. [MEDIUM] MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example. A  (direct)
+------------------------------------------------------------------------------
+direct answers real names but needs about 3.0 seconds to say that a name does
+not exist. In 2 of 2 tests the answer came only after a longer wait than
+usual. Apps usually give up before that, so a mistyped or blocked name feels
+like a hang.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  -      timeout (after 2 tries)  -              >6003ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  -      timeout (after 2 tries)  -              >6002ms
+
+Interpretation:
+  - direct's resolver answered 6 of its 6 ordinary queries, so it is reachable
+    and working for names that exist.
+  - With a longer wait the resolver did answer 'not found', so it is slow with
+    missing names, not silent.
+
+Next steps:
+  - Time a made-up name with dig and a wait of 10 seconds; ask the router's
+    upstream DNS directly to see whether the delay comes from the router or
+    the upstream.
+  - Update the router firmware or point clients at a different DNS server.
+
+------------------------------------------------------------------------------
+14. [LOW] BLOCKED_NAME  ads.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+adguard blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)         1.6ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  2.3ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  1.3ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)         0.9ms
+
+Interpretation:
+  - adguard returned 0.0.0.0; direct returned 151.101.65.140.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    adguard or ask whoever runs it.
+
+------------------------------------------------------------------------------
+15. [LOW] SERVING_STALE  ads.corp.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0, but dnsmasq is serving it past expiry with TTL
+held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)   1.6ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)    1.0ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)    0.2ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)   0.9ms
+
+How answers and TTLs changed over time:
+  - adguard: 0.0.0.0 [15:05:06Z ttl=10, 15:05:19Z ttl=10] — re-fetched after
+    expiry at 15:05:16Z (TTL reset to 10)
+  - dnsmasq: 0.0.0.0 [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry
+    at 15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - Header flags differ (adguard: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+16. [LOW] BLOCKED_NAME  ads.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+blocky blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  2.3ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)      1.5ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  1.3ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)      0.6ms
+
+Interpretation:
+  - blocky returned 0.0.0.0; direct returned 151.101.65.140.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of blocky
+    or ask whoever runs it.
+
+------------------------------------------------------------------------------
+17. [LOW] SERVING_STALE  ads.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0, but dnsmasq is serving it past expiry with TTL
+held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)      1.0ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  1.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)      0.2ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  0.6ms
+
+How answers and TTLs changed over time:
+  - blocky: 0.0.0.0 [15:05:06Z ttl=21600, 15:05:19Z ttl=21600] — TTL unchanged
+    at 21600 after 13s (not counting down)
+  - dnsmasq: 0.0.0.0 [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry
+    at 15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - Header flags differ (blocky: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+18. [LOW] BLOCKED_NAME  ads.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+dnsmasq blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)          1.0ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  2.3ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  1.3ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)          0.2ms
+
+Interpretation:
+  - direct returned 151.101.65.140; dnsmasq returned 0.0.0.0.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+  - Header flags differ (direct: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    dnsmasq or ask whoever runs it.
+
+------------------------------------------------------------------------------
+19. [LOW] BLOCKED_NAME  ads.corp.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+unbound blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)       1.4ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  2.3ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)       0.3ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.65.140 (60)  1.3ms
+
+Interpretation:
+  - direct returned 151.101.65.140; unbound returned 0.0.0.0.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+  - Header flags differ (direct: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    unbound or ask whoever runs it.
+
+------------------------------------------------------------------------------
+20. [LOW] SERVING_STALE  ads.corp.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0, but dnsmasq is serving it past expiry with TTL
+held at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)  1.4ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)     1.0ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)  0.3ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   0.0.0.0 (0)     0.2ms
+
+How answers and TTLs changed over time:
+  - dnsmasq: 0.0.0.0 [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry
+    at 15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+  - unbound: 0.0.0.0 [15:05:06Z ttl=3600, 15:05:19Z ttl=3600] — TTL unchanged
+    at 3600 after 13s (not counting down)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+21. [LOW] BLOCKED_NAME  ads.corp.example. AAAA  (adguard vs direct)
+------------------------------------------------------------------------------
+adguard blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)            LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  2.5ms
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   :: (10)                  1.5ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  1.0ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   :: (10)                  0.3ms
+
+Interpretation:
+  - adguard returned ::; direct returned 2a04:4e42:200::396.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    adguard or ask whoever runs it.
+
+------------------------------------------------------------------------------
+22. [LOW] SERVING_STALE  ads.corp.example. AAAA  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return ::, but dnsmasq is serving it past expiry with TTL held
+at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         1.5ms
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        1.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         0.4ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        0.3ms
+
+How answers and TTLs changed over time:
+  - adguard: :: [15:05:06Z ttl=10, 15:05:19Z ttl=10] — re-fetched after expiry
+    at 15:05:16Z (TTL reset to 10)
+  - dnsmasq: :: [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry at
+    15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - Header flags differ (adguard: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+23. [LOW] BLOCKED_NAME  ads.corp.example. AAAA  (blocky vs direct)
+------------------------------------------------------------------------------
+blocky blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)            LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  2.5ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)               1.7ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  1.0ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)               0.3ms
+
+Interpretation:
+  - blocky returned ::; direct returned 2a04:4e42:200::396.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of blocky
+    or ask whoever runs it.
+
+------------------------------------------------------------------------------
+24. [LOW] SERVING_STALE  ads.corp.example. AAAA  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return ::, but dnsmasq is serving it past expiry with TTL held
+at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         1.5ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     1.7ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         0.4ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     0.3ms
+
+How answers and TTLs changed over time:
+  - blocky: :: [15:05:06Z ttl=21600, 15:05:19Z ttl=21600] — TTL unchanged at
+    21600 after 13s (not counting down)
+  - dnsmasq: :: [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry at
+    15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+  - Header flags differ (blocky: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+25. [LOW] BLOCKED_NAME  ads.corp.example. AAAA  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+dnsmasq blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)            LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  2.5ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)                   1.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)                   0.4ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  1.0ms
+
+Interpretation:
+  - direct returned 2a04:4e42:200::396; dnsmasq returned ::.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+  - Header flags differ (direct: qr rd ra; dnsmasq: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    dnsmasq or ask whoever runs it.
+
+------------------------------------------------------------------------------
+26. [LOW] BLOCKED_NAME  ads.corp.example. AAAA  (direct vs unbound)
+------------------------------------------------------------------------------
+unbound blocks ads.corp.example: it answers with a dead-end address.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)            LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)                1.6ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  2.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)                0.3ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42:200::396 (60)  1.0ms
+
+Interpretation:
+  - direct returned 2a04:4e42:200::396; unbound returned ::.
+  - Ad blockers, parental controls and security filters answer this way on
+    purpose. No program can reach the site through that address.
+  - Header flags differ (direct: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of
+    unbound or ask whoever runs it.
+
+------------------------------------------------------------------------------
+27. [LOW] SERVING_STALE  ads.corp.example. AAAA  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return ::, but dnsmasq is serving it past expiry with TTL held
+at 0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      1.6ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         1.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      0.3ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   :: (0)         0.4ms
+
+How answers and TTLs changed over time:
+  - dnsmasq: :: [15:05:06Z ttl=0, 15:05:19Z ttl=0] — served after expiry at
+    15:05:06Z with TTL 0 at 15:05:19Z (stale-serving signature)
+  - unbound: :: [15:05:06Z ttl=3600, 15:05:19Z ttl=3600] — TTL unchanged at
+    3600 after 13s (not counting down)
+
+Interpretation:
+  - An answer served past its expiry (RFC 8767 serve-stale) has two causes
+    that look the same in one answer: the resolver tried to refresh it and
+    could not (upstream problem), or it serves expired copies on purpose and
+    refreshes them in the background (optimistic caching). Measured in the
+    dnsrel resolvers lab with a healthy upstream: AdGuard Home v0.107.80 with
+    cache_optimistic answers every expired entry with TTL 30, and Pi-hole FTL
+    v6.9 by default (dns.cache.optimizer 3600) with TTL 0; the next answer, a
+    moment later, is fresh.
+  - Stale TTL signatures differ by product and were measured in the dnsrel
+    labs: TTL 0 from CoreDNS 1.15.0 serve_stale, dnsmasq 2.91 and Pi-hole FTL
+    v6.9; TTL 1 from Knot Resolver 5.7.2 serve_stale; TTL 30 from Unbound
+    1.19.2 serve-expired, BIND 9.18 stale-answer-enable and AdGuard Home
+    v0.107.80. All three are accepted by default (policy stale_reply_ttls).
+
+Next steps:
+  - Ask dnsmasq again within a second (dnsrel check -recheck 2): a fresh TTL
+    on the second answer means the upstream is reachable and this is
+    optimistic caching; the same stale TTL again means it cannot refresh.
+  - Check that each resolver can reach its upstream or forwarder for this zone
+    (logs will show refresh failures or timeouts).
+  - Re-probe after the upstream is restored: a fresh full TTL that then counts
+    down confirms the refresh.
+
+------------------------------------------------------------------------------
+28. [OK] MATCH  ads.corp.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)     1.6ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  1.5ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  0.6ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)     0.9ms
+
+------------------------------------------------------------------------------
+29. [OK] MATCH  ads.corp.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)   LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)    1.6ms
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)  1.4ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)  0.3ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   0.0.0.0 (10)    0.9ms
+
+Interpretation:
+  - Header flags differ (adguard: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+30. [OK] MATCH  ads.corp.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return 0.0.0.0.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)    LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)   1.4ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  1.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   0.0.0.0 (3600)   0.3ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   0.0.0.0 (21600)  0.6ms
+
+Interpretation:
+  - Header flags differ (blocky: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+31. [OK] MATCH  ads.corp.example. AAAA  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     1.7ms
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        1.5ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     0.3ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        0.3ms
+
+------------------------------------------------------------------------------
+32. [OK] MATCH  ads.corp.example. AAAA  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      1.6ms
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        1.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      0.3ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   :: (10)        0.3ms
+
+Interpretation:
+  - Header flags differ (adguard: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+33. [OK] MATCH  ads.corp.example. AAAA  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return ::.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      1.6ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     1.7ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   :: (3600)      0.3ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   :: (21600)     0.3ms
+
+Interpretation:
+  - Header flags differ (blocky: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+34. [OK] MATCH  www.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  3.0ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (47)  0.8ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (47)  0.5ms
+
+------------------------------------------------------------------------------
+35. [OK] MATCH  www.corp.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  3.0ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  3.7ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (47)  0.8ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (46)  0.7ms
+
+------------------------------------------------------------------------------
+36. [OK] MATCH  www.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  3.0ms
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (47)  0.8ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  0.5ms
+
+------------------------------------------------------------------------------
+37. [OK] MATCH  www.corp.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  3.0ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  3.2ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (47)  0.8ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (47)  0.4ms
+
+------------------------------------------------------------------------------
+38. [OK] MATCH  www.corp.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  3.0ms
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (47)  0.8ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (47)  0.2ms
+
+------------------------------------------------------------------------------
+39. [OK] MATCH  www.corp.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  3.7ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (46)  0.7ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (47)  0.5ms
+
+------------------------------------------------------------------------------
+40. [OK] MATCH  www.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  0.5ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (47)  0.5ms
+
+------------------------------------------------------------------------------
+41. [OK] MATCH  www.corp.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  3.2ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (47)  0.4ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (47)  0.5ms
+
+------------------------------------------------------------------------------
+42. [OK] MATCH  www.corp.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:06  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (47)  0.2ms
+  2026-12-23 15:05:19  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (47)  0.5ms
+
+------------------------------------------------------------------------------
+43. [OK] MATCH  www.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  3.7ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  0.5ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (46)  0.7ms
+
+------------------------------------------------------------------------------
+44. [OK] MATCH  www.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  3.2ms
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  3.7ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (47)  0.4ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (46)  0.7ms
+
+------------------------------------------------------------------------------
+45. [OK] MATCH  www.corp.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  3.7ms
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (46)  0.7ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (47)  0.2ms
+
+------------------------------------------------------------------------------
+46. [OK] MATCH  www.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  3.2ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  0.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (47)  0.4ms
+
+------------------------------------------------------------------------------
+47. [OK] MATCH  www.corp.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  0.5ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (47)  0.2ms
+
+------------------------------------------------------------------------------
+48. [OK] MATCH  www.corp.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:06  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  3.2ms
+  2026-12-23 15:05:06  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  2.5ms
+  2026-12-23 15:05:19  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (47)  0.4ms
+  2026-12-23 15:05:19  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (47)  0.2ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

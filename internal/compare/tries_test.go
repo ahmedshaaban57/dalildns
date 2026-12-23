@@ -69,3 +69,11 @@ func TestMissingNameNoAnswerSaysTries(t *testing.T) {
 		t.Fatalf("%+v", f)
 	}
 }
+
+func TestNoReplyTextNamesHTTPS(t *testing.T) {
+	o := timedOut("vpn", 2, 2000)
+	o.Resolver = "https://1.1.1.1/dns-query"
+	if got := noReplyText(o); got != "no reply after 2 tries of 2s each over HTTPS" {
+		t.Error(got)
+	}
+}

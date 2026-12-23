@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"net/netip"
 	"strings"
 	"time"
@@ -51,6 +52,10 @@ type Prober struct {
 	// OnResult, when set, is called with every finished observation, from the
 	// goroutine that made it. The browser page uses it to show live progress.
 	OnResult func(Result)
+	// HTTP is used for DNS over HTTPS resolvers; nil means a shared client.
+	HTTP *http.Client
+	// NoPlainRetry turns off the extra plain-DNS query after a timeout.
+	NoPlainRetry bool
 }
 
 // Query sends one recursive query and returns an observation. It never
@@ -102,7 +107,20 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 		res.Mode = ModeSnoop
 	}
 
+	doh := IsDoH(p.Resolver)
 	c := &dns.Client{Net: "udp", Timeout: timeout}
+	ask := func(m *dns.Msg) (*dns.Msg, error) {
+		if doh {
+			return exchangeHTTPS(ctx, p.HTTP, timeout, m, p.Resolver)
+		}
+		return exchange(ctx, c, m, p.Resolver)
+	}
+	if doh && p.Source != "" {
+		res.ObservedAt = clock.Now()
+		res.Outcome = OutcomeError
+		res.Error = "a source address cannot be used with DNS over HTTPS"
+		return res
+	}
 	if p.Source != "" {
 		ip := net.ParseIP(p.Source)
 		if ip == nil {
@@ -115,6 +133,9 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 	}
 	res.ObservedAt = clock.Now()
 	res.Transport = "udp"
+	if doh {
+		res.Transport = "https"
+	}
 	res.TimeoutMS = int(timeout / time.Millisecond)
 	tries := p.Tries
 	if tries <= 0 {
@@ -124,7 +145,7 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 	var in *dns.Msg
 	var err error
 	for try := 1; try <= tries; try++ {
-		in, err = exchange(ctx, c, m, p.Resolver)
+		in, err = ask(m)
 		if try > 1 {
 			res.Tries = try
 		}
@@ -132,7 +153,7 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 			break
 		}
 	}
-	if err != nil && isTimeout(err) && ctx.Err() == nil && p.UDPSize >= 0 {
+	if err != nil && isTimeout(err) && ctx.Err() == nil && p.UDPSize >= 0 && !doh && !p.NoPlainRetry {
 		// Every EDNS try timed out. Some old routers and firewalls drop
 		// queries that carry an OPT record: ask once more in plain DNS.
 		plain := m.Copy()
@@ -143,7 +164,7 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 			res.EDNSFallback = true
 		}
 	}
-	if err == nil && in != nil && in.Truncated {
+	if err == nil && in != nil && in.Truncated && !doh {
 		// Retry over TCP so large answers are not silently cut short.
 		res.UDPTruncated = true
 		n := len(in.Answer)
@@ -171,17 +192,17 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 	}
 	res = FromMsg(res, in)
 	if p.CDRetry && res.Outcome == OutcomeServFail && !m.CheckingDisabled {
-		res.CDRetryOutcome = p.cdRetry(ctx, c, m, res.QType)
+		res.CDRetryOutcome = cdRetry(ask, m, res.QType)
 	}
 	return res
 }
 
 // cdRetry sends m again with CD=1 and reports the outcome.
-func (p Prober) cdRetry(ctx context.Context, c *dns.Client, m *dns.Msg, qtype string) Outcome {
+func cdRetry(ask func(*dns.Msg) (*dns.Msg, error), m *dns.Msg, qtype string) Outcome {
 	m2 := m.Copy()
 	m2.Id = dns.Id()
 	m2.CheckingDisabled = true
-	in, err := exchange(ctx, c, m2, p.Resolver)
+	in, err := ask(m2)
 	if err != nil || in == nil {
 		if isTimeout(err) {
 			return OutcomeTimeout

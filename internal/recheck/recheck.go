@@ -159,6 +159,9 @@ func NXRound(ctx context.Context, probers []probe.Prober, zone string, round int
 		go func() {
 			defer wg.Done()
 			r := pr.Query(ctx, name, "A")
+			if r.Outcome == probe.OutcomeTimeout && ctx.Err() == nil {
+				r = askLonger(ctx, pr, zone, r)
+			}
 			r.Round = round
 			r.Mode = probe.ModeNXProbe
 			out[i] = r
@@ -168,8 +171,27 @@ func NXRound(ctx context.Context, probers []probe.Prober, zone string, round int
 	return out
 }
 
+// askLonger tells a slow server from a silent one: after a timeout it asks for
+// another fresh name once and waits three times as long. (One home router needed 3 s
+// to say "not found" while every try waited 2 s.)
+func askLonger(ctx context.Context, pr probe.Prober, zone string, first probe.Result) probe.Result {
+	if pr.Timeout == 0 {
+		pr.Timeout = 2 * time.Second
+	}
+	pr.Timeout *= 3
+	pr.Tries, pr.NoPlainRetry = 1, true
+	late := pr.Query(ctx, probe.NXName(zone), "A")
+	switch late.Outcome {
+	case probe.OutcomeNXDomain, probe.OutcomeNoData:
+		first.LateOutcome, first.LateMS = late.Outcome, late.LatencyMS
+	case probe.OutcomeAnswer:
+		return late // it rewrites missing names, slowly
+	}
+	return first
+}
+
 // RoundNX is Round plus the missing-name check, run at the same time so it
-// adds no waiting to the round. nxZone "" turns the check off.
+// adds no waiting to the round unless a server times out on it. nxZone "" turns the check off.
 func RoundNX(ctx context.Context, probers []probe.Prober, queries []sim.Query, round, n int, gap time.Duration, nxZone string) []probe.Result {
 	if nxZone == "" {
 		return Round(ctx, probers, queries, round, n, gap)

@@ -1,0 +1,110 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+WHAT THIS MEANS (plain English)
+  - This report compares what each location's DNS server answered for the same
+    names at the same times. DNS is the service that turns a name such as
+    git.corp.example into an address.
+  - Severity: HIGH = people at one location probably reach the wrong server or
+    none; MEDIUM = worth checking; LOW and INFO = minor or explained; OK = the
+    locations agree, or differ in a way the policy file says is intended.
+  - MISSING_NAME_NO_ANSWER (MEDIUM) = a DNS server answers real names but
+    never says 'not found' for names that do not exist. It stays silent or
+    takes seconds, so apps wait for the full timeout, or it replies with an
+    error, so apps see a DNS failure instead of a mistyped or blocked name.
+    The finding says which.
+  - This run: 3 finding(s), 0 HIGH and 2 MEDIUM. Each one below says what
+    differs, the evidence (every query used) and what to do next.
+==============================================================================
+Observations: 8, from 2026-12-23 15:05:31 to 2026-12-23 15:05:42 (UTC)
+Vantage points:
+  - bind-doh (not described in policy)
+             resolver https://127.0.0.85/dns-query, 2 observations, 0 timeouts, answers in 9.7ms median (slowest 18.7ms)
+             missing-name check: NO ANSWER for missing names (2 of 2 tests
+                                 failed)
+  - unbound-doh (not described in policy)
+             resolver https://127.0.0.84/dns-query, 2 observations, 0 timeouts, answers in 13.1ms median (slowest 18.5ms)
+             missing-name check: NO ANSWER for missing names (2 of 2 tests
+                                 failed)
+
+SUMMARY
+  #  SEVERITY  FINDING                 NAME                       TYPE  VANTAGES
+  1  MEDIUM    MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example.  A     bind-doh
+  2  MEDIUM    MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example.  A     unbound-doh
+  3  OK        MATCH                   www.corp.example.          A     bind-doh vs unbound-doh
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  MEDIUM bind-doh: does not answer names that do not exist. Names:
+  dnsrel-nx-*.corp.example A. Findings 1.
+  MEDIUM unbound-doh: does not answer names that do not exist. Names:
+  dnsrel-nx-*.corp.example A. Findings 2.
+
+------------------------------------------------------------------------------
+1. [MEDIUM] MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example. A  (bind-doh)
+------------------------------------------------------------------------------
+bind-doh answers real names but does not answer names that don't exist (no
+reply after 2 tries of 2s each over UDP; 2 of 2 tests failed: no reply x2).
+Apps wait for the full timeout before they give up on a mistyped or blocked
+name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE   RESOLVER                      RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:31  bind-doh  https://127.0.0.85/dns-query  -      timeout (after 2 tries)  -              >4003ms
+  2026-12-23 15:05:42  bind-doh  https://127.0.0.85/dns-query  -      timeout (after 2 tries)  -              >4003ms
+
+Interpretation:
+  - bind-doh's resolver answered 2 of its 2 ordinary queries, so it is
+    reachable and working for names that exist.
+  - A timeout here is not 'name does not exist': the resolver (often a home or
+    office router) fails to pass the negative answer along, so every lookup of
+    a missing name stalls.
+
+Next steps:
+  - Ask the resolver for a made-up name with dig and look for NXDOMAIN; try
+    the router's upstream DNS directly to see whether the fault is the router
+    or the upstream.
+  - Update the router firmware or point clients at a different DNS server.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] MISSING_NAME_NO_ANSWER  dnsrel-nx-*.corp.example. A  (unbound-doh)
+------------------------------------------------------------------------------
+unbound-doh answers real names but does not answer names that don't exist (no
+reply after 2 tries of 2s each over UDP; 2 of 2 tests failed: no reply x2).
+Apps wait for the full timeout before they give up on a mistyped or blocked
+name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE      RESOLVER                      RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-23 15:05:31  unbound-doh  https://127.0.0.84/dns-query  -      timeout (after 2 tries)  -              >4003ms
+  2026-12-23 15:05:42  unbound-doh  https://127.0.0.84/dns-query  -      timeout (after 2 tries)  -              >4003ms
+
+Interpretation:
+  - unbound-doh's resolver answered 2 of its 2 ordinary queries, so it is
+    reachable and working for names that exist.
+  - A timeout here is not 'name does not exist': the resolver (often a home or
+    office router) fails to pass the negative answer along, so every lookup of
+    a missing name stalls.
+
+Next steps:
+  - Ask the resolver for a made-up name with dig and look for NXDOMAIN; try
+    the router's upstream DNS directly to see whether the fault is the router
+    or the upstream.
+  - Update the router firmware or point clients at a different DNS server.
+
+------------------------------------------------------------------------------
+3. [OK] MATCH  www.corp.example. A  (bind-doh vs unbound-doh)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE      RESOLVER                      RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-23 15:05:31  bind-doh     https://127.0.0.85/dns-query  NOERROR  answer   151.101.1.140 (35)  18.7ms
+  2026-12-23 15:05:31  unbound-doh  https://127.0.0.84/dns-query  NOERROR  answer   151.101.1.140 (35)  18.5ms
+  2026-12-23 15:05:42  bind-doh     https://127.0.0.85/dns-query  NOERROR  answer   151.101.1.140 (24)  0.7ms
+  2026-12-23 15:05:42  unbound-doh  https://127.0.0.84/dns-query  NOERROR  answer   151.101.1.140 (24)  7.7ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

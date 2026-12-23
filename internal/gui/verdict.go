@@ -56,11 +56,12 @@ func Glossary() map[compare.Class]Entry {
 		compare.ClassOptimisticCache: {"A server gave a remembered answer while fetching a fresh one. This is a normal speed-up.", "Nothing."},
 		compare.ClassDeclared:        {"The servers differ on purpose (for example, office and VPN show different addresses).", "Nothing."},
 		compare.ClassCDN:             {"Big sites give each DNS server the address of a copy of the site near it, so addresses differ. This is normal.", "Nothing."},
+		compare.ClassBlocked:         {"A server answers with a dead-end address on purpose, so the site cannot open. Ad blockers and filters work this way.", "Nothing, if you use an ad blocker or filter. If the site should open, allow it there."},
 		compare.ClassOrderOnly:       {"Both servers gave the same addresses in a different order. This is harmless.", "Nothing."},
 		compare.ClassMatch:           {"Both servers gave the same answer.", "Nothing."},
 		compare.ClassIntermittent:    {"A server's answer flips back and forth between asks.", "Try another DNS server; if the problem goes away, the first one is unreliable."},
 		compare.ClassNXRewriting:     {"A server sends you to an address when you type a name that does not exist (often an ads or search page).", "Switch to a DNS server that does not do this, or turn off \"DNS assist\" or \"error redirect\" in the router."},
-		compare.ClassMissingNoAnswer: {"A server answers real names, but for names that do not exist it stays silent (so programs wait) or replies with an error, instead of saying 'not found'.", "Update the router or choose another DNS server."},
+		compare.ClassMissingNoAnswer: {"A server answers real names, but for names that do not exist it stays silent or takes too long (so programs wait) or replies with an error, instead of saying 'not found'.", "Update the router or choose another DNS server."},
 		compare.ClassDNSSECFailure:   {"A server refused to answer because the name's security signatures did not check out (DNSSEC).", "The site's DNS setup may be broken. Try another DNS server; do not turn off security checks unless you know why."},
 		compare.ClassCNAMEOrderRisk:  {"A server sends its answer in an unusual order that some older programs cannot read.", "Use another DNS server, or update the router."},
 		compare.ClassEDNSDropped:     {"Something between you and a server drops modern DNS questions, so answers are slow until the old style is used.", "Update the router or firewall firmware and turn off any DNS filtering feature on it."},
@@ -81,6 +82,8 @@ type group struct {
 	failure string
 	// For MISSING_NAME_NO_ANSWER: tests without a reply, and with an error.
 	silent, replied int
+	delayMS         float64 // how long it takes when it does answer them
+	fake            bool    // the one server a gives an address that is not the site
 }
 
 // Summarize turns a report into the plain verdict. Servers supplies the
@@ -103,6 +106,22 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	for _, v := range rep.Vantages {
 		if v.Count > 0 && max(v.NoReply, v.Timeouts) >= v.Count {
 			silent[v.Name] = true
+		}
+	}
+	w := wideProblems(rep, addr, silent, ar)
+	for _, v := range rep.Vantages {
+		switch {
+		case !silent[v.Name] || w.quiet:
+		case probe.IsDoH(addr[v.Name]):
+			problems = append(problems, Problem{
+				Text:     "The encrypted server " + v.Name + " could not be reached",
+				Advice:   "This network may block encrypted DNS, as some offices do. The other results stand, but the check cannot tell whether answers are changed on the way.",
+				Servers:  []string{v.Name},
+				TextAR:   "ماقدرناش نوصل للسيرفر المشفّر " + ar(v.Name),
+				AdviceAR: "ممكن الشبكة دي بتمنع الـ DNS المشفّر، زي شبكات شغل كتير. باقي النتايج صحيحة، بس مش هنقدر نعرف لو الردود بتتغيّر في السكة.",
+				Severity: compare.SevLow,
+			})
+		default:
 			problems = append(problems, Problem{
 				Text:     v.Name + " did not answer at all",
 				Advice:   "Check that this server's address is right and that you are online, then try again. If it is your router, restart it.",
@@ -113,9 +132,10 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			})
 		}
 	}
+	problems = append(problems, w.problems...)
 	var groups []*group
 	idx := map[string]*group{}
-	odd := oddOnesOut(rep)
+	odd := oddOnesOut(rep, addr)
 	answered := map[string]bool{} // names at least one server could answer
 	for _, f := range rep.Findings {
 		for _, o := range f.Evidence {
@@ -125,14 +145,14 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		}
 	}
 	for _, f := range rep.Findings {
-		if f.Severity < compare.SevLow {
+		if f.Severity < compare.SevLow || f.VantageB != "" && w.skip[f.QName] {
 			continue
 		}
 		if f.Class == compare.ClassInconclusive && (silent[f.VantageA] || silent[f.VantageB]) {
 			continue
 		}
 		a, b := f.VantageA, f.VantageB
-		failure, others := "", 0
+		failure, others, fake := "", 0, false
 		if f.Class == compare.ClassInconclusive {
 			a, failure = failedServer(f)
 			b = ""
@@ -142,19 +162,24 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 				}
 				a = "" // about the names, not about one server
 			}
+		} else if f.Class == compare.ClassBlocked && len(f.Causes) > 0 {
+			a, b = f.Causes[0].Vantage, ""
+		} else if len(f.NotTheSite) == 1 {
+			a, b, fake = f.NotTheSite[0], "", true
 		} else if o, ok := odd[oddKey(f)]; ok {
 			a, b, others = o.server, "", o.others
 		}
-		key := fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%d", f.Class, a, b, failure, others)
+		key := fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%d\x00%t\x00%d", f.Class, a, b, failure, others, fake, f.Severity)
 		g := idx[key]
 		if g == nil {
-			g = &group{class: f.Class, a: a, b: b, failure: failure, others: others, sev: f.Severity, allPub: true, nameSet: map[string]bool{}}
+			g = &group{class: f.Class, a: a, b: b, failure: failure, others: others, fake: fake, sev: f.Severity, allPub: true, nameSet: map[string]bool{}}
 			idx[key] = g
 			groups = append(groups, g)
 		}
 		if f.Class == compare.ClassMissingNoAnswer {
 			s, r := compare.MissingNameFailures(f)
 			g.silent, g.replied = g.silent+s, g.replied+r
+			g.delayMS = compare.MissingNameDelay(f)
 		}
 		if !g.nameSet[f.QName] {
 			g.nameSet[f.QName] = true
@@ -250,8 +275,9 @@ func oddKey(f compare.Finding) string { return string(f.Class) + "\x00" + f.QNam
 
 // oddOnesOut finds the names on which one server disagrees with two or more
 // others that do not disagree among themselves. Saying that once is clearer
-// than listing every pair.
-func oddOnesOut(rep compare.Report) map[string]oddOne {
+// than listing every pair. The encrypted server is never the odd one: it is the
+// one whose answers nobody can change on the way.
+func oddOnesOut(rep compare.Report, addr map[string]string) map[string]oddOne {
 	pairs := map[string][]compare.Finding{}
 	for _, f := range rep.Findings {
 		if (f.Class == compare.ClassUnexpected || f.Class == compare.ClassOutcome) && f.VantageB != "" {
@@ -264,7 +290,7 @@ func oddOnesOut(rep compare.Report) map[string]oddOne {
 			continue
 		}
 		for _, s := range []string{fs[0].VantageA, fs[0].VantageB} {
-			inAll := true
+			inAll := !probe.IsDoH(addr[s])
 			for _, f := range fs {
 				inAll = inAll && (f.VantageA == s || f.VantageB == s)
 			}
@@ -320,6 +346,9 @@ func publicAddr(s string) bool {
 }
 
 func publicServer(addr string) bool {
+	if probe.IsDoH(addr) {
+		return true
+	}
 	if ap, err := netip.ParseAddrPort(addr); err == nil {
 		return publicAddr(ap.Addr().String())
 	}
@@ -352,6 +381,12 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		if g.silent == 0 && g.replied > 0 {
 			text = a + " replies with an error for names that don't exist"
 		}
+		if g.delayMS > 0 {
+			text = fmt.Sprintf("%s is slow with names that don't exist (about %.1f seconds)", a, g.delayMS/1000)
+			advice = "A mistyped name hangs for a while before you see an error. Real websites are not affected. Update the router or choose another DNS server."
+		}
+	case compare.ClassBlocked:
+		text = fmt.Sprintf("%s blocks %s", a, n)
 	case compare.ClassNXRewriting:
 		text = a + " sends you to an address for names that don't exist (it rewrites mistakes, often to an ads page)"
 	case compare.ClassInconclusive:
@@ -369,7 +404,10 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 			text = fmt.Sprintf("%s gives a different address for %s than the other %d servers", a, n, g.others)
 			advice = "Be careful with this server: the others agree with each other. Run the check again, and if it stays, use one of the others. For a name inside your own office or VPN, a difference can be on purpose."
 		}
-		if g.isCDNLike(addr) {
+		if g.fake {
+			text = fmt.Sprintf("%s sends you to an address that is not the real %s", a, n)
+			advice = "The address showed another website's certificate. Do not type passwords there. Use a different DNS server; if this is a filter or work network you know, it may be on purpose."
+		} else if g.isCDNLike(addr) {
 			advice = "Different addresses for a big site are often normal (CDN): large sites hand out the address of the copy nearest to each server. If the site works for you, ignore this."
 		}
 	case compare.ClassPolicyViolation:

@@ -9,8 +9,9 @@ that puts the evidence behind every finding. Every finding falls into one of
 these classes:
 
 - **DECLARED_SPLIT_HORIZON**: the difference is intended, as declared in the policy file.
-- **CDN_DIFFERENCE** (OK): a name listed under `cdn` in the policy got different public addresses at two locations. Big sites are served from many places, so that is normal. A private or reserved address for such a name is still reported as UNEXPECTED_DIFFERENCE.
-- **UNEXPECTED_DIFFERENCE**: different addresses, not declared. The report says whether caching can explain it.
+- **CDN_DIFFERENCE** (OK): a name listed under `cdn` in the policy got different public addresses at two locations. Big sites are served from many places, so that is normal. A private or reserved address for such a name is still reported as UNEXPECTED_DIFFERENCE. The browser page also uses this class for any name whose different addresses all showed a valid certificate for it.
+- **BLOCKED_NAME** (LOW; MEDIUM for a name under `cdn`): one location answers with a dead-end address (0.0.0.0, :: or loopback) and the other with a public one, as ad blockers and filters do on purpose.
+- **UNEXPECTED_DIFFERENCE**: different addresses, not declared. The report says whether caching can explain it. On the browser page it is MEDIUM when every address is public and none was shown to be wrong; `not_the_site` (JSON) names the locations whose address showed another site's certificate.
 - **ORDER_ONLY**: the same records in a different order. This isn't a difference; it notes which resolver rotates.
 - **RESOLVED_STALE_CACHE_LIKELY**: the locations disagreed, then converged in a way that fits a cache entry expiring.
 - **SERVING_STALE**: the locations agree, but a resolver is serving answers past expiry: either it cannot reach its upstream, or it uses optimistic caching. The report says how to tell which.
@@ -21,7 +22,7 @@ these classes:
 - **INTERMITTENT_DIFFERENCE**: re-asking right after a disagreement reproduced it only some of the time (for example a resolver pool with one bad member). A difference reproduced 0 times becomes RESOLVED_TRANSIENT_DIFFERENCE. `check` and `serve` re-ask 3 times by default (`-recheck N`, `0` turns it off).
 - **CNAME_ORDER_RISK**: same data, but a resolver puts a CNAME after the records it points to, so glibc `getaddrinfo` gets no address (the 1.1.1.1 failure of 8 Jan 2026).
 - **NXDOMAIN_REWRITING** (HIGH): one resolver returned an address for a random name that cannot exist (an ISP or router "DNS assist" / error redirect). Found by the missing-name check: `check`, `serve` and `agent` ask every resolver for `dnsrel-nx-<random>.<zone>` once per round (`-nx-probe=false` turns it off; `-nx-zone` picks the zone, default `com`, where ISP rewriting happens, so the resolver may look that name up on the real internet; labs pass their own zone; `probe` has `-nx-probe`, off by default). It is about one location, so the finding names a single vantage.
-- **MISSING_NAME_NO_ANSWER** (MEDIUM): a resolver answers real names but mostly gives no usable reply for names that do not exist, so apps wait for the full timeout (no reply) or see a DNS failure instead of "not found" (an error reply such as SERVFAIL). The finding says which. Each vantage's line in the report shows `missing-name check: OK` when it answers NXDOMAIN correctly.
+- **MISSING_NAME_NO_ANSWER** (MEDIUM): a resolver answers real names but mostly gives no usable reply for names that do not exist, so apps wait for the full timeout (no reply, or one that takes seconds) or see a DNS failure instead of "not found" (an error reply such as SERVFAIL). The finding says which: after a timeout one more made-up name is asked with three times the wait, so a slow server is told from a silent one (`late_ms`). Each vantage's line in the report shows `missing-name check: OK` when it answers NXDOMAIN correctly.
 - **EDNS_DROPPED** (LOW): a location only got answers when dnsrel left out EDNS (a modern DNS extension): after every UDP try with EDNS timed out, one plain-DNS query was answered. An old router or firewall on the path drops EDNS queries; modern apps may time out. The plain answer is compared like any other answer; the finding is about the one vantage and its cost is one extra query only when a query would otherwise have timed out (so a dead server now takes one extra timeout).
 - **SPLIT_HORIZON_POLICY_VIOLATION** and **MATCH** cover the remaining cases.
 
@@ -70,6 +71,10 @@ dnsrel serve   -policy policy.yaml -vantage office=10.10.0.53:53 -vantage vpn=17
 dnsrel agent   -vantage vpn -resolver system -names names.txt -push https://collector:9553   # token in $DNSREL_TOKEN
 dnsrel simulate -fixture fixtures/demo.yaml   # keep the simulators running, for dig
 ```
+
+A resolver can also be an encrypted one, written as a DNS over HTTPS address:
+`-vantage enc=https://1.1.1.1/dns-query`. It cannot be combined with `@SOURCE`,
+and the HTTPS proxy of the environment is used when there is one.
 
 Per-vantage probe settings go in the policy file:
 

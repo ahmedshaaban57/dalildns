@@ -91,6 +91,46 @@ func TestMissingNameVerdicts(t *testing.T) {
 	}
 }
 
+// A slow server did answer in the end, so its text must not also say that it
+// never replied.
+func TestSlowMissingNameTextDoesNotSayNoReply(t *testing.T) {
+	slow := nxObs("r", 1, probe.OutcomeTimeout, "")
+	slow.Error = "no reply after 2 tries of 2s each over UDP"
+	slow.LateOutcome, slow.LateMS = probe.OutcomeNXDomain, 3004
+	fs, status := missingNames([]probe.Result{slow}, map[string][]probe.Result{"r": {real("r", 1, A)}})
+	if len(fs) != 1 {
+		t.Fatalf("want one finding, got %+v", fs)
+	}
+	text := fs[0].Summary + " " + status["r"] + " " + strings.Join(append(fs[0].Interpretation, fs[0].NextSteps...), " ")
+	for _, want := range []string{"needs about 3.0 seconds", "1 of 1 tests the answer came only after a longer wait", "SLOW"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q in: %s", want, text)
+		}
+	}
+	for _, bad := range []string{"no reply", "failed"} {
+		if strings.Contains(text, bad) {
+			t.Errorf("%q contradicts a slow answer: %s", bad, text)
+		}
+	}
+}
+
+// dnsmasq answers the repeated question together with the first one, 3 s after
+// it. A quick reply to the second try only means that a packet was lost.
+func TestSlowNotFoundDuringLaterTry(t *testing.T) {
+	for _, c := range []struct {
+		latencyMS float64
+		edns      bool
+		slow      bool
+	}{{3003, false, true}, {2012, false, false}, {4900, true, false}} {
+		o := nxObs("r", 1, probe.OutcomeNXDomain, "")
+		o.Tries, o.TimeoutMS, o.LatencyMS, o.EDNSFallback = 2, 2000, c.latencyMS, c.edns
+		fs, status := missingNames([]probe.Result{o}, map[string][]probe.Result{"r": {real("r", 1, A)}})
+		if slow := len(fs) == 1 && strings.HasPrefix(status["r"], "SLOW") && MissingNameDelay(fs[0]) == c.latencyMS; slow != c.slow {
+			t.Errorf("%+v: got %q %+v", c, status["r"], fs)
+		}
+	}
+}
+
 func TestMissingNameSeverityAndStableIdentity(t *testing.T) {
 	if severityOf(ClassNXRewriting) != SevHigh || severityOf(ClassMissingNoAnswer) != SevMedium {
 		t.Fatal("severities")

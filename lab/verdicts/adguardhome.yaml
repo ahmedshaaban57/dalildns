@@ -1,0 +1,20 @@
+# AdGuard Home v0.107.80 for lab/verdicts-lab.sh (127.0.0.82): defaults plus one
+# block rule, so the block reply is the product's default (blocking_mode default).
+http:
+  address: 127.0.0.1:3082
+users: []
+dns:
+  bind_hosts: [127.0.0.82]
+  port: 53
+  upstream_dns: [127.0.0.44]
+  bootstrap_dns: [127.0.0.44]
+  ratelimit: 0
+  use_private_ptr_resolvers: false
+filtering:
+  protection_enabled: true
+  filtering_enabled: true
+user_rules:
+  - '||ads.corp.example^'
+statistics: {enabled: false}
+querylog: {enabled: false}
+schema_version: 29

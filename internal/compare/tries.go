@@ -23,10 +23,14 @@ func noReplyText(o probe.Result) string {
 		return ""
 	}
 	per := (time.Duration(o.TimeoutMS) * time.Millisecond).String()
-	if n := triesMade(o); n > 1 {
-		return fmt.Sprintf("no reply after %d tries of %s each over UDP", n, per)
+	via := "UDP"
+	if probe.IsDoH(o.Resolver) {
+		via = "HTTPS"
 	}
-	return fmt.Sprintf("no reply after 1 try of %s over UDP", per)
+	if n := triesMade(o); n > 1 {
+		return fmt.Sprintf("no reply after %d tries of %s each over %s", n, per, via)
+	}
+	return fmt.Sprintf("no reply after 1 try of %s over %s", per, via)
 }
 
 // answeredLate reports an observation that got its reply only on a later

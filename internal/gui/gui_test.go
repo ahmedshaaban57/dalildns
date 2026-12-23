@@ -50,7 +50,7 @@ func TestSetupShape(t *testing.T) {
 			t.Errorf("incomplete %+v", x)
 		}
 	}
-	for _, k := range []string{"system", "router", "cloudflare", "google"} {
+	for _, k := range []string{"system", "router", "cloudflare", "google", "doh"} {
 		if !kinds[k] {
 			t.Errorf("no %s server", k)
 		}
@@ -61,6 +61,9 @@ func TestSetupShape(t *testing.T) {
 	// The router and system DNS are the same address here: not selected twice.
 	if len(s.Default) < 2 {
 		t.Errorf("default %v", s.Default)
+	}
+	if s.Default[len(s.Default)-1] != "doh" {
+		t.Errorf("the encrypted server is not picked by default: %v", s.Default)
 	}
 	if s.Servers[0].Label != "This computer's DNS (192.168.1.1)" {
 		t.Errorf("label %q", s.Servers[0].Label)

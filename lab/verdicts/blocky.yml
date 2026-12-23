@@ -1,0 +1,16 @@
+# Blocky 0.38.0 for lab/verdicts-lab.sh (127.0.0.81): defaults plus one denied
+# name, so the block reply is the product's default (blockType zeroIp).
+upstreams:
+  init: {strategy: fast}
+  groups:
+    default: [127.0.0.44]
+blocking:
+  denylists:
+    lab:
+      - |
+        ads.corp.example
+  clientGroupsBlock:
+    default: [lab]
+ports:
+  dns: 127.0.0.81:53
+log: {level: info}

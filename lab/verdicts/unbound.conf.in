@@ -1,0 +1,22 @@
+# Unbound for lab/verdicts-lab.sh (127.0.0.84): DNS and DNS over HTTPS, one
+# blocked name (always_null, what block lists for Unbound commonly use).
+server:
+  interface: 127.0.0.84@53
+  interface: 127.0.0.84@443
+  https-port: 443
+  tls-service-key: "@WORK@/key.pem"
+  tls-service-pem: "@WORK@/cert.pem"
+  access-control: 127.0.0.0/8 allow
+  do-not-query-localhost: no
+  module-config: "iterator"
+  username: ""
+  chroot: ""
+  directory: "@WORK@"
+  pidfile: "@WORK@/unbound.pid"
+  use-syslog: no
+  local-zone: "ads.corp.example." always_null
+forward-zone:
+  name: "."
+  forward-addr: 127.0.0.44
+remote-control:
+  control-enable: no

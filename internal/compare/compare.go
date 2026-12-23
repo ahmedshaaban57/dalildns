@@ -28,8 +28,11 @@ const (
 	ClassOptimisticCache Class = "OPTIMISTIC_CACHE"
 	ClassDeclared        Class = "DECLARED_SPLIT_HORIZON"
 	ClassCDN             Class = "CDN_DIFFERENCE"
-	ClassOrderOnly       Class = "ORDER_ONLY"
-	ClassMatch           Class = "MATCH"
+	// ClassBlocked: one server answers with a dead-end address (0.0.0.0) where
+	// the other gives a public one, as ad blockers and filters do.
+	ClassBlocked   Class = "BLOCKED_NAME"
+	ClassOrderOnly Class = "ORDER_ONLY"
+	ClassMatch     Class = "MATCH"
 )
 
 // Severity orders findings in the report.
@@ -55,7 +58,7 @@ func severityOf(c Class) Severity {
 		return SevHigh
 	case ClassOutcome, ClassInconclusive, ClassIntermittent, ClassMissingNoAnswer:
 		return SevMedium
-	case ClassStaleCache, ClassTransient, ClassServingStale, ClassEDNSDropped:
+	case ClassStaleCache, ClassTransient, ClassServingStale, ClassEDNSDropped, ClassBlocked:
 		return SevLow
 	case ClassOrderOnly, ClassOptimisticCache:
 		return SevInfo
@@ -103,6 +106,9 @@ type Finding struct {
 	// (for example the one that sends the CNAME last), so a report with many
 	// vantages can group pairwise findings by location.
 	Causes []Cause `json:"causes,omitempty"`
+	// NotTheSite names the vantages whose address showed another site's
+	// certificate (Options.Sites).
+	NotTheSite []string `json:"not_the_site,omitempty"`
 	// runsApart is set when the pairs come from separate runs: the longest
 	// time between the two observations of a pair.
 	runsApart time.Duration
@@ -215,6 +221,11 @@ type Options struct {
 	// person chose to compare; live monitoring must not compare a silent
 	// agent's old answers with new ones.
 	SeparateRuns bool
+	// Sites holds the result of probe.CheckSite per canonical name and
+	// address. Not nil means the check was made: public addresses that prove
+	// they are the site are a normal difference, one that shows somebody
+	// else's certificate is wrong, and an unproven one is MEDIUM, not HIGH.
+	Sites map[string]map[string]probe.SiteCheck
 }
 
 // Run compares all observations under the given policy.
@@ -318,7 +329,8 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 		tol:      time.Duration(pol.TTLToleranceSeconds) * time.Second,
 		window:   time.Duration(pol.PairWindowSeconds) * time.Second,
 		separate: opt.SeparateRuns,
-		stale:    newTTLSet(pol.StaleReplyTTLs)}
+		stale:    newTTLSet(pol.StaleReplyTTLs),
+		sites:    opt.Sites}
 
 	for _, k := range keys {
 		g := groups[k]
@@ -449,6 +461,7 @@ type context struct {
 	window    time.Duration
 	separate  bool // Options.SeparateRuns
 	stale     ttlSet
+	sites     map[string]map[string]probe.SiteCheck
 }
 
 // pairUp matches each observation in a with the closest observation in b,
@@ -577,6 +590,15 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 		c.inconclusive(&f, last)
 	case decl != nil:
 		c.declared(&f, decl, last)
+	case blockedSide(last) != "":
+		v := blockedSide(last)
+		f.Class = ClassBlocked
+		f.Summary = fmt.Sprintf("%s blocks %s: it answers with a dead-end address.", v, strings.TrimSuffix(name, "."))
+		f.Interpretation = append(f.Interpretation,
+			fmt.Sprintf("%s returned %s; %s returned %s.", va, describe(last.A), vb, describe(last.B)),
+			"Ad blockers, parental controls and security filters answer this way on purpose. No program can reach the site through that address.")
+		f.NextSteps = append(f.NextSteps, "If the name should not be blocked, remove it from the block list of "+v+" or ask whoever runs it.")
+		f.Causes = append(f.Causes, Cause{Vantage: v, Issue: "blocks names (answers with a dead-end address)"})
 	case last.Kind == PairDiffOutcom:
 		outcomeDifference(&f, last)
 	case last.Kind == PairDiffData && c.cdnPublic(&f, last):
@@ -607,6 +629,14 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 				}
 			}
 		}
+		for _, o := range []probe.Result{last.A, last.B} {
+			if c.site(name, o) == probe.SiteBad {
+				f.NotTheSite = append(f.NotTheSite, o.Vantage)
+				f.Causes = append(f.Causes, Cause{Vantage: o.Vantage, Issue: "gives an address that is not the site"})
+				f.Interpretation = append(f.Interpretation, fmt.Sprintf(
+					"%s returned %s, and that address showed a certificate that does not belong to %s: it is not the real site.", o.Vantage, describe(o), strings.TrimSuffix(name, ".")))
+			}
+		}
 		f.NextSteps = append(f.NextSteps,
 			"If this difference is intended, declare it under split_horizon in the policy file with the expected addresses per vantage.",
 			"If it is not intended, compare the two resolvers' configuration for this zone: forwarders, conditional forwarding / stub zones, views and local overrides.",
@@ -619,27 +649,84 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 			"The two locations were not asked at the same time (up to %s apart), so the record may simply have changed in between. Repeat both runs: a difference that comes back each time belongs to the location, not to the time.", apart.Round(time.Second)))
 	}
 	f.Severity = severityOf(f.Class)
+	switch {
+	case f.Class == ClassUnexpected && c.sites != nil && len(f.NotTheSite) == 0 && allPublic(last.A) && allPublic(last.B):
+		f.Severity = SevMedium
+		f.Interpretation = append(f.Interpretation, "Every address is a public one, and it could not be confirmed that they all belong to the site. Big sites often give each server a different address.")
+	case f.Class == ClassBlocked && c.pol.FindCDN(name, typ) != nil:
+		f.Severity = SevMedium // a well-known site, not an ad server
+	}
 	return f, true
 }
 
-// cdnPublic reports whether the finding's name is declared as a CDN name and
-// both sides answered with at least one address, all of them public unicast.
+// cdnPublic reports whether different addresses are normal here: both sides gave
+// only public ones, none was shown to be another site, and either the name is
+// declared as a CDN name or both sides proved they are the site.
 func (c *context) cdnPublic(f *Finding, last Pair) bool {
-	if c.pol.FindCDN(f.QName, f.QType) == nil {
+	if !allPublic(last.A) || !allPublic(last.B) {
 		return false
 	}
-	for _, o := range []probe.Result{last.A, last.B} {
-		addrs := probe.Addresses(o.Answers)
-		if o.Outcome != probe.OutcomeAnswer || len(addrs) == 0 {
-			return false
-		}
-		for _, a := range addrs {
-			if !publicUnicast(a) {
-				return false
-			}
+	a, b := c.site(f.QName, last.A), c.site(f.QName, last.B)
+	if a == probe.SiteBad || b == probe.SiteBad {
+		return false
+	}
+	return c.pol.FindCDN(f.QName, f.QType) != nil || a == probe.SiteOK && b == probe.SiteOK
+}
+
+// site is what is known about the addresses of one answer: bad when any was
+// shown not to be the site, ok when at least one proved that it is.
+func (c *context) site(name string, o probe.Result) probe.SiteCheck {
+	out := probe.SiteUnknown
+	for _, a := range probe.Addresses(o.Answers) {
+		switch c.sites[name][a] {
+		case probe.SiteBad:
+			return probe.SiteBad
+		case probe.SiteOK:
+			out = probe.SiteOK
 		}
 	}
-	return true
+	return out
+}
+
+func allPublic(o probe.Result) bool {
+	addrs := probe.Addresses(o.Answers)
+	for _, a := range addrs {
+		if !publicUnicast(a) {
+			return false
+		}
+	}
+	return o.Outcome == probe.OutcomeAnswer && len(addrs) > 0
+}
+
+// PublicUnicast is publicUnicast for other packages.
+func PublicUnicast(s string) bool { return publicUnicast(s) }
+
+// DeadEnd reports whether o is an answer whose every address leads nowhere
+// (0.0.0.0, :: or loopback), which is how DNS filters block a name.
+func DeadEnd(o probe.Result) bool {
+	addrs := probe.Addresses(o.Answers)
+	for _, a := range addrs {
+		if ip, err := netip.ParseAddr(a); err != nil || !ip.IsUnspecified() && !ip.IsLoopback() {
+			return false
+		}
+	}
+	return o.Outcome == probe.OutcomeAnswer && len(addrs) > 0
+}
+
+// blockedSide is the vantage that blocks the name with a dead-end address while
+// the other gives public addresses or says that the name does not exist (another
+// way to block it), or "".
+func blockedSide(p Pair) string {
+	open := func(o probe.Result) bool {
+		return allPublic(o) || o.Outcome == probe.OutcomeNXDomain || o.Outcome == probe.OutcomeNoData
+	}
+	switch {
+	case DeadEnd(p.A) && open(p.B):
+		return p.A.Vantage
+	case DeadEnd(p.B) && open(p.A):
+		return p.B.Vantage
+	}
+	return ""
 }
 
 var reservedPrefixes = func() []netip.Prefix {
@@ -773,6 +860,9 @@ func outcomeDifference(f *Finding, last Pair) {
 			"NOERROR with an empty answer means the name exists but has no records of this type. NXDOMAIN means the name does not exist at all. These are different statements, so the two resolvers are consulting different data for this name, not merely returning different addresses.")
 	case has(probe.OutcomeAnswer, probe.OutcomeNXDomain):
 		f.Interpretation = append(f.Interpretation, "One resolver knows the name and the other says it does not exist: the name is missing from one resolver's view of the zone.")
+		if allPublic(a) || allPublic(b) {
+			f.Interpretation = append(f.Interpretation, "Some filters block a name this way: they say that it does not exist (measured with a BIND 9.18 response policy zone).")
+		}
 	case has(probe.OutcomeAnswer, probe.OutcomeNoData):
 		f.Interpretation = append(f.Interpretation, "Both resolvers know the name, but only one has records of this type for it.")
 	}
@@ -805,7 +895,9 @@ func (c *context) agreeNow(f *Finding, pairs []Pair, ta, tb vantageTimeline, va,
 				orderOnly++
 			}
 		}
-		if sv, who := servingStale(va, vb, ta, tb); len(sv) > 0 {
+		// A blocked name is not stale: filters send 0.0.0.0 with any TTL they
+		// like (dnsmasq 0, AdGuard Home 10), including the ones that mark stale data.
+		if sv, who := servingStale(va, vb, ta, tb); len(sv) > 0 && !DeadEnd(last.A) {
 			f.Class = ClassServingStale
 			f.Summary = fmt.Sprintf("Both locations return %s, but %s.", describe(last.A), strings.Join(sv, " and "))
 			f.Temporal = append(prefixed(va, ta.notes), prefixed(vb, tb.notes)...)
@@ -867,6 +959,19 @@ func (c *context) agreeNow(f *Finding, pairs []Pair, ta, tb vantageTimeline, va,
 		}
 		return
 	}
+	// A site served from many places may give two servers the same address in
+	// one round and different ones in another: normal, like any CDN difference.
+	normal := true
+	for _, p := range diverged {
+		normal = normal && p.Kind == PairDiffData && c.cdnPublic(f, p)
+	}
+	if normal {
+		f.Class = ClassCDN
+		f.Summary = fmt.Sprintf("%s and %s got different addresses for %s in %d of %d rounds; this site is served from many places (CDN), so that is normal.",
+			va, vb, strings.TrimSuffix(f.QName, "."), len(diverged), len(pairs))
+		return
+	}
+
 	// Answers differed earlier and now agree. Work out which side changed.
 	firstDiff := diverged[0]
 	lastDiff := diverged[len(diverged)-1]

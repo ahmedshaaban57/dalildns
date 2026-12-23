@@ -123,6 +123,11 @@ type Result struct {
 	// used). Tries 2 with an answer means the first query or its reply was
 	// lost: "answered on try 2", a loss hint.
 	Tries int `json:"tries,omitempty"`
+	// LateOutcome and LateMS are set on a missing-name check (ModeNXProbe)
+	// that timed out when one more question, with a longer wait, did get a
+	// reply: the server is slow with such names, not silent.
+	LateOutcome Outcome `json:"late_outcome,omitempty"`
+	LateMS      float64 `json:"late_ms,omitempty"`
 	// TimeoutMS is the wait per UDP attempt, in milliseconds.
 	TimeoutMS int `json:"timeout_ms,omitempty"`
 	// EDNSFallback is true when the query with EDNS got no reply after all

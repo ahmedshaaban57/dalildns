@@ -119,7 +119,7 @@ func TestGlossaryCoversEveryClass(t *testing.T) {
 	all := []compare.Class{compare.ClassUnexpected, compare.ClassPolicyViolation, compare.ClassOutcome, compare.ClassInconclusive,
 		compare.ClassStaleCache, compare.ClassTransient, compare.ClassServingStale, compare.ClassOptimisticCache, compare.ClassDeclared,
 		compare.ClassCDN, compare.ClassOrderOnly, compare.ClassMatch, compare.ClassIntermittent, compare.ClassNXRewriting,
-		compare.ClassMissingNoAnswer, compare.ClassDNSSECFailure, compare.ClassCNAMEOrderRisk, compare.ClassEDNSDropped}
+		compare.ClassMissingNoAnswer, compare.ClassDNSSECFailure, compare.ClassCNAMEOrderRisk, compare.ClassEDNSDropped, compare.ClassBlocked}
 	g := Glossary()
 	for _, c := range all {
 		if e, ok := g[c]; !ok || e.Meaning == "" || e.WhatToDo == "" {

@@ -178,7 +178,10 @@ func TestH4_DelayVersusTimeout(t *testing.T) {
 func TestH4_RouterDropsNXDOMAINOnly(t *testing.T) {
 	need(t, "coredns")
 	b := newBlock()
-	auth := startAuth(t, b, 1, basicRecords)
+	// TTL 60, not 30: the longer wait for missing names spaces the rounds over
+	// 2 s apart, and a source that always says 30 looks like stale serving
+	// (see the "non-caching source" note in internal/compare/temporal.go).
+	auth := startAuth(t, b, 1, "mail 60 IN A 10.10.0.80\n")
 	px := StartFaultProxy(t, &FaultProxy{Listen: b.Addr(2), Upstream: auth.Addr, DropNXDOMAIN: true})
 	rep, obsf := check(t, CheckOpts{
 		Vantages: []string{"good=" + auth.Addr, "router=" + b.Addr(2)},

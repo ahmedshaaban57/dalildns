@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## v0.9.0-rc3 (23 December 2026, pre-release)
+
+### Added
+- Encrypted DNS: a server can be given as `https://1.1.1.1/dns-query` (DNS over HTTPS), on the page and on the command line. The page picks one by default and says when every ordinary server gives an answer that it shows to be false.
+- When servers give different public addresses for a website, the page asks each address for its security certificate. Real copies of the site are normal; an address with somebody else's certificate is reported as not the real site.
+- BLOCKED_NAME: an ad blocker's 0.0.0.0 is called a block, not a wrong address.
+- A note when a server's usual answer takes half a second or more.
+
+### Fixed
+- "Your DNS is fine" when every server said that a site does not exist.
+- A false "keeps giving different answers" alert for big sites such as github.com when the last round agreed.
+- A router that needs a few seconds to say "not found" is called slow, not silent.
+- A serious alert for big sites outside the built-in list, only because servers gave different addresses.
+- A server that says "not found" only after seconds is also called slow when its answer comes while the question is being repeated.
+- A blocked name is no longer called an old answer, or a missing record when another server blocks it with "does not exist".
+- When no server answers, the page says you may be offline instead of blaming each server.
+
+## v0.9.0-rc2 (22 December 2026, pre-release)
 
 ### Added
 - A new browser page: colourful, interactive, in English and Egyptian Arabic, with light and dark themes. Answers appear live while the check runs, and it can be stopped.

@@ -15,6 +15,11 @@ Only the newest version gets fixes.
 - The page loads nothing from the internet.
 - It sends DNS questions only to the servers you pick, including one random
   name per round to see how missing names are handled.
+- One of the servers picked by default is asked over encrypted DNS (HTTPS to
+  1.1.1.1). Untick it if you do not want that.
+- When servers give different public addresses for a website, the page makes a
+  secure connection to those addresses (at most 6 per website) and looks only at
+  the certificate. It requests no page and sends nothing else.
 - It changes no settings and needs no administrator rights.
 - `dnsrel serve` and `dnsrel agent` are for networks: read the sections on
   tokens and TLS in [docs/REFERENCE.md](docs/REFERENCE.md) before opening them

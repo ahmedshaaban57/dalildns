@@ -72,6 +72,13 @@ EOF
   else
     echo "skipped: run scripts/fetch-upstream.sh for AdGuard Home, Pi-hole FTL, Knot, BIND and systemd-resolved"
   fi
+  step "REA: re-check the verdicts capture (F20-F22: dnsmasq, Blocky, AdGuard Home, Unbound, BIND; writes to out/rea-verdicts)"
+  if [[ -x "$AGH" && -x "$BLOCKY" ]] && command -v dnsmasq >/dev/null && command -v unbound >/dev/null && command -v named >/dev/null; then
+    python3 tools/rea_analyze_verdicts.py docs/evidence/verdicts-run "$BLOCKY" "$AGH" "$(command -v dnsmasq)" "$(command -v unbound)" "$(command -v named)" out/rea-verdicts > /dev/null
+    python3 -c 'import json; d=json.load(open("out/rea-verdicts/verdicts-findings.json"))["findings"]; print("Q1 blocked A:", {k: [(r["rcode"], r["addresses"], r["ttl"]) for r in v["A"]] for k, v in d["q1_blocked_name"]["distinct_replies"].items()})'
+  else
+    echo "skipped: run scripts/fetch-upstream.sh for Blocky, AdGuard Home, dnsmasq, Unbound and BIND"
+  fi
   step "REA: re-check the live-monitoring capture (F9, writes to out/rea-serve)"
   python3 tools/rea_analyze_serve.py docs/evidence/serve-run out/rea-serve | grep huge
   BBE="${BLACKBOX:-tools/upstream/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter}"

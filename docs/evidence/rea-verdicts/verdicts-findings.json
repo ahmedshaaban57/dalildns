@@ -1,0 +1,821 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "path": "/home/user/dns-reliability/tools/upstream/blocky-v0.38.0/blocky"
+   },
+   "evidence_id": "ev_2b1281c95484852fffae95dbf40d59fd31dc6e135c601ab88ff40f037fc8e0ac",
+   "is_error": false,
+   "label": "400-blocky-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome"
+   },
+   "evidence_id": "ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9",
+   "is_error": false,
+   "label": "401-adguard-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/dnsmasq"
+   },
+   "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+   "is_error": false,
+   "label": "402-dnsmasq-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/unbound"
+   },
+   "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+   "is_error": false,
+   "label": "403-unbound-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/named"
+   },
+   "evidence_id": "ev_fd126d701e9020fe1382cdf2c1b9ad46af5d02aeee05aa31dc66e5c0eda07ea6",
+   "is_error": false,
+   "label": "404-named-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53 && ip.src in {127.0.0.44, 127.0.0.80, 127.0.0.81, 127.0.0.82, 127.0.0.84, 127.0.0.85} && dns.qry.name == \"ads.corp.example\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.qry.type",
+     "dns.count.answers",
+     "dns.resp.ttl",
+     "dns.a",
+     "dns.aaaa"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/verdicts/verdicts.pcapng"
+   },
+   "evidence_id": "ev_eb1eb95bd39ee961a603090dc02a2995211e635fe36b3556529dc7a3e9a77811",
+   "is_error": false,
+   "label": "410-q1-blocked",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "udp.port == 53 && dns.qry.name contains \"dnsrel-nx-\"",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.id",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.qry.type",
+     "dns.count.answers",
+     "dns.resp.ttl",
+     "dns.a",
+     "dns.aaaa"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/verdicts/verdicts.pcapng"
+   },
+   "evidence_id": "ev_6976c39afe3f8bb18cc899943007a4a48c80ceac2a631d354cd7a0cb89adccc0",
+   "is_error": false,
+   "label": "411-q2-slow-not-found",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "tcp.port == 443 && ip.addr == 127.0.0.85 && http2 && (dns || http2.headers.method || http2.headers.status)",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "tcp.srcport",
+     "tcp.dstport",
+     "http2.streamid",
+     "http2.headers.method",
+     "http2.headers.path",
+     "http2.headers.content_type",
+     "http2.headers.status",
+     "dns.id",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/verdicts/verdicts.pcapng"
+   },
+   "evidence_id": "ev_d8f9b1578ad9cfecf2b57b7b78c0b6e94c435e9ebbe179570521ca54f715e521",
+   "is_error": false,
+   "label": "412-q3-doh",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "tls.handshake.type == 1",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.dst",
+     "tls.handshake.extensions_alpn_str",
+     "tls.handshake.extensions_server_name"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/verdicts/verdicts.pcapng"
+   },
+   "evidence_id": "ev_df4c5b4242c5462f11bdeb167411e433967b45ed1655c33028857d4ea6e57d4b",
+   "is_error": false,
+   "label": "413-q3-tls",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "identity": {
+   "adguard": {
+    "evidence_id": "ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9",
+    "go_version": "go1.27.3",
+    "module": "github.com/AdguardTeam/AdGuardHome\t(devel)\t",
+    "sha256": "6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1",
+    "vcs.revision": null
+   },
+   "blocky": {
+    "evidence_id": "ev_2b1281c95484852fffae95dbf40d59fd31dc6e135c601ab88ff40f037fc8e0ac",
+    "go_version": "go1.27.1",
+    "module": "github.com/0xERR0R/blocky\tv0.38.0\t",
+    "sha256": "7b366d5da415cafa311951f7ef384e25cdceba75d6bdc3e5d5b8b6d3ed2ef1fe",
+    "vcs.revision": "b8176d2cfef0a3b8db4404c1a98432c66c3b1ba1"
+   },
+   "dnsmasq": {
+    "build_id": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b",
+    "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+    "fdo_package": null,
+    "sha256": "c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2"
+   },
+   "named": {
+    "build_id": "5549195c98e78fd2532c2e953198c4822950a0a9",
+    "evidence_id": "ev_fd126d701e9020fe1382cdf2c1b9ad46af5d02aeee05aa31dc66e5c0eda07ea6",
+    "fdo_package": null,
+    "sha256": "8885c5325cd00f8593b58dc624502fb395b38aa5ee5549706e3af37e3d1b6721"
+   },
+   "unbound": {
+    "build_id": "e1db6d89a1a8c3539746f1b381d510fbfad5574e",
+    "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+    "fdo_package": null,
+    "sha256": "86b0ed770ea6726bb4573f13c45f29331a4730216e8d54d9194d52ad8cdc2b6b"
+   }
+  },
+  "q1_blocked_name": {
+   "distinct_replies": {
+    "adguard": {
+     "A": [
+      {
+       "addresses": [
+        "0.0.0.0"
+       ],
+       "rcode": 0,
+       "ttl": 10
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [
+        "::"
+       ],
+       "rcode": 0,
+       "ttl": 10
+      }
+     ]
+    },
+    "bind": {
+     "A": [
+      {
+       "addresses": [],
+       "rcode": 3,
+       "ttl": null
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [],
+       "rcode": 3,
+       "ttl": null
+      }
+     ]
+    },
+    "blocky": {
+     "A": [
+      {
+       "addresses": [
+        "0.0.0.0"
+       ],
+       "rcode": 0,
+       "ttl": 21600
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [
+        "::"
+       ],
+       "rcode": 0,
+       "ttl": 21600
+      }
+     ]
+    },
+    "dnsmasq": {
+     "A": [
+      {
+       "addresses": [
+        "0.0.0.0"
+       ],
+       "rcode": 0,
+       "ttl": 0
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [
+        "::"
+       ],
+       "rcode": 0,
+       "ttl": 0
+      }
+     ]
+    },
+    "unbound": {
+     "A": [
+      {
+       "addresses": [
+        "0.0.0.0"
+       ],
+       "rcode": 0,
+       "ttl": 3600
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [
+        "::"
+       ],
+       "rcode": 0,
+       "ttl": 3600
+      }
+     ]
+    },
+    "upstream": {
+     "A": [
+      {
+       "addresses": [
+        "151.101.65.140"
+       ],
+       "rcode": 0,
+       "ttl": 60
+      }
+     ],
+     "AAAA": [
+      {
+       "addresses": [
+        "2a04:4e42:200::396"
+       ],
+       "rcode": 0,
+       "ttl": 60
+      }
+     ]
+    }
+   },
+   "evidence_id": "ev_eb1eb95bd39ee961a603090dc02a2995211e635fe36b3556529dc7a3e9a77811",
+   "note": "rcode 0 = NOERROR, 3 = NXDOMAIN. upstream is the unblocked answer."
+  },
+  "q2_slow_not_found": {
+   "evidence_id": "ev_6976c39afe3f8bb18cc899943007a4a48c80ceac2a631d354cd7a0cb89adccc0",
+   "note": "Seconds since the client's first query for that name.",
+   "per_server": {
+    "adguard": {
+     "dnsrel-nx-8b65b640a12f.corp.example": {
+      "queries": [
+       0.0,
+       2.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       },
+       {
+        "rcode": 0,
+        "s_after_first_query": 3.0
+       }
+      ]
+     },
+     "dnsrel-nx-c96ab55ef6e4.corp.example": {
+      "queries": [
+       0.0,
+       2.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       },
+       {
+        "rcode": 0,
+        "s_after_first_query": 3.0
+       }
+      ]
+     }
+    },
+    "bind": {
+     "dnsrel-nx-876893ea69ac.corp.example": {
+      "queries": [
+       0.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       }
+      ]
+     },
+     "dnsrel-nx-8b65b640a12f.corp.example": {
+      "queries": [
+       0.0,
+       2.0,
+       4.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       }
+      ]
+     },
+     "dnsrel-nx-8d6ab677fc35.corp.example": {
+      "queries": [
+       0.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       }
+      ]
+     },
+     "dnsrel-nx-c96ab55ef6e4.corp.example": {
+      "queries": [
+       0.0,
+       2.0,
+       4.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 8.21
+       }
+      ]
+     }
+    },
+    "blocky": {
+     "dnsrel-nx-6409ec47b1a3.corp.example": {
+      "queries": [
+       0.0
+      ],
+      "replies": [
+       {
+        "rcode": 2,
+        "s_after_first_query": 6.0
+       }
+      ]
+     },
+     "dnsrel-nx-8b65b640a12f.corp.example": {
+      "queries": [
+       0.0,
+       2.0,
+       4.0
+      ],
+      "replies": [
+       {
+        "rcode": 2,
+        "s_after_first_query": 6.0
+       },
+       {
+        "rcode": 2,
+        "s_after_first_query": 8.0
+       },
+       {
+        "rcode": 2,
+        "s_after_first_query": 10.01
+       }
+      ]
+     },
+     "dnsrel-nx-c96ab55ef6e4.corp.example": {
+      "queries": [
+       0.0,
+       2.0,
+       4.0
+      ],
+      "replies": [
+       {
+        "rcode": 2,
+        "s_after_first_query": 6.01
+       },
+       {
+        "rcode": 2,
+        "s_after_first_query": 8.01
+       },
+       {
+        "rcode": 2,
+        "s_after_first_query": 10.01
+       }
+      ]
+     },
+     "dnsrel-nx-e4caf4c9e1d2.corp.example": {
+      "queries": [
+       0.0
+      ],
+      "replies": [
+       {
+        "rcode": 2,
+        "s_after_first_query": 6.01
+       }
+      ]
+     }
+    },
+    "dnsmasq": {
+     "dnsrel-nx-8b65b640a12f.corp.example": {
+      "queries": [
+       0.0,
+       2.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       }
+      ]
+     },
+     "dnsrel-nx-c96ab55ef6e4.corp.example": {
+      "queries": [
+       0.0,
+       2.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       },
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       }
+      ]
+     }
+    },
+    "unbound": {
+     "dnsrel-nx-70cd294057bc.corp.example": {
+      "queries": [
+       0.0
+      ],
+      "replies": []
+     },
+     "dnsrel-nx-8b65b640a12f.corp.example": {
+      "queries": [
+       0.0,
+       2.0
+      ],
+      "replies": [
+       {
+        "rcode": 3,
+        "s_after_first_query": 3.0
+       }
+      ]
+     },
+     "dnsrel-nx-c96ab55ef6e4.corp.example": {
+      "queries": [
+       0.0,
+       2.0,
+       4.0
+      ],
+      "replies": []
+     }
+    }
+   }
+  },
+  "q3_doh": {
+   "bind_exchanges": [
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "www.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-eb310d653372.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "a": [
+      "151.101.1.140"
+     ],
+     "content_type": [
+      "application/dns-message"
+     ],
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "www.corp.example"
+     ],
+     "rcode": [
+      "0"
+     ],
+     "status": [
+      "200"
+     ],
+     "to_server": false
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-eb310d653372.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-69b6b4455e87.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "www.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-a3bfac6d575e.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "a": [
+      "151.101.1.140"
+     ],
+     "content_type": [
+      "application/dns-message"
+     ],
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "www.corp.example"
+     ],
+     "rcode": [
+      "0"
+     ],
+     "status": [
+      "200"
+     ],
+     "to_server": false
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-a3bfac6d575e.corp.example"
+     ],
+     "to_server": true
+    },
+    {
+     "content_type": [
+      "application/dns-message"
+     ],
+     "method": [
+      "POST"
+     ],
+     "path": [
+      "/dns-query"
+     ],
+     "to_server": true
+    },
+    {
+     "dns_id": [
+      "0x0000"
+     ],
+     "qname": [
+      "dnsrel-nx-a0f7c234bc44.corp.example"
+     ],
+     "to_server": true
+    }
+   ],
+   "client_hellos": [
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "unbound"
+    },
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "unbound"
+    },
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "bind"
+    },
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "bind"
+    },
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "unbound"
+    },
+    {
+     "alpn": [
+      "h2",
+      "http/1.1"
+     ],
+     "sni": [],
+     "to": "unbound"
+    }
+   ],
+   "evidence_id": "ev_d8f9b1578ad9cfecf2b57b7b78c0b6e94c435e9ebbe179570521ca54f715e521",
+   "tls_evidence_id": "ev_df4c5b4242c5462f11bdeb167411e433967b45ed1655c33028857d4ea6e57d4b"
+  }
+ },
+ "lab_versions": [
+  "Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley",
+  "blocky v0.38.0",
+  "AdGuard Home, version v0.107.80",
+  "Version 1.19.2",
+  "BIND 9.18.39-0ubuntu0.24.04.9-Ubuntu (Extended Support Version) <id:>"
+ ],
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}

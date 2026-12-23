@@ -46,7 +46,7 @@
   }
 
   // ---- servers as shown on screen ----
-  var LOOK = { system: ["system", "sky"], router: ["router", "sun"], cloudflare: ["cloud", "leaf"], google: ["globe", "leaf"], "practice-home": ["router", "sun"], "practice-office": ["server", "sky"], "practice-cafe": ["cup", "leaf"] };
+  var LOOK = { system: ["system", "sky"], router: ["router", "sun"], cloudflare: ["cloud", "leaf"], google: ["globe", "leaf"], doh: ["lock", "leaf"], "practice-home": ["router", "sun"], "practice-office": ["server", "sky"], "practice-cafe": ["cup", "leaf"] };
   function look(s) {
     var l = LOOK[s.kind] || ["server", "sky"];
     return el("span", "bubble " + l[1], icon(l[0]));
@@ -54,7 +54,7 @@
   function srvName(s) { return s.kind ? t("k_" + s.kind) : s.label; }
   function srvAddr(s) {
     if (!s.addr || /^practice/.test(s.kind || "")) return null;
-    return el("span", "addr", s.addr.replace(/^\[(.*)\]:53$/, "$1").replace(/^([\d.]+):53$/, "$1"));
+    return el("span", "addr", s.addr.replace(/^https:\/\/([^\/]*).*$/, "$1").replace(/^\[(.*)\]:53$/, "$1").replace(/^([\d.]+):53$/, "$1"));
   }
 
   // ---- set-up view ----
@@ -115,6 +115,7 @@
   $("clear").addEventListener("click", function () { names = []; drawChips(); $("site").focus(); });
   // The same rule as normAddr in gui.go: an IPv4 or IPv6 address, with an optional port.
   function validAddr(v) {
+    if (/^https:/i.test(v)) { try { var u = new URL(v); return /^https:\/\//.test(v) && !!u.hostname && !u.username && !u.hash && !/[\s{}]/.test(v); } catch (e) { return false; } }
     var m = /^(\d+(?:\.\d+){3})(?::(\d+))?$/.exec(v), ip4 = !!m;
     if (!m) m = /^\[([^\[\]]+)\](?::(\d+))?$/.exec(v) || [v, v];
     if (m[2] !== undefined && !(m[2].length < 6 && +m[2] > 0 && +m[2] < 65536)) return false;

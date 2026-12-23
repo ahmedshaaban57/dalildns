@@ -33,11 +33,12 @@ var glossaryAR = map[compare.Class]arEntry{
 	compare.ClassOptimisticCache: {"Quick answer from memory", "رد سريع من الذاكرة", "السيرفر رد من ذاكرته وهو بيجيب الجديد. دي طريقة عادية للسرعة.", "مفيش حاجة تتعمل."},
 	compare.ClassDeclared:        {"Different on purpose", "مختلف بقصد", "السيرفرات مختلفة بقصد (مثلًا المكتب والـ VPN بيظهروا عناوين مختلفة).", "مفيش حاجة تتعمل."},
 	compare.ClassCDN:             {"Nearest copy of a big site", "أقرب نسخة من موقع كبير", "المواقع الكبيرة ليها نسخ في أماكن كتير، وكل سيرفر DNS بياخد عنوان النسخة القريبة منه، فالعناوين بتختلف. ده طبيعي.", "مفيش حاجة تتعمل."},
+	compare.ClassBlocked:         {"Blocked on purpose", "ممنوع بقصد", "سيرفر بيرد بعنوان مالوش وجود بقصد، فالموقع مش بيفتح. مانع الإعلانات والفلاتر بيشتغلوا كده.", "مفيش حاجة تتعمل لو عندك مانع إعلانات أو فلتر. لو الموقع المفروض يفتح، اسمح بيه من هناك."},
 	compare.ClassOrderOnly:       {"Same addresses, other order", "نفس العناوين بترتيب مختلف", "السيرفرين ردّوا بنفس العناوين بس بترتيب مختلف. ده مالوش ضرر.", "مفيش حاجة تتعمل."},
 	compare.ClassMatch:           {"Same answer", "نفس الرد", "السيرفرين ردّوا نفس الرد.", "مفيش حاجة تتعمل."},
 	compare.ClassIntermittent:    {"Answer keeps changing", "الرد بيتغيّر كل شوية", "رد السيرفر بيتغيّر رايح جاي من سؤال للتاني.", "جرّب سيرفر DNS تاني. لو المشكلة راحت، يبقى الأولاني مش مستقر."},
 	compare.ClassNXRewriting:     {"Mistyped names are redirected", "الأسماء الغلط بتتحوّل", "سيرفر بيبعتك لعنوان لما تكتب اسم مش موجود (غالبًا صفحة إعلانات أو بحث).", "استخدم سيرفر DNS ما بيعملش كده، أو اقفل خاصية \"DNS assist\" أو \"error redirect\" من الراوتر."},
-	compare.ClassMissingNoAnswer: {"Never says \"not found\"", "مش بيقول \"مش موجود\"", "سيرفر بيرد على الأسماء الحقيقية، لكن الأسماء اللي مش موجودة بيسكت عليها (فالبرامج تفضل مستنية) أو بيرد بخطأ، بدل ما يقول \"مش موجود\".", "حدّث الراوتر أو اختار سيرفر DNS تاني."},
+	compare.ClassMissingNoAnswer: {"Never says \"not found\"", "مش بيقول \"مش موجود\"", "سيرفر بيرد على الأسماء الحقيقية، لكن الأسماء اللي مش موجودة بيسكت عليها أو بيتأخر (فالبرامج تفضل مستنية) أو بيرد بخطأ، بدل ما يقول \"مش موجود\".", "حدّث الراوتر أو اختار سيرفر DNS تاني."},
 	compare.ClassDNSSECFailure:   {"Security check failed", "فحص الأمان فشل", "سيرفر رفض يرد لأن توقيعات الأمان بتاعة الاسم (DNSSEC) مش مظبوطة.", "ممكن إعدادات الموقع نفسه تكون بايظة. جرّب سيرفر DNS تاني، وما تقفلش فحص الأمان إلا لو عارف ليه."},
 	compare.ClassCNAMEOrderRisk:  {"Answer in an unusual order", "رد بترتيب غريب", "سيرفر بيبعت الرد بترتيب مش معتاد، وفيه برامج قديمة ما بتعرفش تقراه.", "استخدم سيرفر DNS تاني، أو حدّث الراوتر."},
 	compare.ClassEDNSDropped:     {"Modern questions are blocked", "الأسئلة الحديثة بتتمنع", "فيه حاجة بينك وبين السيرفر بترمي أسئلة الـ DNS الحديثة، فالرد بيتأخر لحد ما نسأل بالطريقة القديمة.", "حدّث برنامج الراوتر أو الـ firewall، واقفل أي خاصية فلترة للـ DNS فيه."},
@@ -63,6 +64,8 @@ func labelAR(s Server) string {
 		return "DNS الكمبيوتر ده" + ip
 	case "router":
 		return "الراوتر بتاعك" + ip
+	case "doh":
+		return "Cloudflare مشفّر" + ip
 	case "custom":
 		return "سيرفر أضفته" + ip
 	case "practice-home":
@@ -129,6 +132,12 @@ func describeAR(g *group, a, b string, cdnNote bool) (text, advice string) {
 		if g.silent == 0 && g.replied > 0 {
 			text = a + " بيرد بخطأ على الأسماء اللي مش موجودة"
 		}
+		if g.delayMS > 0 {
+			text = fmt.Sprintf("%s بطيء مع الأسماء اللي مش موجودة (حوالي %.1f ثانية)", a, g.delayMS/1000)
+			advice = "لو كتبت اسم غلط، هتستنى شوية قبل ما يظهرلك الخطأ. المواقع الحقيقية مش متأثرة. حدّث الراوتر أو اختار سيرفر DNS تاني."
+		}
+	case compare.ClassBlocked:
+		text = fmt.Sprintf("%s مانع %s", a, n)
 	case compare.ClassNXRewriting:
 		text = a + " بيبعتك لعنوان تاني لما تكتب اسم مش موجود (غالبًا صفحة إعلانات)"
 	case compare.ClassInconclusive:
@@ -146,7 +155,10 @@ func describeAR(g *group, a, b string, cdnNote bool) (text, advice string) {
 			text = fmt.Sprintf("%s بيدي عنوان لـ %s مختلف عن %s", a, n, othersAR(g.others))
 			advice = "خلي بالك من السيرفر ده، لأن الباقيين متفقين مع بعض. أعد الفحص، ولو فضلت زي ما هي استخدم واحد من التانيين. ولو الاسم ده داخلي في شغلك أو الـ VPN، ممكن الاختلاف يكون بقصد."
 		}
-		if cdnNote {
+		if g.fake {
+			text = fmt.Sprintf("%s بيبعتك لعنوان مش بتاع %s الحقيقي", a, n)
+			advice = "العنوان ده ظهر بشهادة أمان بتاعة موقع تاني. ما تكتبش فيه أي باسورد. استخدم سيرفر DNS تاني، ولو ده فلتر أو شبكة شغل إنت عارفها ممكن يكون بقصد."
+		} else if cdnNote {
 			advice = "اختلاف العناوين في المواقع الكبيرة غالبًا طبيعي (CDN): الموقع ليه نسخ كتير، وكل سيرفر بيدي عنوان أقرب نسخة ليه. لو الموقع بيفتح معاك عادي، تجاهل ده."
 		}
 	case compare.ClassPolicyViolation:
