@@ -1,0 +1,17 @@
+# Unbound for lab/stale-chain-lab.sh (127.0.0.94): serve-expired on.
+server:
+  interface: 127.0.0.94@53
+  access-control: 127.0.0.0/8 allow
+  do-not-query-localhost: no
+  module-config: "iterator"
+  serve-expired: yes
+  username: ""
+  chroot: ""
+  directory: "@WORK@"
+  pidfile: "@WORK@/unbound.pid"
+  use-syslog: no
+forward-zone:
+  name: "."
+  forward-addr: 127.0.0.45
+remote-control:
+  control-enable: no

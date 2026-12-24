@@ -99,3 +99,21 @@ func TestCheckSite(t *testing.T) {
 		t.Errorf("closed port: %q", r)
 	}
 }
+
+func TestSiteOwner(t *testing.T) {
+	ts := httptest.NewTLSServer(nil)
+	defer ts.Close()
+	roots := x509.NewCertPool()
+	roots.AddCert(ts.Certificate())
+	addr := ts.Listener.Addr().String()
+	ctx := context.Background()
+	if o := SiteOwner(ctx, "facebook.com", addr, time.Second, roots); !strings.Contains(o, "example.com") {
+		t.Errorf("trusted certificate for another name: %q", o)
+	}
+	if o := SiteOwner(ctx, "facebook.com", addr, time.Second, x509.NewCertPool()); o != "" {
+		t.Errorf("untrusted: %q", o)
+	}
+	if o := SiteOwner(ctx, "facebook.com", "127.0.0.1:1", time.Second, roots); o != "" {
+		t.Errorf("closed port: %q", o)
+	}
+}

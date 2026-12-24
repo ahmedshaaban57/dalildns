@@ -109,6 +109,9 @@ type Finding struct {
 	// NotTheSite names the vantages whose address showed another site's
 	// certificate (Options.Sites).
 	NotTheSite []string `json:"not_the_site,omitempty"`
+	// Unconfirmed is set when servers gave different public addresses and
+	// Options.Sites holds no proof for or against any address of the name.
+	Unconfirmed bool `json:"unconfirmed,omitempty"`
 	// runsApart is set when the pairs come from separate runs: the longest
 	// time between the two observations of a pair.
 	runsApart time.Duration
@@ -383,6 +386,7 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 		if checkOptimistic(&rep.Findings[i], rc, ctx.stale) {
 			changed = true
 		}
+		ctx.unconfirmed(&rep.Findings[i], rc)
 		if changed && rep.Findings[i].Class != before {
 			rep.Counts[before]--
 			if rep.Counts[before] == 0 {
@@ -671,6 +675,36 @@ func (c *context) cdnPublic(f *Finding, last Pair) bool {
 		return false
 	}
 	return c.pol.FindCDN(f.QName, f.QType) != nil || a == probe.SiteOK && b == probe.SiteOK
+}
+
+// unconfirmed lowers a difference between public addresses when the site check
+// ran and settled nothing: that is no evidence against any server.
+func (c *context) unconfirmed(f *Finding, rc rechecks) {
+	if f.Class != ClassUnexpected && f.Class != ClassIntermittent || f.Policy != nil {
+		return
+	}
+	checked, ok := c.sites[f.QName]
+	if !ok {
+		return
+	}
+	for _, r := range checked {
+		if r != probe.SiteUnknown {
+			return
+		}
+	}
+	seen := append([]probe.Result{}, f.Evidence...)
+	for _, v := range []string{f.VantageA, f.VantageB} {
+		for _, rs := range rc[f.QName+"|"+f.QType][v] {
+			seen = append(seen, rs...)
+		}
+	}
+	for _, o := range seen {
+		if usable(o) && !allPublic(o) {
+			return
+		}
+	}
+	f.Unconfirmed, f.Severity = true, SevLow
+	f.Interpretation = append(f.Interpretation, "None of the addresses could be confirmed or ruled out by a security certificate, so this difference is not evidence against any server.")
 }
 
 // site is what is known about the addresses of one answer: bad when any was

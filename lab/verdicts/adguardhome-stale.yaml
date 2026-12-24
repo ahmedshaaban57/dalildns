@@ -1,0 +1,20 @@
+# AdGuard Home v0.107.80 for lab/stale-chain-lab.sh (127.0.0.92): defaults plus
+# the optimistic cache.
+http:
+  address: 127.0.0.1:3092
+users: []
+dns:
+  bind_hosts: [127.0.0.92]
+  port: 53
+  upstream_dns: [127.0.0.45]
+  bootstrap_dns: [127.0.0.45]
+  cache_enabled: true
+  cache_optimistic: true
+  ratelimit: 0
+  use_private_ptr_resolvers: false
+filtering:
+  protection_enabled: true
+  filtering_enabled: true
+statistics: {enabled: false}
+querylog: {enabled: false}
+schema_version: 29

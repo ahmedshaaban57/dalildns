@@ -144,9 +144,20 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			}
 		}
 	}
+	unconfirmed := map[string]bool{}
 	for _, f := range rep.Findings {
-		if f.Severity < compare.SevLow || f.VantageB != "" && w.skip[f.QName] {
+		unconfirmed[f.QName] = unconfirmed[f.QName] || f.Unconfirmed
+	}
+	for _, f := range rep.Findings {
+		if f.Class == compare.ClassOutcome && serverFailed(f) {
+			f.Class = compare.ClassInconclusive // an error says nothing about whether the name exists
+		}
+		// A server that failed is named even when the name has a problem of its own.
+		if f.Severity < compare.SevLow || f.VantageB != "" && w.skip[f.QName] && f.Class != compare.ClassInconclusive {
 			continue
+		}
+		if f.Unconfirmed || unconfirmed[f.QName] && (f.Class == compare.ClassTransient || f.Class == compare.ClassStaleCache) {
+			continue // one problem per name, from wideProblems
 		}
 		if f.Class == compare.ClassInconclusive && (silent[f.VantageA] || silent[f.VantageB]) {
 			continue
@@ -280,7 +291,7 @@ func oddKey(f compare.Finding) string { return string(f.Class) + "\x00" + f.QNam
 func oddOnesOut(rep compare.Report, addr map[string]string) map[string]oddOne {
 	pairs := map[string][]compare.Finding{}
 	for _, f := range rep.Findings {
-		if (f.Class == compare.ClassUnexpected || f.Class == compare.ClassOutcome) && f.VantageB != "" {
+		if (f.Class == compare.ClassUnexpected || f.Class == compare.ClassOutcome && !serverFailed(f)) && f.VantageB != "" {
 			pairs[oddKey(f)] = append(pairs[oddKey(f)], f)
 		}
 	}
@@ -331,6 +342,20 @@ func failedServer(f compare.Finding) (string, string) {
 		return f.VantageA, "silent"
 	}
 	return server, how
+}
+
+// serverFailed reports whether one side of a finding ended without a usable answer.
+func serverFailed(f compare.Finding) bool {
+	last := map[string]probe.Result{}
+	for _, o := range f.Evidence {
+		last[o.Vantage] = o
+	}
+	for _, o := range last {
+		if !usable(o) {
+			return true
+		}
+	}
+	return false
 }
 
 func usable(o probe.Result) bool {
@@ -391,6 +416,7 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		text = a + " sends you to an address for names that don't exist (it rewrites mistakes, often to an ads page)"
 	case compare.ClassInconclusive:
 		text = a + " did not answer " + n
+		advice = "This server may block the name, or could not reach the website's own DNS. Run the check again. If it stays, use another DNS server."
 		switch g.failure {
 		case "error":
 			text = a + " replied with an error for " + n

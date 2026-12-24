@@ -118,16 +118,19 @@ func wideProblems(rep compare.Report, addr map[string]string, silent map[string]
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	var lost, unknown, changed []string
+	var lost, unknown, noAddress, changed []string
 	for _, n := range names {
 		short := strings.TrimSuffix(n, ".")
-		found := false
+		found, exists := false, true // exists: every server that replied knows the name
 		for _, o := range last[n] {
+			exists = exists && o.Outcome == probe.OutcomeNoData
 			found = found || o.Outcome == probe.OutcomeAnswer
 		}
 		switch {
 		case !found && isKnownSite(short):
 			lost = append(lost, short)
+		case !found && exists:
+			noAddress = append(noAddress, short)
 		case !found:
 			unknown = append(unknown, short)
 		case changedOnTheWay(last[n], fake[n], addr):
@@ -149,11 +152,36 @@ func wideProblems(rep compare.Report, addr map[string]string, silent map[string]
 			"مفيش ولا سيرفر لقى عنوان لـ "+namesTextAR(unknown),
 			"راجع كتابة الاسم. لو صح، ممكن الموقع يكون اتقفل، أو الاسم شغال جوه شغل أو VPN بس.")
 	}
+	if n := len(noAddress); n > 0 {
+		text, textAR := " exists but has no website address", " موجود، بس مالوش عنوان موقع"
+		if n > 1 {
+			text, textAR = " exist but have no website address", " موجودين، بس مالهمش عنوان موقع"
+		}
+		w.add(compare.SevLow, nil, namesText(noAddress)+text,
+			"Nothing is wrong with your DNS. Such names are often used only by programs or for email. If you wanted a website, try the name with www in front.",
+			namesTextAR(noAddress)+textAR,
+			"مفيش مشكلة في الـ DNS عندك. الأسماء دي غالبًا بتستخدمها البرامج أو الإيميل بس. لو كنت عايز موقع، جرّب تكتب www قبل الاسم.")
+	}
 	if len(changed) > 0 {
 		w.add(compare.SevHigh, plain, "DNS answers are being changed on the way to you, for "+namesText(changed),
 			"Every ordinary server, even a public one, gives an answer that the encrypted check shows is not the real one. Your provider, router or a filter is probably doing it. If you did not set that up, turn on \"Secure DNS\" in your browser.",
 			"ردود الـ DNS بتتغيّر في السكة قبل ما توصلك، في "+namesTextAR(changed),
 			"كل السيرفرات العادية، حتى العامة، بتدي رد الفحص المشفّر أثبت إنه مش الحقيقي. غالبًا شركة النت أو الراوتر أو فلتر هو اللي بيعمل كده. لو مش إنت اللي مركّب فلتر، شغّل \"Secure DNS\" من إعدادات المتصفح.")
+	}
+	seen := map[string]bool{}
+	var unconfirmed []string
+	for _, f := range rep.Findings {
+		if f.Unconfirmed && !w.skip[f.QName] && !seen[f.QName] {
+			seen[f.QName] = true
+			unconfirmed = append(unconfirmed, strings.TrimSuffix(f.QName, "."))
+		}
+	}
+	if len(unconfirmed) > 0 {
+		sort.Strings(unconfirmed)
+		w.add(compare.SevLow, nil, "Could not confirm the addresses of "+namesText(unconfirmed),
+			"The servers gave different addresses, which is normal for big sites, but none of the addresses could prove which website it belongs to. If the site opens for you, ignore this. It may also be blocked on your network.",
+			"ماقدرناش نتأكد من عناوين "+namesTextAR(unconfirmed),
+			"السيرفرات ردّت بعناوين مختلفة، وده طبيعي في المواقع الكبيرة، بس مفيش ولا عنوان قدر يثبت هو بتاع أنهي موقع. لو الموقع بيفتح معاك، تجاهل ده. وممكن يكون محجوب على الشبكة عندك.")
 	}
 	return w
 }

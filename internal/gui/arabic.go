@@ -142,6 +142,7 @@ func describeAR(g *group, a, b string, cdnNote bool) (text, advice string) {
 		text = a + " بيبعتك لعنوان تاني لما تكتب اسم مش موجود (غالبًا صفحة إعلانات)"
 	case compare.ClassInconclusive:
 		text = a + " ما ردش على " + n
+		advice = "ممكن السيرفر ده مانع الاسم، أو ماقدرش يوصل للـ DNS بتاع الموقع نفسه. أعد الفحص، ولو فضلت زي ما هي استخدم سيرفر DNS تاني."
 		switch g.failure {
 		case "error":
 			text = a + " رد بخطأ على " + n

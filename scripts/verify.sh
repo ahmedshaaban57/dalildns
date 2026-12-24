@@ -79,6 +79,13 @@ EOF
   else
     echo "skipped: run scripts/fetch-upstream.sh for Blocky, AdGuard Home, dnsmasq, Unbound and BIND"
   fi
+  step "REA: re-check the stale chain capture (F23: dnsmasq, AdGuard Home, Unbound, BIND; writes to out/rea-stale-chain)"
+  if [[ -x "$AGH" ]] && command -v dnsmasq >/dev/null && command -v unbound >/dev/null && command -v named >/dev/null; then
+    python3 tools/rea_analyze_stale_chain.py docs/evidence/stale-chain-run "$AGH" "$(command -v dnsmasq)" "$(command -v unbound)" "$(command -v named)" out/rea-stale-chain > /dev/null
+    python3 -c 'import json; d=json.load(open("out/rea-stale-chain/stale-chain-findings.json"))["findings"]["stale_chain"]["per_server"]; print({k: v["short-alias.corp.example"][-1]["ttls"] for k, v in d.items()})'
+  else
+    echo "skipped: run scripts/fetch-upstream.sh for AdGuard Home, dnsmasq, Unbound and BIND"
+  fi
   step "REA: re-check the live-monitoring capture (F9, writes to out/rea-serve)"
   python3 tools/rea_analyze_serve.py docs/evidence/serve-run out/rea-serve | grep huge
   BBE="${BLACKBOX:-tools/upstream/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter}"

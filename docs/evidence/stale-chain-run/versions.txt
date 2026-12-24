@@ -1,0 +1,4 @@
+Dnsmasq version 2.91  Copyright (c) 2000-2025 Simon Kelley
+AdGuard Home, version v0.107.80
+Version 1.19.2
+BIND 9.18.39-0ubuntu0.24.04.9-Ubuntu (Extended Support Version) <id:>

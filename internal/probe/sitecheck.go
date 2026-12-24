@@ -6,6 +6,8 @@ import (
 	"crypto/x509"
 	"errors"
 	"net"
+	"sort"
+	"strings"
 	"time"
 )
 
@@ -37,4 +39,35 @@ func CheckSite(ctx context.Context, name, addr string, timeout time.Duration, ro
 		return SiteBad
 	}
 	return SiteUnknown
+}
+
+// SiteOwner makes the same connection and returns the names in the certificate
+// that addr shows when a trusted authority signed it, whatever names those are.
+// Two addresses with the same result are run by the same operator. "" means that
+// there was no such certificate.
+func SiteOwner(ctx context.Context, name, addr string, timeout time.Duration, roots *x509.CertPool) string {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	owner := ""
+	// The certificate is checked here instead, without comparing the name. The
+	// connection is closed at once and carries nothing.
+	conf := &tls.Config{ServerName: name, InsecureSkipVerify: true, VerifyConnection: func(s tls.ConnectionState) error {
+		opts := x509.VerifyOptions{Roots: roots, Intermediates: x509.NewCertPool()}
+		for _, c := range s.PeerCertificates[1:] {
+			opts.Intermediates.AddCert(c)
+		}
+		if _, err := s.PeerCertificates[0].Verify(opts); err != nil {
+			return err
+		}
+		names := append([]string{}, s.PeerCertificates[0].DNSNames...)
+		sort.Strings(names)
+		owner = strings.Join(names, " ")
+		return nil
+	}}
+	d := tls.Dialer{NetDialer: &net.Dialer{}, Config: conf}
+	if c, err := d.DialContext(ctx, "tcp", addr); err == nil {
+		c.Close()
+		return owner
+	}
+	return ""
 }

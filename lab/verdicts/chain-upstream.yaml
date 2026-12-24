@@ -1,0 +1,15 @@
+# Upstream for lab/stale-chain-lab.sh (127.0.0.45, stopped halfway): aliases
+# whose records have different TTLs, as big sites publish them.
+zone: corp.example.
+start: 2026-12-24T01:00:00Z
+queries:
+  - {name: short-alias.corp.example, type: A}
+resolvers:
+  - vantage: upstream
+    listen: 127.0.0.45:53
+    serial: 2026122401
+    records:
+      - {name: short-alias.corp.example, type: CNAME, ttl: 3, data: long.corp.example.}
+      - {name: long.corp.example, type: A, ttl: 300, data: 10.10.0.71}
+      - {name: all-short.corp.example, type: CNAME, ttl: 3, data: short.corp.example.}
+      - {name: short.corp.example, type: A, ttl: 5, data: 10.10.0.72}

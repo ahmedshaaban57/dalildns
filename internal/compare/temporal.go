@@ -2,6 +2,8 @@ package compare
 
 import (
 	"fmt"
+	"net"
+	"net/url"
 	"strings"
 	"time"
 
@@ -115,6 +117,57 @@ func (r *run) heldCopyCouldHaveExpired(ttl uint32, now time.Time, tol time.Durat
 	return true
 }
 
+// fetchedSince reports whether the resolver went to its source between two
+// answers with the same data: a record other than the one with the lowest TTL
+// has more time left than a stored copy could have. Unbound and BIND give an
+// expired alias the stale TTL while the other records keep counting down (REA
+// finding F23), so a record that does not count down shows a fresh answer.
+// www.baidu.com publishes an alias with TTL 30, which is also a stale TTL.
+func fetchedSince(prev, o probe.Result, tol time.Duration) bool {
+	lowest, _ := o.MinTTL()
+	left := map[string]float64{}
+	key := func(r probe.Record) string { return strings.ToLower(r.Name + " " + r.Type + " " + r.Data) }
+	for _, r := range prev.Answers {
+		left[key(r)] = float64(r.TTL) - o.ObservedAt.Sub(prev.ObservedAt).Seconds()
+	}
+	for _, r := range o.Answers {
+		if l, ok := left[key(r)]; ok && r.TTL != lowest && float64(r.TTL) > max(l, 0)+tol.Seconds() {
+			return true
+		}
+	}
+	return false
+}
+
+// publicServices are addresses with many separate caches behind them.
+var publicServices = newNameSet(
+	"1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001", "cloudflare-dns.com", "one.one.one.one",
+	"8.8.8.8", "8.8.4.4", "2001:4860:4860::8888", "2001:4860:4860::8844", "dns.google",
+	"9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9", "dns.quad9.net",
+	"208.67.222.222", "208.67.220.220", "2620:119:35::35", "2620:119:53::53", "doh.opendns.com",
+)
+
+func newNameSet(names ...string) map[string]bool {
+	s := map[string]bool{}
+	for _, n := range names {
+		s[n] = true
+	}
+	return s
+}
+
+// manyCaches reports whether a resolver (host:port or a DoH URL) is a known
+// public service. Two answers from it may come from two caches, so their TTLs
+// say nothing about one stored copy. Seen on a laptop: 1.1.1.1 gave brave.com
+// TTL 0 twice, 6 s apart, because the site's own server gives TTLs that jump
+// between 2 and 60. The same two answers from a home router or forwarder do
+// mean an expired copy (dnsmasq, Pi-hole and CoreDNS serve those with TTL 0).
+func manyCaches(resolver string) bool {
+	if u, err := url.Parse(resolver); err == nil && u.Scheme == "https" {
+		return publicServices[strings.ToLower(u.Hostname())]
+	}
+	host, _, err := net.SplitHostPort(resolver)
+	return err == nil && publicServices[strings.ToLower(host)]
+}
+
 func answerKey(o probe.Result) string {
 	return string(o.Outcome) + "|" + strings.Join(probe.EffectiveAnswers(o), ",")
 }
@@ -170,6 +223,8 @@ func analyseVantage(obs []probe.Result, tol time.Duration, stale ttlSet) vantage
 			continue
 		}
 		pt, _ := prev.MinTTL()
+		fetched := manyCaches(o.Resolver) || fetchedSince(prev, o, tol)
+		staleTTL := stale[nt] && !fetched
 		dt := o.ObservedAt.Sub(prev.ObservedAt)
 		expected := float64(pt) - dt.Seconds()
 		heldBelowUnexpired := nt == pt && dt.Seconds() > tolS && !cur.heldCopyCouldHaveExpired(nt, o.ObservedAt, tol)
@@ -186,7 +241,7 @@ func analyseVantage(obs []probe.Result, tol time.Duration, stale ttlSet) vantage
 			cur.stepNotes = append(cur.stepNotes, note)
 		}
 		switch {
-		case prevStale && nt == pt && stale[nt]:
+		case prevStale && nt == pt && staleTTL:
 			markStale(false, fmt.Sprintf("still served stale at %s (TTL held at %d)", fmtTime(o.ObservedAt), nt))
 		case prevStale:
 			cur.refetchedSameData = true
@@ -198,7 +253,7 @@ func analyseVantage(obs []probe.Result, tol time.Duration, stale ttlSet) vantage
 			cur.steps++
 			cur.fresh = append(cur.fresh, o)
 			cur.stepNotes = append(cur.stepNotes, fmt.Sprintf("TTL %d again after %ds, while a copy with more time left had not expired yet: several caches behind one address, or the source lowered the record's TTL", nt, int(dt.Seconds()+0.5)))
-		case stale[nt] && ((expected < -tolS && (nt == 0 || nt > cur.maxTTL)) ||
+		case staleTTL && ((expected < -tolS && (nt == 0 || nt > cur.maxTTL)) ||
 			(expected <= tolS && nt != 0 && nt > cur.maxTTL)):
 			// A TTL above anything this resolver handed out fresh, at or
 			// near expiry, cannot be a re-fetch of the same record: it is
@@ -206,9 +261,9 @@ func analyseVantage(obs []probe.Result, tol time.Duration, stale ttlSet) vantage
 			// 1.5s after a TTL-3 record expired, inside the tolerance).
 			exp := prev.ObservedAt.Add(time.Duration(pt) * time.Second)
 			markStale(false, fmt.Sprintf("served after expiry at %s with TTL %d at %s (stale-serving signature)", fmtTime(exp), nt, fmtTime(o.ObservedAt)))
-		case nt == pt && dt.Seconds() > tolS && nt == 0 && stale[0]:
+		case nt == pt && dt.Seconds() > tolS && nt == 0 && staleTTL:
 			markStale(false, fmt.Sprintf("TTL held at 0 for %ds (an expired copy being served)", int(dt.Seconds()+0.5)))
-		case nt == pt && dt.Seconds() > tolS && nt < cur.maxTTL:
+		case nt == pt && dt.Seconds() > tolS && nt < cur.maxTTL && !fetched:
 			// REA finding F19: Knot Resolver 5.7.2 serve_stale answers with
 			// TTL 1 and holds it, below the TTL it handed out fresh. A cache
 			// counts down and a fresh fetch restores the full TTL, so a held
@@ -217,9 +272,9 @@ func analyseVantage(obs []probe.Result, tol time.Duration, stale ttlSet) vantage
 			// record's TTL. (Adding 1 to stale_reply_ttls instead made every
 			// source that publishes TTL 1 look stale.)
 			markStale(true, fmt.Sprintf("TTL held at %d for %ds, below the %d this resolver handed out fresh: an expired copy being served (Knot Resolver's serve_stale holds TTL 1), unless the source lowered the record's TTL", nt, int(dt.Seconds()+0.5), cur.maxTTL))
-		case nt == pt && dt.Seconds() > tolS && stale[nt]:
+		case nt == pt && dt.Seconds() > tolS && staleTTL:
 			markStale(true, fmt.Sprintf("TTL held at %d for %ds: matches a stale-reply TTL, but a non-caching source publishing TTL %d looks the same", nt, int(dt.Seconds()+0.5), nt))
-		case expected <= 0 && stale[nt] && nt != 0 && abs(expected) > tolS:
+		case expected <= 0 && staleTTL && nt != 0 && abs(expected) > tolS:
 			exp := prev.ObservedAt.Add(time.Duration(pt) * time.Second)
 			cur.staleAmbiguous = true
 			cur.ambiguousNote = fmt.Sprintf("after expiry at %s the same data came back with TTL %d, which is both a stale-reply TTL and within the published TTL: a fresh re-fetch and stale serving look identical here", fmtTime(exp), nt)

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.0-rc4 (24 December 2026, pre-release)
+
+### Fixed
+Found by checking 163 popular names on a real network. None of them was called serious, but six got a wrong or unclear note.
+- When servers give different addresses and none of them can be confirmed or ruled out, the page says that it could not confirm them, once per website, instead of listing every pair.
+- Different addresses are normal when all of them show the same trusted certificate, even one for another name (googlevideo.com shows the one of www.google.com).
+- The certificate check starts with every server's last answer, on which the verdict rests.
+- A fresh answer with a 30-second alias is no longer called an old answer.
+- Big public services (Cloudflare, Google, Quad9, OpenDNS) are no longer said to keep an old address because of a low TTL (brave.com): each has many caches behind one address.
+- A name that exists but has no website address is described that way, not as a possible typing mistake.
+- A server that replies with an error is no longer said to "disagree about whether the name exists", and a server that failed on a name is always named.
+
 ## v0.9.0-rc3 (23 December 2026, pre-release)
 
 ### Added

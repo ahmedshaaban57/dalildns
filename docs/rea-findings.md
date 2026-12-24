@@ -245,6 +245,21 @@ AdGuard Home's default `load_balance` switched between the disagreeing pool memb
 - **Tests:** `TestREA_F22_DoHRequest`, `TestNoReplyTextNamesHTTPS`. **Pass.**
 - **Limits:** a lab certificate and loopback. Public encrypted DNS was checked on a Windows laptop, not with REA. The website certificate check (`probe.CheckSite`) has no REA evidence.
 
+### F23. An expired alias next to a valid address: only the alias gets the stale TTL
+- **Question:** `www.baidu.com` was called "old answer" on a laptop, because its alias is published with TTL 30, a known stale TTL. Would it be right to require that TTL on every record of the answer?
+- **Run:** `lab/stale-chain-lab.sh` (`docs/evidence/stale-chain-run/`), loopback only. Published: alias 3 s, address 300 s. The upstream then stops.
+- **REA:** `inspect_go_binary` (AdGuard Home v0.107.80, ev_8fdf2e6a…), `inspect_elf_notes` (dnsmasq 2.91 ev_379b48cd…, Unbound 1.19.2 ev_3c34010d…, BIND 9.18.39 ev_fd126d70…), `inspect_packet_capture` (ev_c083ee91…). Results in `docs/evidence/rea-stale-chain/`, script `tools/rea_analyze_stale_chain.py`.
+
+| Product | Alias, expired | Address, still valid |
+|---|---|---|
+| Unbound, BIND | 30 | 292, 289, 286 (counts down) |
+| AdGuard Home | 30 | 30 |
+| dnsmasq | 0 | 0 |
+
+- **Decision:** no. That rule would hide real stale answers from Unbound and BIND. Instead, an answer in which another record does not count down was fetched just now, so it is not stale.
+- **Tests:** `TestREA_F23_StaleTTLIsPerRecord`, `TestShortAliasIsNotStale`. **Pass.**
+- **Limit:** a resolver that fetches only the alias again and keeps the address in its cache looks exactly like Unbound serving a stale alias, so such a name can still get this LOW note.
+
 ## Limits of this evidence
 - One lab run on loopback with short TTLs (10–30 s). Rotation counts and stale timing depend on timing, so re-running the lab gives different numbers. The acceptance tests compare the two channels on the same committed run.
 - Unbound and CoreDNS ran with the settings in `lab/`. Other settings (for example `serve-expired-client-timeout`, `prefetch`, `cache-min-ttl`) change what you'd see.

@@ -1,0 +1,13 @@
+// BIND 9.18 for lab/stale-chain-lab.sh (127.0.0.95): stale answers on.
+options {
+  directory "@WORK@/bind";
+  pid-file "@WORK@/bind/named.pid";
+  session-keyfile "@WORK@/bind/session.key";
+  listen-on port 53 { 127.0.0.95; };
+  listen-on-v6 { none; };
+  recursion yes; allow-query { any; };
+  dnssec-validation no;
+  forward only; forwarders { 127.0.0.45; };
+  stale-cache-enable yes; stale-answer-enable yes; stale-answer-client-timeout 0;
+};
+controls { };

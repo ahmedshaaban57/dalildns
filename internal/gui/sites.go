@@ -56,7 +56,7 @@ func (a *App) checkSites(ctx context.Context, obs []probe.Result) map[string]map
 		}
 		return out
 	}
-	for _, m := range out {
+	for name, m := range out {
 		// No address could prove itself, and some showed another certificate:
 		// more likely the site has no proper HTTPS, or something on this
 		// network opens secure connections. That is no evidence against one.
@@ -65,10 +65,62 @@ func (a *App) checkSites(ctx context.Context, obs []probe.Result) map[string]map
 			ok = ok || r == probe.SiteOK
 		}
 		if !ok {
-			clear(m)
+			same := a.sameOwner(ctx, name, m)
+			for ip := range m {
+				if delete(m, ip); same {
+					m[ip] = probe.SiteOK
+				}
+			}
 		}
 	}
 	return out
+}
+
+// controlAddr has a certificate of its own and nothing to do with other sites.
+const controlAddr = "1.1.1.1:443"
+
+// sameOwner reports whether every address showed the same trusted certificate,
+// though not one for this name: then one operator runs them all, and different
+// addresses are normal. (googlevideo.com answers as www.google.com.) Where
+// something on the network answers in place of every site, the control address
+// shows that certificate too.
+func (a *App) sameOwner(ctx context.Context, name string, checked map[string]probe.SiteCheck) bool {
+	if len(checked) < 2 || a.SiteOwner == nil {
+		return false
+	}
+	for _, r := range checked {
+		if r != probe.SiteBad {
+			return false
+		}
+	}
+	name = name[:len(name)-1]
+	owners := make([]string, 0, len(checked)+1)
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	control := ""
+	ask := func(addr string, control *string) {
+		defer wg.Done()
+		o := a.SiteOwner(ctx, name, addr)
+		mu.Lock()
+		defer mu.Unlock()
+		if control != nil {
+			*control = o
+		} else {
+			owners = append(owners, o)
+		}
+	}
+	wg.Add(len(checked) + 1)
+	for ip := range checked {
+		go ask(net.JoinHostPort(ip, "443"), nil)
+	}
+	go ask(controlAddr, &control)
+	wg.Wait()
+	for _, o := range owners {
+		if o == "" || o != owners[0] || o == control {
+			return false
+		}
+	}
+	return true
 }
 
 // connectionsOpened reports whether something on this network opens secure
@@ -86,9 +138,25 @@ func (a *App) connectionsOpened(ctx context.Context, sites map[string]map[string
 	return false
 }
 
-// pickAddresses returns public addresses to check: first one from every
-// different answer, then more until sitesPerName.
+// pickAddresses returns public addresses to check: first one from every server's
+// last answer, because the verdict rests on those, then one from every other
+// answer, then more until sitesPerName.
 func pickAddresses(rs []probe.Result) []string {
+	newest := map[string]int{}
+	for i, o := range rs {
+		if j, ok := newest[o.Vantage]; !ok || !o.ObservedAt.Before(rs[j].ObservedAt) {
+			newest[o.Vantage] = i
+		}
+	}
+	var last, older []probe.Result
+	for i, o := range rs {
+		if newest[o.Vantage] == i {
+			last = append(last, o)
+		} else {
+			older = append(older, o)
+		}
+	}
+	rs = append(last, older...)
 	var out []string
 	seen := map[string]bool{}
 	for i := 0; ; i++ {

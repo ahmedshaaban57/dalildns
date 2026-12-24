@@ -99,10 +99,10 @@ retry failed). All 6 are fixed, each with a regression test.
 - It sees only the places you run it from. It does not check a zone's own setup (delegation, glue) the way Zonemaster does, and its DNSSEC check is a hint (SERVFAIL that goes away with CD=1), not a full validation like DNSViz.
 - Encrypted DNS means DNS over HTTPS only: no DNS over TLS or QUIC. Networks that block it get a note, and then changed answers cannot be detected. With UDP completely blocked and TCP open, it reports a timeout and does not switch to TCP (like dig and kdig).
 - The page checks IPv4 addresses (A records). The command line can ask for other types.
-- Different addresses for a website are settled by its security certificate (port 443). A site without HTTPS, or any site on a network that opens secure connections, cannot be settled that way and shows as "worth a look". The command line does not make this check.
+- Different addresses for a website are settled by its security certificate (port 443). A site without HTTPS, or any site on a network that opens secure connections, cannot be settled that way and shows as "could not confirm". The command line does not make this check.
 - The missing-name check asks one random `.com` name per server per round; on a network that blocks the public internet that name cannot be judged.
 - Windows' per-name DNS rules (NRPT, used by Tailscale and some other VPNs) are not read, so names that only those rules can find are not checked.
-- The page, encrypted DNS and the verdicts of v0.9.0-rc3 were checked on one Windows laptop, except for the last small fixes (slow "not found" while the question is repeated, and two servers that block the same name), which were tested on Linux only. macOS and company networks have not been tested.
+- The page, encrypted DNS and the verdicts of v0.9.0-rc4 were checked on one Windows laptop, with 163 popular names. macOS and company networks have not been tested.
 - The test against public resolvers on 100 popular sites, and the one with real kernel packet loss, have not been run.
 
 How it compares with dig, kdig, DNSDiag, DNSViz, Zonemaster, dnsperf, respdiff,

@@ -1,0 +1,419 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"AdGuardHome\",\"local_path\":\"/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome\"},\"provider\":{\"id\":\"go-build-info\",\"name\":\"REA Go build-information reader\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_go_binary\",\"parameters\":{\"path\":\"/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome\"},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome\",\"file_name\":\"AdGuardHome\",\"sha256\":\"6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1\",\"bytes\":36348064},\"format\":\"elf\",\"architecture\":\"amd64\",\"bits\":64,\"byte_order\":\"little\",\"build_info\":{\"header_offset\":35561472,\"encoding\":\"inline\",\"go_version\":\"go1.27.3\",\"go_version_bytes_base64\":\"Z28xLjI3LjM=\",\"module_text\":\"path\\tgithub.com/AdguardTeam/AdGuardHome\\nmod\\tgithub.com/AdguardTeam/AdGuardHome\\t(devel)\\t\\ndep\\tgithub.com/AdguardTeam/dnscrypt\\tv0.0.2\\th1:kIFCyjYofKHug7RwPGOjVga81P0/zOQdbUN+7p+I95M=\\ndep\\tgithub.com/AdguardTeam/dnsproxy\\tv0.83.2\\th1:a1QpTUkcwUP8MxL2Nu7OJX62h1SiJUwRsEbiihb5Y9A=\\ndep\\tgithub.com/AdguardTeam/golibs\\tv0.35.15\\th1:KjksvvzlQqxdNvrz+O3FgMbZKZAQdcoCkgBz0mR7wFQ=\\ndep\\tgithub.com/AdguardTeam/urlfilter\\tv0.23.4\\th1:3cwt5xj7lpK2t3sWtr9WI8mmsKP+RtpkdnEy7lrn8cg=\\ndep\\tgithub.com/NYTimes/gziphandler\\tv1.1.1\\th1:ZUDjpQae29j0ryrS0u/B8HZfJBtBQHjqw2rQ2cqUQ3I=\\ndep\\tgithub.com/ameshkov/dnsstamps\\tv1.0.3\\th1:Srzik+J9mivH1alRACTbys2xOxs0lRH9qnTA7Y1OYVo=\\ndep\\tgithub.com/beefsack/go-rate\\tv0.0.0-20220214233405-116f4ca011a0\\th1:0b2vaepXIfMsG++IsjHiI2p4bxALD1Y2nQKGMR5zDQM=\\ndep\\tgithub.com/bluele/gcache\\tv0.0.2\\th1:WcbfdXICg7G/DGBh1PFfcirkWOQV+v077yF1pSy3DGw=\\ndep\\tgithub.com/c2h5oh/datasize\\tv0.0.0-20231215233829-aa82cc1e6500\\th1:6lhrsTEnloDPXyeZBvSYvQf8u86jbKehZPVDDlkgDl4=\\ndep\\tgithub.com/digineo/go-ipset/v2\\tv2.2.1\\th1:k6skY+0fMqeUjjeWO/m5OuWPSZUAn7AucHMnQ1MX77g=\\ndep\\tgithub.com/fsnotify/fsnotify\\tv1.10.1\\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\\ndep\\tgithub.com/go-ping/ping\\tv1.2.0\\th1:vsJ8slZBZAXNCK4dPcI2PEE9eM9n9RbXbGouVQ/Y4yQ=\\ndep\\tgithub.com/google/go-cmp\\tv0.7.0\\th1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=\\ndep\\tgithub.com/google/gopacket\\tv1.1.19\\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\\ndep\\tgithub.com/google/renameio/v2\\tv2.0.2\\th1:qKZs+tfn+arruZZhQ7TKC/ergJunuJicWS6gLDt/dGw=\\ndep\\tgithub.com/google/uuid\\tv1.6.0\\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\\ndep\\tgithub.com/gopacket/gopacket\\tv1.7.0\\th1:GdmF8ytGnjtSvyy30CTZhIwX1ybDWH3Q0MNK0blIKzA=\\ndep\\tgithub.com/insomniacslk/dhcp\\tv0.0.0-20260603135910-a415979eb11e\\th1:7j1+lOuGBg7PQF1RxeVx0iP+/GpiAxSG/F+9t5JOS94=\\ndep\\tgithub.com/josharian/native\\tv1.1.0\\th1:uuaP0hAbW7Y4l0ZRQ6C9zfb7Mg1mbFKry/xzDAfmtLA=\\ndep\\tgithub.com/kardianos/service\\tv1.2.4\\th1:XNlGtZOYNx2u91urOdg/Kfmc+gfmuIo1Dd3rEi2OgBk=\\ndep\\tgithub.com/mdlayher/ethernet\\tv0.0.0-20220221185849-529eae5b6118\\th1:2oDp6OOhLxQ9JBoUuysVz9UZ9uI6oLUbvAZu0x8o+vE=\\ndep\\tgithub.com/mdlayher/netlink\\tv1.11.2\\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\\ndep\\tgithub.com/mdlayher/packet\\tv1.1.2\\th1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY=\\ndep\\tgithub.com/mdlayher/socket\\tv0.6.1\\th1:M7uj2NtuujUY4mYr1C57NmfNiRHbkKpnBxO856lsc3A=\\ndep\\tgithub.com/miekg/dns\\tv1.1.72\\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\\ndep\\tgithub.com/patrickmn/go-cache\\tv2.1.0+incompatible\\th1:HRMgzkcYKYpi3C8ajMPV8OFXaaRUnok+kx1WdO15EQc=\\ndep\\tgithub.com/pierrec/lz4/v4\\tv4.1.27\\th1:+PhzhWDrjRj89TH2sw43nE3+4+W8lSxIuQadEHZyjUk=\\ndep\\tgithub.com/pkg/errors\\tv0.9.1\\th1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=\\ndep\\tgithub.com/quic-go/qpack\\tv0.6.0\\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\\ndep\\tgithub.com/quic-go/quic-go\\tv0.60.0\\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\\ndep\\tgithub.com/robfig/cron/v3\\tv3.0.1\\th1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=\\ndep\\tgithub.com/stretchr/testify\\tv1.12.1\\th1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=\\ndep\\tgithub.com/ti-mo/netfilter\\tv0.5.3\\th1:ikzduvnaUMwre5bhbNwWOd6bjqLMVb33vv0XXbK0xGQ=\\ndep\\tgithub.com/u-root/uio\\tv0.0.0-20240224005618-d2acac8f3701\\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\\ndep\\tgo.etcd.io/bbolt\\tv1.5.0\\th1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=\\ndep\\tgo.yaml.in/yaml/v3\\tv3.0.6\\th1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=\\ndep\\tgo.yaml.in/yaml/v4\\tv4.0.0-rc.6\\th1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=\\ndep\\tgolang.org/x/crypto\\tv0.58.0\\th1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=\\ndep\\tgolang.org/x/exp\\tv0.0.0-20260709172345-9ea1abe57597\\th1:qLvzZeaANDgyVOA8pyHCOStGlXn0rseXma+GQjeuv2g=\\ndep\\tgolang.org/x/net\\tv0.62.0\\th1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=\\ndep\\tgolang.org/x/sync\\tv0.24.0\\th1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=\\ndep\\tgolang.org/x/sys\\tv0.49.0\\th1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\\ndep\\tgolang.org/x/text\\tv0.43.0\\th1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=\\ndep\\tgonum.org/v1/gonum\\tv0.17.0\\th1:VbpOemQlsSMrYmn7T2OUvQ4dqxQXU+ouZFQsZOx50z4=\\ndep\\tgopkg.in/natefinch/lumberjack.v2\\tv2.2.1\\th1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=\\ndep\\thowett.net/plist\\tv1.0.1\\th1:37GdZ8tP09Q35o9ych3ehygcsL+HqKSwzctveSlarvM=\\nbuild\\t-buildmode=exe\\nbuild\\t-compiler=gc\\nbuild\\t-trimpath=true\\nbuild\\tDefaultGODEBUG=multipathtcp=0\\nbuild\\tCGO_ENABLED=0\\nbuild\\tGOARCH=amd64\\nbuild\\tGOOS=linux\\nbuild\\tGOAMD64=v1\\n\",\"module_bytes_base64\":\"MHevDJJ0CAJB4cEH5tYY5nBhdGgJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9BZEd1YXJkSG9tZQptb2QJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9BZEd1YXJkSG9tZQkoZGV2ZWwpCQpkZXAJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9kbnNjcnlwdAl2MC4wLjIJaDE6a0lGQ3lqWW9mS0h1ZzdSd1BHT2pWZ2E4MVAwL3pPUWRiVU4rN3ArSTk1TT0KZGVwCWdpdGh1Yi5jb20vQWRndWFyZFRlYW0vZG5zcHJveHkJdjAuODMuMgloMTphMVFwVFVrY3dVUDhNeEwyTnU3T0pYNjJoMVNpSlV3UnNFYmlpaGI1WTlBPQpkZXAJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9nb2xpYnMJdjAuMzUuMTUJaDE6S2prc3Z2emxRcXhkTnZyeitPM0ZnTWJaS1pBUWRjb0NrZ0J6MG1SN3dGUT0KZGVwCWdpdGh1Yi5jb20vQWRndWFyZFRlYW0vdXJsZmlsdGVyCXYwLjIzLjQJaDE6M2N3dDV4ajdscEsydDNzV3RyOVdJOG1tc0tQK1J0cGtkbkV5N2xybjhjZz0KZGVwCWdpdGh1Yi5jb20vTllUaW1lcy9nemlwaGFuZGxlcgl2MS4xLjEJaDE6WlVEanBRYWUyOWowcnlyUzB1L0I4SFpmSkJ0QlFIanF3MnJRMmNxVVEzST0KZGVwCWdpdGh1Yi5jb20vYW1lc2hrb3YvZG5zc3RhbXBzCXYxLjAuMwloMTpTcnppaytKOW1pdkgxYWxSQUNUYnlzMnhPeHMwbFJIOXFuVEE3WTFPWVZvPQpkZXAJZ2l0aHViLmNvbS9iZWVmc2Fjay9nby1yYXRlCXYwLjAuMC0yMDIyMDIxNDIzMzQwNS0xMTZmNGNhMDExYTAJaDE6MGIydmFlcFhJZk1zRysrSXNqSGlJMnA0YnhBTEQxWTJuUUtHTVI1ekRRTT0KZGVwCWdpdGh1Yi5jb20vYmx1ZWxlL2djYWNoZQl2MC4wLjIJaDE6V2NiZmRYSUNnN0cvREdCaDFQRmZjaXJrV09RVit2MDc3eUYxcFN5M0RHdz0KZGVwCWdpdGh1Yi5jb20vYzJoNW9oL2RhdGFzaXplCXYwLjAuMC0yMDIzMTIxNTIzMzgyOS1hYTgyY2MxZTY1MDAJaDE6NmxocnNURW5sb0RQWHllWkJ2U1l2UWY4dTg2amJLZWhaUFZERGxrZ0RsND0KZGVwCWdpdGh1Yi5jb20vZGlnaW5lby9nby1pcHNldC92Mgl2Mi4yLjEJaDE6azZza1krMGZNcWVVamplV08vbTVPdVdQU1pVQW43QXVjSE1uUTFNWDc3Zz0KZGVwCWdpdGh1Yi5jb20vZnNub3RpZnkvZnNub3RpZnkJdjEuMTAuMQloMTpiMC9VekFmOXlSNXJoZjNSUG05Z2YzZWhCUHBmMG9aS0lqdHBLcng1OUhvPQpkZXAJZ2l0aHViLmNvbS9nby1waW5nL3BpbmcJdjEuMi4wCWgxOnZzSjhzbFpCWkFYTkNLNGRQY0kyUEVFOWVNOW45UmJYYkdvdVZRL1k0eVE9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9nby1jbXAJdjAuNy4wCWgxOndrODM4MkVUc3Y0SllVWndJc242WXBZaVdpQnNZTFNKaVRzeUJ5YlZ1Tjg9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9nb3BhY2tldAl2MS4xLjE5CWgxOnZlczhSbkZaUEdpRm5UUzB1UFFTdGp3cnU2dU82aCtubHI5ajZmTDdrRjg9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9yZW5hbWVpby92Mgl2Mi4wLjIJaDE6cUtacyt0Zm4rYXJydVpaaFE3VEtDL2VyZ0p1bnVKaWNXUzZnTER0L2RHdz0KZGVwCWdpdGh1Yi5jb20vZ29vZ2xlL3V1aWQJdjEuNi4wCWgxOk5JdmFKRE1Pc2pIQThuMWpBaExTZ3pyQXp5MUhncitoTnJiNTdlKzk0RjA9CmRlcAlnaXRodWIuY29tL2dvcGFja2V0L2dvcGFja2V0CXYxLjcuMAloMTpHZG1GOHl0R25qdFN2eXkzMENUWmhJd1gxeWJEV0gzUTBNTkswYmxJS3pBPQpkZXAJZ2l0aHViLmNvbS9pbnNvbW5pYWNzbGsvZGhjcAl2MC4wLjAtMjAyNjA2MDMxMzU5MTAtYTQxNTk3OWViMTFlCWgxOjdqMStsT3VHQmc3UFFGMVJ4ZVZ4MGlQKy9HcGlBeFNHL0YrOXQ1Sk9TOTQ9CmRlcAlnaXRodWIuY29tL2pvc2hhcmlhbi9uYXRpdmUJdjEuMS4wCWgxOnV1YVAwaEFiVzdZNGwwWlJRNkM5emZiN01nMW1iRktyeS94ekRBZm10TEE9CmRlcAlnaXRodWIuY29tL2thcmRpYW5vcy9zZXJ2aWNlCXYxLjIuNAloMTpYTmxHdFpPWU54MnU5MXVyT2RnL0tmbWMrZ2ZtdUlvMURkM3JFaTJPZ0JrPQpkZXAJZ2l0aHViLmNvbS9tZGxheWhlci9ldGhlcm5ldAl2MC4wLjAtMjAyMjAyMjExODU4NDktNTI5ZWFlNWI2MTE4CWgxOjJvRHA2T09oTHhROUpCb1V1eXNWejlVWjl1STZvTFVidkFadTB4OG8rdkU9CmRlcAlnaXRodWIuY29tL21kbGF5aGVyL25ldGxpbmsJdjEuMTEuMgloMTpIS2gyanFlK29tZFNXY1E4OG5yVDdJTkU2MUIwTlhmaVNQRmRnTDRZYk5JPQpkZXAJZ2l0aHViLmNvbS9tZGxheWhlci9wYWNrZXQJdjEuMS4yCWgxOjNVcDFORzZMWnJzZ0RWbjZYNEw5R2UvaXlSeXhGRUZEOW82UHIzUTFuUVk9CmRlcAlnaXRodWIuY29tL21kbGF5aGVyL3NvY2tldAl2MC42LjEJaDE6TTd1ajJOdHV1alVZNG1ZcjFDNTdObWZOaVJIYmtLcG5CeE84NTZsc2MzQT0KZGVwCWdpdGh1Yi5jb20vbWlla2cvZG5zCXYxLjEuNzIJaDE6dmhtcitURjJBM3R1b0dOa0xERks5emkzNkYyTFMraEtUUlcwVWY4a2J6ST0KZGVwCWdpdGh1Yi5jb20vcGF0cmlja21uL2dvLWNhY2hlCXYyLjEuMCtpbmNvbXBhdGlibGUJaDE6SFJNZ3prY1lLWXBpM0M4YWpNUFY4T0ZYYWFSVW5vaytreDFXZE8xNUVRYz0KZGVwCWdpdGh1Yi5jb20vcGllcnJlYy9sejQvdjQJdjQuMS4yNwloMTorUGh6aFdEcmpSajg5VEgyc3c0M25FMys0K1c4bFN4SXVRYWRFSFp5alVrPQpkZXAJZ2l0aHViLmNvbS9wa2cvZXJyb3JzCXYwLjkuMQloMTpGRUJMeDF6UzIxNG93cGp5N3FzQmVpeGJVUmt1aFFBd3JLNVV3TEdUd3Q0PQpkZXAJZ2l0aHViLmNvbS9xdWljLWdvL3FwYWNrCXYwLjYuMAloMTpnN1crQk1ZeW5DMUxiWUxTcVJ0OFBCZzVUZ3d4bjIxNFpaUjM0VklPano4PQpkZXAJZ2l0aHViLmNvbS9xdWljLWdvL3F1aWMtZ28JdjAuNjAuMAloMTp4Y1Fpb0U4T002NlVRTGVVTUhsdEsxQ0NjT3UzSmJWQjRKQVFkRFFTQiswPQpkZXAJZ2l0aHViLmNvbS9yb2JmaWcvY3Jvbi92Mwl2My4wLjEJaDE6V2RSeGt2Ykp6dG44TE16L1FFdkxONXNCVSt4S3BTcXd3VU8xUGpyNHFEcz0KZGVwCWdpdGh1Yi5jb20vc3RyZXRjaHIvdGVzdGlmeQl2MS4xMi4xCWgxOkV1d0NoNWZsZUdTN0gzMnhSd08zd1JHVDdEeHJEaExBVDZGRjhNcFdEV0U9CmRlcAlnaXRodWIuY29tL3RpLW1vL25ldGZpbHRlcgl2MC41LjMJaDE6aWt6ZHV2bmFVTXdyZTViaGJOd1dPZDZianFMTVZiMzN2djBYWGJLMHhHUT0KZGVwCWdpdGh1Yi5jb20vdS1yb290L3Vpbwl2MC4wLjAtMjAyNDAyMjQwMDU2MTgtZDJhY2FjOGYzNzAxCWgxOnB5QzlQYUhZWkZnRUtGZGxwM0c4UmFDS2dWcEhabmVjdkFyWHZQWGNGa009CmRlcAlnby5ldGNkLmlvL2Jib2x0CXYxLjUuMAloMTpTN0dBbDdGeHYxMnlvaGJ3RmZJYlFDR0RXYlFidERHUEVUNFAvYkQ0bHhVPQpkZXAJZ28ueWFtbC5pbi95YW1sL3YzCXYzLjAuNgloMTp6Y0RmdmpYRXFUUW1wam5pVUJMYzkxeFlKTUIyYzRRT0Z4RUYvTENFY2tNPQpkZXAJZ28ueWFtbC5pbi95YW1sL3Y0CXY0LjAuMC1yYy42CWgxOjFoN0gxb2hkVWg5My9GeUU0WWFEYTFaaDY0SzZWVmJqRjRLNldVeE10SDQ9CmRlcAlnb2xhbmcub3JnL3gvY3J5cHRvCXYwLjU4LjAJaDE6Q09rWUxyNGs3bkRJNHI2UXRNTUwyQWZ6ZUlzd1dIQUp0aExTNksvTS81ND0KZGVwCWdvbGFuZy5vcmcveC9leHAJdjAuMC4wLTIwMjYwNzA5MTcyMzQ1LTllYTFhYmU1NzU5NwloMTpxTHZ6WmVhQU5EZ3lWT0E4cHlIQ09TdEdsWG4wcnNlWG1hK0dRamV1djJnPQpkZXAJZ29sYW5nLm9yZy94L25ldAl2MC42Mi4wCWgxOjE4RUxhbGZNNStYTlJ3ek0ybllxWHNaUTlCeVMxdWhqMk8vVTcrNWpxUlk9CmRlcAlnb2xhbmcub3JnL3gvc3luYwl2MC4yNC4wCWgxOmlxaURyR29EZ3l1dkFLcmhMUXRoVUV6VS9SMzc4Tjc4Z1hiQmp4ZWQ3b0E9CmRlcAlnb2xhbmcub3JnL3gvc3lzCXYwLjQ5LjAJaDE6WGJ6a2dZSkhkcWgvOG0yVXUwVy9kUXY4bmt0eHg0QkZIcDFNMGdST1RYQT0KZGVwCWdvbGFuZy5vcmcveC90ZXh0CXYwLjQzLjAJaDE6MVFpdnJsaHdBc25NT2NxZ09kbDlteTdzOU95Wmw4TzUvVUdVVEpWWG9XYz0KZGVwCWdvbnVtLm9yZy92MS9nb251bQl2MC4xNy4wCWgxOlZicE9lbVFsc1NNclltbjdUMk9VdlE0ZHF4UVhVK291WkZRc1pPeDUwejQ9CmRlcAlnb3BrZy5pbi9uYXRlZmluY2gvbHVtYmVyamFjay52Mgl2Mi4yLjEJaDE6YkJSbDFiME9IOXMvRHVQaHVYcE5sK1Z0Q2FKWEZaNS91RUZTVDk1eDl6Yz0KZGVwCWhvd2V0dC5uZXQvcGxpc3QJdjEuMC4xCWgxOjM3R2RaOHRQMDlRMzVvOXljaDNlaHlnY3NMK0hxS1N3emN0dmVTbGFydk09CmJ1aWxkCS1idWlsZG1vZGU9ZXhlCmJ1aWxkCS1jb21waWxlcj1nYwpidWlsZAktdHJpbXBhdGg9dHJ1ZQpidWlsZAlEZWZhdWx0R09ERUJVRz1tdWx0aXBhdGh0Y3A9MApidWlsZAlDR09fRU5BQkxFRD0wCmJ1aWxkCUdPQVJDSD1hbWQ2NApidWlsZAlHT09TPWxpbnV4CmJ1aWxkCUdPQU1ENjQ9djEK+TJDMYYYIHIAgkIQQRbY8g==\",\"version_location\":{\"offset\":35561505,\"bytes\":8},\"module_location\":{\"offset\":35561515,\"bytes\":4375},\"module\":{\"path\":\"github.com/AdguardTeam/AdGuardHome\",\"main\":{\"path\":\"github.com/AdguardTeam/AdGuardHome\",\"version\":\"(devel)\",\"sum\":\"\",\"replacement\":null},\"dependencies\":[{\"path\":\"github.com/AdguardTeam/dnscrypt\",\"version\":\"v0.0.2\",\"sum\":\"h1:kIFCyjYofKHug7RwPGOjVga81P0/zOQdbUN+7p+I95M=\",\"replacement\":null},{\"path\":\"github.com/AdguardTeam/dnsproxy\",\"version\":\"v0.83.2\",\"sum\":\"h1:a1QpTUkcwUP8MxL2Nu7OJX62h1SiJUwRsEbiihb5Y9A=\",\"replacement\":null},{\"path\":\"github.com/AdguardTeam/golibs\",\"version\":\"v0.35.15\",\"sum\":\"h1:KjksvvzlQqxdNvrz+O3FgMbZKZAQdcoCkgBz0mR7wFQ=\",\"replacement\":null},{\"path\":\"github.com/AdguardTeam/urlfilter\",\"version\":\"v0.23.4\",\"sum\":\"h1:3cwt5xj7lpK2t3sWtr9WI8mmsKP+RtpkdnEy7lrn8cg=\",\"replacement\":null},{\"path\":\"github.com/NYTimes/gziphandler\",\"version\":\"v1.1.1\",\"sum\":\"h1:ZUDjpQae29j0ryrS0u/B8HZfJBtBQHjqw2rQ2cqUQ3I=\",\"replacement\":null},{\"path\":\"github.com/ameshkov/dnsstamps\",\"version\":\"v1.0.3\",\"sum\":\"h1:Srzik+J9mivH1alRACTbys2xOxs0lRH9qnTA7Y1OYVo=\",\"replacement\":null},{\"path\":\"github.com/beefsack/go-rate\",\"version\":\"v0.0.0-20220214233405-116f4ca011a0\",\"sum\":\"h1:0b2vaepXIfMsG++IsjHiI2p4bxALD1Y2nQKGMR5zDQM=\",\"replacement\":null},{\"path\":\"github.com/bluele/gcache\",\"version\":\"v0.0.2\",\"sum\":\"h1:WcbfdXICg7G/DGBh1PFfcirkWOQV+v077yF1pSy3DGw=\",\"replacement\":null},{\"path\":\"github.com/c2h5oh/datasize\",\"version\":\"v0.0.0-20231215233829-aa82cc1e6500\",\"sum\":\"h1:6lhrsTEnloDPXyeZBvSYvQf8u86jbKehZPVDDlkgDl4=\",\"replacement\":null},{\"path\":\"github.com/digineo/go-ipset/v2\",\"version\":\"v2.2.1\",\"sum\":\"h1:k6skY+0fMqeUjjeWO/m5OuWPSZUAn7AucHMnQ1MX77g=\",\"replacement\":null},{\"path\":\"github.com/fsnotify/fsnotify\",\"version\":\"v1.10.1\",\"sum\":\"h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\",\"replacement\":null},{\"path\":\"github.com/go-ping/ping\",\"version\":\"v1.2.0\",\"sum\":\"h1:vsJ8slZBZAXNCK4dPcI2PEE9eM9n9RbXbGouVQ/Y4yQ=\",\"replacement\":null},{\"path\":\"github.com/google/go-cmp\",\"version\":\"v0.7.0\",\"sum\":\"h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=\",\"replacement\":null},{\"path\":\"github.com/google/gopacket\",\"version\":\"v1.1.19\",\"sum\":\"h1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\",\"replacement\":null},{\"path\":\"github.com/google/renameio/v2\",\"version\":\"v2.0.2\",\"sum\":\"h1:qKZs+tfn+arruZZhQ7TKC/ergJunuJicWS6gLDt/dGw=\",\"replacement\":null},{\"path\":\"github.com/google/uuid\",\"version\":\"v1.6.0\",\"sum\":\"h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\",\"replacement\":null},{\"path\":\"github.com/gopacket/gopacket\",\"version\":\"v1.7.0\",\"sum\":\"h1:GdmF8ytGnjtSvyy30CTZhIwX1ybDWH3Q0MNK0blIKzA=\",\"replacement\":null},{\"path\":\"github.com/insomniacslk/dhcp\",\"version\":\"v0.0.0-20260603135910-a415979eb11e\",\"sum\":\"h1:7j1+lOuGBg7PQF1RxeVx0iP+/GpiAxSG/F+9t5JOS94=\",\"replacement\":null},{\"path\":\"github.com/josharian/native\",\"version\":\"v1.1.0\",\"sum\":\"h1:uuaP0hAbW7Y4l0ZRQ6C9zfb7Mg1mbFKry/xzDAfmtLA=\",\"replacement\":null},{\"path\":\"github.com/kardianos/service\",\"version\":\"v1.2.4\",\"sum\":\"h1:XNlGtZOYNx2u91urOdg/Kfmc+gfmuIo1Dd3rEi2OgBk=\",\"replacement\":null},{\"path\":\"github.com/mdlayher/ethernet\",\"version\":\"v0.0.0-20220221185849-529eae5b6118\",\"sum\":\"h1:2oDp6OOhLxQ9JBoUuysVz9UZ9uI6oLUbvAZu0x8o+vE=\",\"replacement\":null},{\"path\":\"github.com/mdlayher/netlink\",\"version\":\"v1.11.2\",\"sum\":\"h1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\",\"replacement\":null},{\"path\":\"github.com/mdlayher/packet\",\"version\":\"v1.1.2\",\"sum\":\"h1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY=\",\"replacement\":null},{\"path\":\"github.com/mdlayher/socket\",\"version\":\"v0.6.1\",\"sum\":\"h1:M7uj2NtuujUY4mYr1C57NmfNiRHbkKpnBxO856lsc3A=\",\"replacement\":null},{\"path\":\"github.com/miekg/dns\",\"version\":\"v1.1.72\",\"sum\":\"h1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\",\"replacement\":null},{\"path\":\"github.com/patrickmn/go-cache\",\"version\":\"v2.1.0+incompatible\",\"sum\":\"h1:HRMgzkcYKYpi3C8ajMPV8OFXaaRUnok+kx1WdO15EQc=\",\"replacement\":null},{\"path\":\"github.com/pierrec/lz4/v4\",\"version\":\"v4.1.27\",\"sum\":\"h1:+PhzhWDrjRj89TH2sw43nE3+4+W8lSxIuQadEHZyjUk=\",\"replacement\":null},{\"path\":\"github.com/pkg/errors\",\"version\":\"v0.9.1\",\"sum\":\"h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=\",\"replacement\":null},{\"path\":\"github.com/quic-go/qpack\",\"version\":\"v0.6.0\",\"sum\":\"h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\",\"replacement\":null},{\"path\":\"github.com/quic-go/quic-go\",\"version\":\"v0.60.0\",\"sum\":\"h1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\",\"replacement\":null},{\"path\":\"github.com/robfig/cron/v3\",\"version\":\"v3.0.1\",\"sum\":\"h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=\",\"replacement\":null},{\"path\":\"github.com/stretchr/testify\",\"version\":\"v1.12.1\",\"sum\":\"h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=\",\"replacement\":null},{\"path\":\"github.com/ti-mo/netfilter\",\"version\":\"v0.5.3\",\"sum\":\"h1:ikzduvnaUMwre5bhbNwWOd6bjqLMVb33vv0XXbK0xGQ=\",\"replacement\":null},{\"path\":\"github.com/u-root/uio\",\"version\":\"v0.0.0-20240224005618-d2acac8f3701\",\"sum\":\"h1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\",\"replacement\":null},{\"path\":\"go.etcd.io/bbolt\",\"version\":\"v1.5.0\",\"sum\":\"h1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=\",\"replacement\":null},{\"path\":\"go.yaml.in/yaml/v3\",\"version\":\"v3.0.6\",\"sum\":\"h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=\",\"replacement\":null},{\"path\":\"go.yaml.in/yaml/v4\",\"version\":\"v4.0.0-rc.6\",\"sum\":\"h1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=\",\"replacement\":null},{\"path\":\"golang.org/x/crypto\",\"version\":\"v0.58.0\",\"sum\":\"h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=\",\"replacement\":null},{\"path\":\"golang.org/x/exp\",\"version\":\"v0.0.0-20260709172345-9ea1abe57597\",\"sum\":\"h1:qLvzZeaANDgyVOA8pyHCOStGlXn0rseXma+GQjeuv2g=\",\"replacement\":null},{\"path\":\"golang.org/x/net\",\"version\":\"v0.62.0\",\"sum\":\"h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=\",\"replacement\":null},{\"path\":\"golang.org/x/sync\",\"version\":\"v0.24.0\",\"sum\":\"h1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=\",\"replacement\":null},{\"path\":\"golang.org/x/sys\",\"version\":\"v0.49.0\",\"sum\":\"h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\",\"replacement\":null},{\"path\":\"golang.org/x/text\",\"version\":\"v0.43.0\",\"sum\":\"h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=\",\"replacement\":null},{\"path\":\"gonum.org/v1/gonum\",\"version\":\"v0.17.0\",\"sum\":\"h1:VbpOemQlsSMrYmn7T2OUvQ4dqxQXU+ouZFQsZOx50z4=\",\"replacement\":null},{\"path\":\"gopkg.in/natefinch/lumberjack.v2\",\"version\":\"v2.2.1\",\"sum\":\"h1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=\",\"replacement\":null},{\"path\":\"howett.net/plist\",\"version\":\"v1.0.1\",\"sum\":\"h1:37GdZ8tP09Q35o9ych3ehygcsL+HqKSwzctveSlarvM=\",\"replacement\":null}],\"settings\":[{\"key\":\"-buildmode\",\"value\":\"exe\"},{\"key\":\"-compiler\",\"value\":\"gc\"},{\"key\":\"-trimpath\",\"value\":\"true\"},{\"key\":\"DefaultGODEBUG\",\"value\":\"multipathtcp=0\"},{\"key\":\"CGO_ENABLED\",\"value\":\"0\"},{\"key\":\"GOARCH\",\"value\":\"amd64\"},{\"key\":\"GOOS\",\"value\":\"linux\"},{\"key\":\"GOAMD64\",\"value\":\"v1\"}],\"unparsed_lines\":[],\"unparsed_line_bytes_base64\":[],\"complete\":true}},\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome\"},{\"kind\":\"file-offset-range\",\"start\":35561472,\"end\":35561504}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_8fdf2e6a401b28ab4a202007e6f0849c224dce3eae74464d7b42a4789b45e7a9",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1",
+    "selection": null,
+    "format": "elf",
+    "architecture": "x86_64"
+   },
+   "name": "AdGuardHome",
+   "local_path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome"
+  },
+  "provider": {
+   "id": "go-build-info",
+   "name": "REA Go build-information reader",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_go_binary",
+  "parameters": {
+   "path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome"
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome",
+    "file_name": "AdGuardHome",
+    "sha256": "6943f0492e0d6d495d5017047f7ac57624b321a5942f5a60ec49a3ca67caf0f1",
+    "bytes": 36348064
+   },
+   "format": "elf",
+   "architecture": "amd64",
+   "bits": 64,
+   "byte_order": "little",
+   "build_info": {
+    "header_offset": 35561472,
+    "encoding": "inline",
+    "go_version": "go1.27.3",
+    "go_version_bytes_base64": "Z28xLjI3LjM=",
+    "module_text": "path\tgithub.com/AdguardTeam/AdGuardHome\nmod\tgithub.com/AdguardTeam/AdGuardHome\t(devel)\t\ndep\tgithub.com/AdguardTeam/dnscrypt\tv0.0.2\th1:kIFCyjYofKHug7RwPGOjVga81P0/zOQdbUN+7p+I95M=\ndep\tgithub.com/AdguardTeam/dnsproxy\tv0.83.2\th1:a1QpTUkcwUP8MxL2Nu7OJX62h1SiJUwRsEbiihb5Y9A=\ndep\tgithub.com/AdguardTeam/golibs\tv0.35.15\th1:KjksvvzlQqxdNvrz+O3FgMbZKZAQdcoCkgBz0mR7wFQ=\ndep\tgithub.com/AdguardTeam/urlfilter\tv0.23.4\th1:3cwt5xj7lpK2t3sWtr9WI8mmsKP+RtpkdnEy7lrn8cg=\ndep\tgithub.com/NYTimes/gziphandler\tv1.1.1\th1:ZUDjpQae29j0ryrS0u/B8HZfJBtBQHjqw2rQ2cqUQ3I=\ndep\tgithub.com/ameshkov/dnsstamps\tv1.0.3\th1:Srzik+J9mivH1alRACTbys2xOxs0lRH9qnTA7Y1OYVo=\ndep\tgithub.com/beefsack/go-rate\tv0.0.0-20220214233405-116f4ca011a0\th1:0b2vaepXIfMsG++IsjHiI2p4bxALD1Y2nQKGMR5zDQM=\ndep\tgithub.com/bluele/gcache\tv0.0.2\th1:WcbfdXICg7G/DGBh1PFfcirkWOQV+v077yF1pSy3DGw=\ndep\tgithub.com/c2h5oh/datasize\tv0.0.0-20231215233829-aa82cc1e6500\th1:6lhrsTEnloDPXyeZBvSYvQf8u86jbKehZPVDDlkgDl4=\ndep\tgithub.com/digineo/go-ipset/v2\tv2.2.1\th1:k6skY+0fMqeUjjeWO/m5OuWPSZUAn7AucHMnQ1MX77g=\ndep\tgithub.com/fsnotify/fsnotify\tv1.10.1\th1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=\ndep\tgithub.com/go-ping/ping\tv1.2.0\th1:vsJ8slZBZAXNCK4dPcI2PEE9eM9n9RbXbGouVQ/Y4yQ=\ndep\tgithub.com/google/go-cmp\tv0.7.0\th1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=\ndep\tgithub.com/google/gopacket\tv1.1.19\th1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=\ndep\tgithub.com/google/renameio/v2\tv2.0.2\th1:qKZs+tfn+arruZZhQ7TKC/ergJunuJicWS6gLDt/dGw=\ndep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\ndep\tgithub.com/gopacket/gopacket\tv1.7.0\th1:GdmF8ytGnjtSvyy30CTZhIwX1ybDWH3Q0MNK0blIKzA=\ndep\tgithub.com/insomniacslk/dhcp\tv0.0.0-20260603135910-a415979eb11e\th1:7j1+lOuGBg7PQF1RxeVx0iP+/GpiAxSG/F+9t5JOS94=\ndep\tgithub.com/josharian/native\tv1.1.0\th1:uuaP0hAbW7Y4l0ZRQ6C9zfb7Mg1mbFKry/xzDAfmtLA=\ndep\tgithub.com/kardianos/service\tv1.2.4\th1:XNlGtZOYNx2u91urOdg/Kfmc+gfmuIo1Dd3rEi2OgBk=\ndep\tgithub.com/mdlayher/ethernet\tv0.0.0-20220221185849-529eae5b6118\th1:2oDp6OOhLxQ9JBoUuysVz9UZ9uI6oLUbvAZu0x8o+vE=\ndep\tgithub.com/mdlayher/netlink\tv1.11.2\th1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=\ndep\tgithub.com/mdlayher/packet\tv1.1.2\th1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY=\ndep\tgithub.com/mdlayher/socket\tv0.6.1\th1:M7uj2NtuujUY4mYr1C57NmfNiRHbkKpnBxO856lsc3A=\ndep\tgithub.com/miekg/dns\tv1.1.72\th1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=\ndep\tgithub.com/patrickmn/go-cache\tv2.1.0+incompatible\th1:HRMgzkcYKYpi3C8ajMPV8OFXaaRUnok+kx1WdO15EQc=\ndep\tgithub.com/pierrec/lz4/v4\tv4.1.27\th1:+PhzhWDrjRj89TH2sw43nE3+4+W8lSxIuQadEHZyjUk=\ndep\tgithub.com/pkg/errors\tv0.9.1\th1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=\ndep\tgithub.com/quic-go/qpack\tv0.6.0\th1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=\ndep\tgithub.com/quic-go/quic-go\tv0.60.0\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\ndep\tgithub.com/robfig/cron/v3\tv3.0.1\th1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=\ndep\tgithub.com/stretchr/testify\tv1.12.1\th1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=\ndep\tgithub.com/ti-mo/netfilter\tv0.5.3\th1:ikzduvnaUMwre5bhbNwWOd6bjqLMVb33vv0XXbK0xGQ=\ndep\tgithub.com/u-root/uio\tv0.0.0-20240224005618-d2acac8f3701\th1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=\ndep\tgo.etcd.io/bbolt\tv1.5.0\th1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=\ndep\tgo.yaml.in/yaml/v3\tv3.0.6\th1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=\ndep\tgo.yaml.in/yaml/v4\tv4.0.0-rc.6\th1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=\ndep\tgolang.org/x/crypto\tv0.58.0\th1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=\ndep\tgolang.org/x/exp\tv0.0.0-20260709172345-9ea1abe57597\th1:qLvzZeaANDgyVOA8pyHCOStGlXn0rseXma+GQjeuv2g=\ndep\tgolang.org/x/net\tv0.62.0\th1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=\ndep\tgolang.org/x/sync\tv0.24.0\th1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=\ndep\tgolang.org/x/sys\tv0.49.0\th1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\ndep\tgolang.org/x/text\tv0.43.0\th1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=\ndep\tgonum.org/v1/gonum\tv0.17.0\th1:VbpOemQlsSMrYmn7T2OUvQ4dqxQXU+ouZFQsZOx50z4=\ndep\tgopkg.in/natefinch/lumberjack.v2\tv2.2.1\th1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=\ndep\thowett.net/plist\tv1.0.1\th1:37GdZ8tP09Q35o9ych3ehygcsL+HqKSwzctveSlarvM=\nbuild\t-buildmode=exe\nbuild\t-compiler=gc\nbuild\t-trimpath=true\nbuild\tDefaultGODEBUG=multipathtcp=0\nbuild\tCGO_ENABLED=0\nbuild\tGOARCH=amd64\nbuild\tGOOS=linux\nbuild\tGOAMD64=v1\n",
+    "module_bytes_base64": "MHevDJJ0CAJB4cEH5tYY5nBhdGgJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9BZEd1YXJkSG9tZQptb2QJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9BZEd1YXJkSG9tZQkoZGV2ZWwpCQpkZXAJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9kbnNjcnlwdAl2MC4wLjIJaDE6a0lGQ3lqWW9mS0h1ZzdSd1BHT2pWZ2E4MVAwL3pPUWRiVU4rN3ArSTk1TT0KZGVwCWdpdGh1Yi5jb20vQWRndWFyZFRlYW0vZG5zcHJveHkJdjAuODMuMgloMTphMVFwVFVrY3dVUDhNeEwyTnU3T0pYNjJoMVNpSlV3UnNFYmlpaGI1WTlBPQpkZXAJZ2l0aHViLmNvbS9BZGd1YXJkVGVhbS9nb2xpYnMJdjAuMzUuMTUJaDE6S2prc3Z2emxRcXhkTnZyeitPM0ZnTWJaS1pBUWRjb0NrZ0J6MG1SN3dGUT0KZGVwCWdpdGh1Yi5jb20vQWRndWFyZFRlYW0vdXJsZmlsdGVyCXYwLjIzLjQJaDE6M2N3dDV4ajdscEsydDNzV3RyOVdJOG1tc0tQK1J0cGtkbkV5N2xybjhjZz0KZGVwCWdpdGh1Yi5jb20vTllUaW1lcy9nemlwaGFuZGxlcgl2MS4xLjEJaDE6WlVEanBRYWUyOWowcnlyUzB1L0I4SFpmSkJ0QlFIanF3MnJRMmNxVVEzST0KZGVwCWdpdGh1Yi5jb20vYW1lc2hrb3YvZG5zc3RhbXBzCXYxLjAuMwloMTpTcnppaytKOW1pdkgxYWxSQUNUYnlzMnhPeHMwbFJIOXFuVEE3WTFPWVZvPQpkZXAJZ2l0aHViLmNvbS9iZWVmc2Fjay9nby1yYXRlCXYwLjAuMC0yMDIyMDIxNDIzMzQwNS0xMTZmNGNhMDExYTAJaDE6MGIydmFlcFhJZk1zRysrSXNqSGlJMnA0YnhBTEQxWTJuUUtHTVI1ekRRTT0KZGVwCWdpdGh1Yi5jb20vYmx1ZWxlL2djYWNoZQl2MC4wLjIJaDE6V2NiZmRYSUNnN0cvREdCaDFQRmZjaXJrV09RVit2MDc3eUYxcFN5M0RHdz0KZGVwCWdpdGh1Yi5jb20vYzJoNW9oL2RhdGFzaXplCXYwLjAuMC0yMDIzMTIxNTIzMzgyOS1hYTgyY2MxZTY1MDAJaDE6NmxocnNURW5sb0RQWHllWkJ2U1l2UWY4dTg2amJLZWhaUFZERGxrZ0RsND0KZGVwCWdpdGh1Yi5jb20vZGlnaW5lby9nby1pcHNldC92Mgl2Mi4yLjEJaDE6azZza1krMGZNcWVVamplV08vbTVPdVdQU1pVQW43QXVjSE1uUTFNWDc3Zz0KZGVwCWdpdGh1Yi5jb20vZnNub3RpZnkvZnNub3RpZnkJdjEuMTAuMQloMTpiMC9VekFmOXlSNXJoZjNSUG05Z2YzZWhCUHBmMG9aS0lqdHBLcng1OUhvPQpkZXAJZ2l0aHViLmNvbS9nby1waW5nL3BpbmcJdjEuMi4wCWgxOnZzSjhzbFpCWkFYTkNLNGRQY0kyUEVFOWVNOW45UmJYYkdvdVZRL1k0eVE9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9nby1jbXAJdjAuNy4wCWgxOndrODM4MkVUc3Y0SllVWndJc242WXBZaVdpQnNZTFNKaVRzeUJ5YlZ1Tjg9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9nb3BhY2tldAl2MS4xLjE5CWgxOnZlczhSbkZaUEdpRm5UUzB1UFFTdGp3cnU2dU82aCtubHI5ajZmTDdrRjg9CmRlcAlnaXRodWIuY29tL2dvb2dsZS9yZW5hbWVpby92Mgl2Mi4wLjIJaDE6cUtacyt0Zm4rYXJydVpaaFE3VEtDL2VyZ0p1bnVKaWNXUzZnTER0L2RHdz0KZGVwCWdpdGh1Yi5jb20vZ29vZ2xlL3V1aWQJdjEuNi4wCWgxOk5JdmFKRE1Pc2pIQThuMWpBaExTZ3pyQXp5MUhncitoTnJiNTdlKzk0RjA9CmRlcAlnaXRodWIuY29tL2dvcGFja2V0L2dvcGFja2V0CXYxLjcuMAloMTpHZG1GOHl0R25qdFN2eXkzMENUWmhJd1gxeWJEV0gzUTBNTkswYmxJS3pBPQpkZXAJZ2l0aHViLmNvbS9pbnNvbW5pYWNzbGsvZGhjcAl2MC4wLjAtMjAyNjA2MDMxMzU5MTAtYTQxNTk3OWViMTFlCWgxOjdqMStsT3VHQmc3UFFGMVJ4ZVZ4MGlQKy9HcGlBeFNHL0YrOXQ1Sk9TOTQ9CmRlcAlnaXRodWIuY29tL2pvc2hhcmlhbi9uYXRpdmUJdjEuMS4wCWgxOnV1YVAwaEFiVzdZNGwwWlJRNkM5emZiN01nMW1iRktyeS94ekRBZm10TEE9CmRlcAlnaXRodWIuY29tL2thcmRpYW5vcy9zZXJ2aWNlCXYxLjIuNAloMTpYTmxHdFpPWU54MnU5MXVyT2RnL0tmbWMrZ2ZtdUlvMURkM3JFaTJPZ0JrPQpkZXAJZ2l0aHViLmNvbS9tZGxheWhlci9ldGhlcm5ldAl2MC4wLjAtMjAyMjAyMjExODU4NDktNTI5ZWFlNWI2MTE4CWgxOjJvRHA2T09oTHhROUpCb1V1eXNWejlVWjl1STZvTFVidkFadTB4OG8rdkU9CmRlcAlnaXRodWIuY29tL21kbGF5aGVyL25ldGxpbmsJdjEuMTEuMgloMTpIS2gyanFlK29tZFNXY1E4OG5yVDdJTkU2MUIwTlhmaVNQRmRnTDRZYk5JPQpkZXAJZ2l0aHViLmNvbS9tZGxheWhlci9wYWNrZXQJdjEuMS4yCWgxOjNVcDFORzZMWnJzZ0RWbjZYNEw5R2UvaXlSeXhGRUZEOW82UHIzUTFuUVk9CmRlcAlnaXRodWIuY29tL21kbGF5aGVyL3NvY2tldAl2MC42LjEJaDE6TTd1ajJOdHV1alVZNG1ZcjFDNTdObWZOaVJIYmtLcG5CeE84NTZsc2MzQT0KZGVwCWdpdGh1Yi5jb20vbWlla2cvZG5zCXYxLjEuNzIJaDE6dmhtcitURjJBM3R1b0dOa0xERks5emkzNkYyTFMraEtUUlcwVWY4a2J6ST0KZGVwCWdpdGh1Yi5jb20vcGF0cmlja21uL2dvLWNhY2hlCXYyLjEuMCtpbmNvbXBhdGlibGUJaDE6SFJNZ3prY1lLWXBpM0M4YWpNUFY4T0ZYYWFSVW5vaytreDFXZE8xNUVRYz0KZGVwCWdpdGh1Yi5jb20vcGllcnJlYy9sejQvdjQJdjQuMS4yNwloMTorUGh6aFdEcmpSajg5VEgyc3c0M25FMys0K1c4bFN4SXVRYWRFSFp5alVrPQpkZXAJZ2l0aHViLmNvbS9wa2cvZXJyb3JzCXYwLjkuMQloMTpGRUJMeDF6UzIxNG93cGp5N3FzQmVpeGJVUmt1aFFBd3JLNVV3TEdUd3Q0PQpkZXAJZ2l0aHViLmNvbS9xdWljLWdvL3FwYWNrCXYwLjYuMAloMTpnN1crQk1ZeW5DMUxiWUxTcVJ0OFBCZzVUZ3d4bjIxNFpaUjM0VklPano4PQpkZXAJZ2l0aHViLmNvbS9xdWljLWdvL3F1aWMtZ28JdjAuNjAuMAloMTp4Y1Fpb0U4T002NlVRTGVVTUhsdEsxQ0NjT3UzSmJWQjRKQVFkRFFTQiswPQpkZXAJZ2l0aHViLmNvbS9yb2JmaWcvY3Jvbi92Mwl2My4wLjEJaDE6V2RSeGt2Ykp6dG44TE16L1FFdkxONXNCVSt4S3BTcXd3VU8xUGpyNHFEcz0KZGVwCWdpdGh1Yi5jb20vc3RyZXRjaHIvdGVzdGlmeQl2MS4xMi4xCWgxOkV1d0NoNWZsZUdTN0gzMnhSd08zd1JHVDdEeHJEaExBVDZGRjhNcFdEV0U9CmRlcAlnaXRodWIuY29tL3RpLW1vL25ldGZpbHRlcgl2MC41LjMJaDE6aWt6ZHV2bmFVTXdyZTViaGJOd1dPZDZianFMTVZiMzN2djBYWGJLMHhHUT0KZGVwCWdpdGh1Yi5jb20vdS1yb290L3Vpbwl2MC4wLjAtMjAyNDAyMjQwMDU2MTgtZDJhY2FjOGYzNzAxCWgxOnB5QzlQYUhZWkZnRUtGZGxwM0c4UmFDS2dWcEhabmVjdkFyWHZQWGNGa009CmRlcAlnby5ldGNkLmlvL2Jib2x0CXYxLjUuMAloMTpTN0dBbDdGeHYxMnlvaGJ3RmZJYlFDR0RXYlFidERHUEVUNFAvYkQ0bHhVPQpkZXAJZ28ueWFtbC5pbi95YW1sL3YzCXYzLjAuNgloMTp6Y0RmdmpYRXFUUW1wam5pVUJMYzkxeFlKTUIyYzRRT0Z4RUYvTENFY2tNPQpkZXAJZ28ueWFtbC5pbi95YW1sL3Y0CXY0LjAuMC1yYy42CWgxOjFoN0gxb2hkVWg5My9GeUU0WWFEYTFaaDY0SzZWVmJqRjRLNldVeE10SDQ9CmRlcAlnb2xhbmcub3JnL3gvY3J5cHRvCXYwLjU4LjAJaDE6Q09rWUxyNGs3bkRJNHI2UXRNTUwyQWZ6ZUlzd1dIQUp0aExTNksvTS81ND0KZGVwCWdvbGFuZy5vcmcveC9leHAJdjAuMC4wLTIwMjYwNzA5MTcyMzQ1LTllYTFhYmU1NzU5NwloMTpxTHZ6WmVhQU5EZ3lWT0E4cHlIQ09TdEdsWG4wcnNlWG1hK0dRamV1djJnPQpkZXAJZ29sYW5nLm9yZy94L25ldAl2MC42Mi4wCWgxOjE4RUxhbGZNNStYTlJ3ek0ybllxWHNaUTlCeVMxdWhqMk8vVTcrNWpxUlk9CmRlcAlnb2xhbmcub3JnL3gvc3luYwl2MC4yNC4wCWgxOmlxaURyR29EZ3l1dkFLcmhMUXRoVUV6VS9SMzc4Tjc4Z1hiQmp4ZWQ3b0E9CmRlcAlnb2xhbmcub3JnL3gvc3lzCXYwLjQ5LjAJaDE6WGJ6a2dZSkhkcWgvOG0yVXUwVy9kUXY4bmt0eHg0QkZIcDFNMGdST1RYQT0KZGVwCWdvbGFuZy5vcmcveC90ZXh0CXYwLjQzLjAJaDE6MVFpdnJsaHdBc25NT2NxZ09kbDlteTdzOU95Wmw4TzUvVUdVVEpWWG9XYz0KZGVwCWdvbnVtLm9yZy92MS9nb251bQl2MC4xNy4wCWgxOlZicE9lbVFsc1NNclltbjdUMk9VdlE0ZHF4UVhVK291WkZRc1pPeDUwejQ9CmRlcAlnb3BrZy5pbi9uYXRlZmluY2gvbHVtYmVyamFjay52Mgl2Mi4yLjEJaDE6YkJSbDFiME9IOXMvRHVQaHVYcE5sK1Z0Q2FKWEZaNS91RUZTVDk1eDl6Yz0KZGVwCWhvd2V0dC5uZXQvcGxpc3QJdjEuMC4xCWgxOjM3R2RaOHRQMDlRMzVvOXljaDNlaHlnY3NMK0hxS1N3emN0dmVTbGFydk09CmJ1aWxkCS1idWlsZG1vZGU9ZXhlCmJ1aWxkCS1jb21waWxlcj1nYwpidWlsZAktdHJpbXBhdGg9dHJ1ZQpidWlsZAlEZWZhdWx0R09ERUJVRz1tdWx0aXBhdGh0Y3A9MApidWlsZAlDR09fRU5BQkxFRD0wCmJ1aWxkCUdPQVJDSD1hbWQ2NApidWlsZAlHT09TPWxpbnV4CmJ1aWxkCUdPQU1ENjQ9djEK+TJDMYYYIHIAgkIQQRbY8g==",
+    "version_location": {
+     "offset": 35561505,
+     "bytes": 8
+    },
+    "module_location": {
+     "offset": 35561515,
+     "bytes": 4375
+    },
+    "module": {
+     "path": "github.com/AdguardTeam/AdGuardHome",
+     "main": {
+      "path": "github.com/AdguardTeam/AdGuardHome",
+      "version": "(devel)",
+      "sum": "",
+      "replacement": null
+     },
+     "dependencies": [
+      {
+       "path": "github.com/AdguardTeam/dnscrypt",
+       "version": "v0.0.2",
+       "sum": "h1:kIFCyjYofKHug7RwPGOjVga81P0/zOQdbUN+7p+I95M=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/AdguardTeam/dnsproxy",
+       "version": "v0.83.2",
+       "sum": "h1:a1QpTUkcwUP8MxL2Nu7OJX62h1SiJUwRsEbiihb5Y9A=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/AdguardTeam/golibs",
+       "version": "v0.35.15",
+       "sum": "h1:KjksvvzlQqxdNvrz+O3FgMbZKZAQdcoCkgBz0mR7wFQ=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/AdguardTeam/urlfilter",
+       "version": "v0.23.4",
+       "sum": "h1:3cwt5xj7lpK2t3sWtr9WI8mmsKP+RtpkdnEy7lrn8cg=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/NYTimes/gziphandler",
+       "version": "v1.1.1",
+       "sum": "h1:ZUDjpQae29j0ryrS0u/B8HZfJBtBQHjqw2rQ2cqUQ3I=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/ameshkov/dnsstamps",
+       "version": "v1.0.3",
+       "sum": "h1:Srzik+J9mivH1alRACTbys2xOxs0lRH9qnTA7Y1OYVo=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/beefsack/go-rate",
+       "version": "v0.0.0-20220214233405-116f4ca011a0",
+       "sum": "h1:0b2vaepXIfMsG++IsjHiI2p4bxALD1Y2nQKGMR5zDQM=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/bluele/gcache",
+       "version": "v0.0.2",
+       "sum": "h1:WcbfdXICg7G/DGBh1PFfcirkWOQV+v077yF1pSy3DGw=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/c2h5oh/datasize",
+       "version": "v0.0.0-20231215233829-aa82cc1e6500",
+       "sum": "h1:6lhrsTEnloDPXyeZBvSYvQf8u86jbKehZPVDDlkgDl4=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/digineo/go-ipset/v2",
+       "version": "v2.2.1",
+       "sum": "h1:k6skY+0fMqeUjjeWO/m5OuWPSZUAn7AucHMnQ1MX77g=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/fsnotify/fsnotify",
+       "version": "v1.10.1",
+       "sum": "h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/go-ping/ping",
+       "version": "v1.2.0",
+       "sum": "h1:vsJ8slZBZAXNCK4dPcI2PEE9eM9n9RbXbGouVQ/Y4yQ=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/google/go-cmp",
+       "version": "v0.7.0",
+       "sum": "h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/google/gopacket",
+       "version": "v1.1.19",
+       "sum": "h1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/google/renameio/v2",
+       "version": "v2.0.2",
+       "sum": "h1:qKZs+tfn+arruZZhQ7TKC/ergJunuJicWS6gLDt/dGw=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/google/uuid",
+       "version": "v1.6.0",
+       "sum": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/gopacket/gopacket",
+       "version": "v1.7.0",
+       "sum": "h1:GdmF8ytGnjtSvyy30CTZhIwX1ybDWH3Q0MNK0blIKzA=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/insomniacslk/dhcp",
+       "version": "v0.0.0-20260603135910-a415979eb11e",
+       "sum": "h1:7j1+lOuGBg7PQF1RxeVx0iP+/GpiAxSG/F+9t5JOS94=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/josharian/native",
+       "version": "v1.1.0",
+       "sum": "h1:uuaP0hAbW7Y4l0ZRQ6C9zfb7Mg1mbFKry/xzDAfmtLA=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/kardianos/service",
+       "version": "v1.2.4",
+       "sum": "h1:XNlGtZOYNx2u91urOdg/Kfmc+gfmuIo1Dd3rEi2OgBk=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/mdlayher/ethernet",
+       "version": "v0.0.0-20220221185849-529eae5b6118",
+       "sum": "h1:2oDp6OOhLxQ9JBoUuysVz9UZ9uI6oLUbvAZu0x8o+vE=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/mdlayher/netlink",
+       "version": "v1.11.2",
+       "sum": "h1:HKh2jqe+omdSWcQ88nrT7INE61B0NXfiSPFdgL4YbNI=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/mdlayher/packet",
+       "version": "v1.1.2",
+       "sum": "h1:3Up1NG6LZrsgDVn6X4L9Ge/iyRyxFEFD9o6Pr3Q1nQY=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/mdlayher/socket",
+       "version": "v0.6.1",
+       "sum": "h1:M7uj2NtuujUY4mYr1C57NmfNiRHbkKpnBxO856lsc3A=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/miekg/dns",
+       "version": "v1.1.72",
+       "sum": "h1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/patrickmn/go-cache",
+       "version": "v2.1.0+incompatible",
+       "sum": "h1:HRMgzkcYKYpi3C8ajMPV8OFXaaRUnok+kx1WdO15EQc=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/pierrec/lz4/v4",
+       "version": "v4.1.27",
+       "sum": "h1:+PhzhWDrjRj89TH2sw43nE3+4+W8lSxIuQadEHZyjUk=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/pkg/errors",
+       "version": "v0.9.1",
+       "sum": "h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/quic-go/qpack",
+       "version": "v0.6.0",
+       "sum": "h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/quic-go/quic-go",
+       "version": "v0.60.0",
+       "sum": "h1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/robfig/cron/v3",
+       "version": "v3.0.1",
+       "sum": "h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/stretchr/testify",
+       "version": "v1.12.1",
+       "sum": "h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/ti-mo/netfilter",
+       "version": "v0.5.3",
+       "sum": "h1:ikzduvnaUMwre5bhbNwWOd6bjqLMVb33vv0XXbK0xGQ=",
+       "replacement": null
+      },
+      {
+       "path": "github.com/u-root/uio",
+       "version": "v0.0.0-20240224005618-d2acac8f3701",
+       "sum": "h1:pyC9PaHYZFgEKFdlp3G8RaCKgVpHZnecvArXvPXcFkM=",
+       "replacement": null
+      },
+      {
+       "path": "go.etcd.io/bbolt",
+       "version": "v1.5.0",
+       "sum": "h1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=",
+       "replacement": null
+      },
+      {
+       "path": "go.yaml.in/yaml/v3",
+       "version": "v3.0.6",
+       "sum": "h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=",
+       "replacement": null
+      },
+      {
+       "path": "go.yaml.in/yaml/v4",
+       "version": "v4.0.0-rc.6",
+       "sum": "h1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/crypto",
+       "version": "v0.58.0",
+       "sum": "h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/exp",
+       "version": "v0.0.0-20260709172345-9ea1abe57597",
+       "sum": "h1:qLvzZeaANDgyVOA8pyHCOStGlXn0rseXma+GQjeuv2g=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/net",
+       "version": "v0.62.0",
+       "sum": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/sync",
+       "version": "v0.24.0",
+       "sum": "h1:iqiDrGoDgyuvAKrhLQthUEzU/R378N78gXbBjxed7oA=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/sys",
+       "version": "v0.49.0",
+       "sum": "h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/text",
+       "version": "v0.43.0",
+       "sum": "h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=",
+       "replacement": null
+      },
+      {
+       "path": "gonum.org/v1/gonum",
+       "version": "v0.17.0",
+       "sum": "h1:VbpOemQlsSMrYmn7T2OUvQ4dqxQXU+ouZFQsZOx50z4=",
+       "replacement": null
+      },
+      {
+       "path": "gopkg.in/natefinch/lumberjack.v2",
+       "version": "v2.2.1",
+       "sum": "h1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=",
+       "replacement": null
+      },
+      {
+       "path": "howett.net/plist",
+       "version": "v1.0.1",
+       "sum": "h1:37GdZ8tP09Q35o9ych3ehygcsL+HqKSwzctveSlarvM=",
+       "replacement": null
+      }
+     ],
+     "settings": [
+      {
+       "key": "-buildmode",
+       "value": "exe"
+      },
+      {
+       "key": "-compiler",
+       "value": "gc"
+      },
+      {
+       "key": "-trimpath",
+       "value": "true"
+      },
+      {
+       "key": "DefaultGODEBUG",
+       "value": "multipathtcp=0"
+      },
+      {
+       "key": "CGO_ENABLED",
+       "value": "0"
+      },
+      {
+       "key": "GOARCH",
+       "value": "amd64"
+      },
+      {
+       "key": "GOOS",
+       "value": "linux"
+      },
+      {
+       "key": "GOAMD64",
+       "value": "v1"
+      }
+     ],
+     "unparsed_lines": [],
+     "unparsed_line_bytes_base64": [],
+     "complete": true
+    }
+   },
+   "limitations": [
+    "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+    "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+    "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+   "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+   "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/tools/upstream/adguardhome-v0.107.80/AdGuardHome"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 35561472,
+    "end": 35561504
+   }
+  ],
+  "evidence_links": []
+ }
+}

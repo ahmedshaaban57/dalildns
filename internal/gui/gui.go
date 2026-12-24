@@ -69,6 +69,8 @@ type App struct {
 
 	// CheckSite asks an address to prove that it is a website; see checkSites.
 	CheckSite func(ctx context.Context, name, addr string) probe.SiteCheck
+	// SiteOwner names the trusted certificate that an address shows.
+	SiteOwner func(ctx context.Context, name, addr string) string
 	// HTTP is used for encrypted DNS; nil means the default client.
 	HTTP *http.Client
 
@@ -91,6 +93,9 @@ func New(ctx context.Context) *App {
 		Resolvers: probe.SystemResolvers, Gateways: probe.SystemGateways,
 		CheckSite: func(ctx context.Context, name, addr string) probe.SiteCheck {
 			return probe.CheckSite(ctx, name, addr, siteTimeout, nil)
+		},
+		SiteOwner: func(ctx context.Context, name, addr string) string {
+			return probe.SiteOwner(ctx, name, addr, siteTimeout, nil)
 		},
 		Ctx: ctx, token: hex.EncodeToString(b), jobs: map[string]*job{},
 	}

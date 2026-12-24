@@ -18,13 +18,16 @@ import (
 	"github.com/miekg/dns"
 )
 
-// zone maps a name to its address; "" means "does not exist", a missing name too.
+// zone maps a name to its address; "" means "does not exist", a missing name
+// too, and "-" that the name exists without an address.
 type zone map[string]string
 
 func (z zone) reply(q *dns.Msg) *dns.Msg {
 	m := new(dns.Msg)
 	m.SetReply(q)
-	if a := z[q.Question[0].Name]; a != "" {
+	if a := z[q.Question[0].Name]; a == "-" {
+		return m
+	} else if a != "" {
 		rr, _ := dns.NewRR(q.Question[0].Name + " 60 IN A " + a)
 		m.Answer = append(m.Answer, rr)
 	} else {
@@ -74,6 +77,7 @@ func quickApp() *App {
 	a := testApp()
 	a.Interval, a.Timeout, a.Tries, a.RecheckGap = time.Millisecond, 200*time.Millisecond, 1, time.Millisecond
 	a.CheckSite = func(context.Context, string, string) probe.SiteCheck { return probe.SiteUnknown }
+	a.SiteOwner = nil
 	return a
 }
 
@@ -187,7 +191,7 @@ func TestOpenedConnectionsProveNothing(t *testing.T) {
 	a := quickApp()
 	a.CheckSite = func(context.Context, string, string) probe.SiteCheck { return probe.SiteOK }
 	v := check(t, a, []string{"netflix.com"}, "a="+zone{"netflix.com.": "54.1.1.1"}.plain(t), "b="+zone{"netflix.com.": "52.9.9.9"}.plain(t))
-	wantVerdict(t, v, "yellow", 1, "give different addresses")
+	wantVerdict(t, v, "yellow", 1, "Could not confirm the addresses of netflix.com")
 }
 
 // When no address can prove itself, that says nothing about any of them.
@@ -195,7 +199,56 @@ func TestInspectedNetworkAccusesNobody(t *testing.T) {
 	a := quickApp()
 	a.CheckSite = func(context.Context, string, string) probe.SiteCheck { return probe.SiteBad }
 	v := check(t, a, []string{"netflix.com"}, "a="+zone{"netflix.com.": "54.1.1.1"}.plain(t), "b="+zone{"netflix.com.": "52.9.9.9"}.plain(t))
-	wantVerdict(t, v, "yellow", 1, "give different addresses")
+	wantVerdict(t, v, "yellow", 1, "Could not confirm the addresses of netflix.com")
+}
+
+// googlevideo.com shows the certificate of www.google.com on all its addresses.
+func TestSameCertificateEverywhereIsOneOwner(t *testing.T) {
+	run := func(owner func(addr string) string) Verdict {
+		a := quickApp()
+		a.CheckSite = func(context.Context, string, string) probe.SiteCheck { return probe.SiteBad }
+		a.SiteOwner = func(_ context.Context, name, addr string) string { return owner(addr) }
+		return check(t, a, []string{"video.example.net"}, "a="+zone{"video.example.net.": "54.1.1.1"}.plain(t), "b="+zone{"video.example.net.": "52.9.9.9"}.plain(t))
+	}
+	const unsure = "Could not confirm the addresses of video.example.net"
+	wantVerdict(t, run(func(addr string) string {
+		if addr == controlAddr {
+			return "one.one.one.one"
+		}
+		return "www.big.example"
+	}), "green", 0, "")
+	wantVerdict(t, run(func(addr string) string { return addr }), "yellow", 1, unsure)
+	wantVerdict(t, run(func(string) string { return "" }), "yellow", 1, unsure)
+	wantVerdict(t, run(func(string) string { return "wifi-login.example" }), "yellow", 1, unsure) // answers for every site
+}
+
+// roblox.com on a network that blocks it: the router is silent, the provider
+// replies with an error, and no address of the others can be checked.
+func TestBlockedSiteNamesTheServersThatFailed(t *testing.T) {
+	names := []string{"google.com", "blocked.example.net", "alias.example.net"}
+	good := zone{"google.com.": "8.8.4.4", "blocked.example.net.": "54.1.1.1", "alias.example.net.": "-"}
+	other := zone{"google.com.": "8.8.4.4", "blocked.example.net.": "52.9.9.9", "alias.example.net.": "-"}
+	failing := func(reply bool) string {
+		return plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
+			if n := q.Question[0].Name; n != "blocked.example.net." && n != "alias.example.net." {
+				w.WriteMsg(good.reply(q))
+			} else if reply {
+				w.WriteMsg(new(dns.Msg).SetRcode(q, dns.RcodeServerFailure))
+			}
+		})
+	}
+	v := check(t, quickApp(), names, "a="+good.plain(t), "b="+other.plain(t), "router="+failing(false), "isp="+failing(true))
+	wantVerdict(t, v, "yellow", 4, "Could not confirm the addresses of blocked.example.net")
+	for _, want := range []string{"alias.example.net exists but has no website address",
+		"router did not answer 2 names (alias.example.net, blocked.example.net)", "isp replied with an error for 2 names (alias.example.net, blocked.example.net)"} {
+		found := false
+		for _, p := range v.Problems {
+			found = found || p.Text == want
+		}
+		if !found {
+			t.Errorf("missing %q in %+v", want, v.Problems)
+		}
+	}
 }
 
 func TestAnswersChangedOnTheWay(t *testing.T) {
@@ -231,6 +284,22 @@ func TestAnswersChangedOnTheWay(t *testing.T) {
 	}
 }
 
+// www.bing.com: many addresses in two rounds, and the one that mattered was the
+// seventh, so it was never checked.
+func TestPickAddressesTakesLastAnswersFirst(t *testing.T) {
+	var rs []probe.Result
+	for round := 0; round < 2; round++ {
+		for v := 0; v < 4; v++ {
+			rs = append(rs, probe.Result{Vantage: fmt.Sprint(v), ObservedAt: time.Unix(int64(round*10), 0), Outcome: probe.OutcomeAnswer,
+				Answers: []probe.Record{{Type: "A", Data: fmt.Sprintf("54.%d.0.%d", round, v)}}})
+		}
+	}
+	got := pickAddresses(rs)
+	if want := "54.1.0.0 54.1.0.1 54.1.0.2 54.1.0.3"; len(got) != sitesPerName || strings.Join(got[:4], " ") != want {
+		t.Errorf("got %v, want %s first", got, want)
+	}
+}
+
 func TestPickAddresses(t *testing.T) {
 	var rs []probe.Result
 	for i := 0; i < 3; i++ {
@@ -238,7 +307,7 @@ func TestPickAddresses(t *testing.T) {
 		for j := 0; j < 8; j++ {
 			as = append(as, probe.Record{Type: "A", Data: fmt.Sprintf("54.%d.0.%d", i, j)})
 		}
-		rs = append(rs, probe.Result{Outcome: probe.OutcomeAnswer, Answers: as})
+		rs = append(rs, probe.Result{Vantage: fmt.Sprint(i), Outcome: probe.OutcomeAnswer, Answers: as})
 	}
 	rs = append(rs, probe.Result{Outcome: probe.OutcomeAnswer, Answers: []probe.Record{{Type: "A", Data: "10.0.0.1"}}})
 	got := pickAddresses(rs)
