@@ -16,6 +16,8 @@ type Server struct {
 	Label string `json:"label"`
 	Addr  string `json:"addr"`
 	Kind  string `json:"kind,omitempty"` // what the page offered it as; used to name it in Arabic
+	// gateway is set when Addr is one of this computer's gateways.
+	gateway bool
 }
 
 // Problem is one plain-words problem with what to do about it.
@@ -35,6 +37,8 @@ type Verdict struct {
 	Headline   string    `json:"headline"`
 	HeadlineAR string    `json:"headline_ar"`
 	Problems   []Problem `json:"problems"`
+	// Notes are remarks about things that are normal; they do not change Color.
+	Notes []Problem `json:"notes"`
 }
 
 // Entry explains one finding label in plain words.
@@ -57,6 +61,7 @@ func Glossary() map[compare.Class]Entry {
 		compare.ClassDeclared:        {"The servers differ on purpose (for example, office and VPN show different addresses).", "Nothing."},
 		compare.ClassCDN:             {"Big sites give each DNS server the address of a copy of the site near it, so addresses differ. This is normal.", "Nothing."},
 		compare.ClassBlocked:         {"A server answers with a dead-end address on purpose, so the site cannot open. Ad blockers and filters work this way.", "Nothing, if you use an ad blocker or filter. If the site should open, allow it there."},
+		compare.ClassInternal:        {"A server inside your network or VPN gives this name an address that only works there. Companies set up their own names this way (split DNS).", "Nothing, if the name belongs to your work or home. Keep using that server while you are connected."},
 		compare.ClassOrderOnly:       {"Both servers gave the same addresses in a different order. This is harmless.", "Nothing."},
 		compare.ClassMatch:           {"Both servers gave the same answer.", "Nothing."},
 		compare.ClassIntermittent:    {"A server's answer flips back and forth between asks.", "Try another DNS server; if the problem goes away, the first one is unreliable."},
@@ -83,15 +88,16 @@ type group struct {
 	// For MISSING_NAME_NO_ANSWER: tests without a reply, and with an error.
 	silent, replied int
 	delayMS         float64 // how long it takes when it does answer them
+	vpn             bool    // server a looks like the DNS server of a VPN or company
 	fake            bool    // the one server a gives an address that is not the site
 }
 
 // Summarize turns a report into the plain verdict. Servers supplies the
 // addresses, used to recognise two public resolvers.
 func Summarize(rep compare.Report, servers []Server) Verdict {
-	addr, names := map[string]string{}, map[string]string{}
+	addr, names, kind := map[string]string{}, map[string]string{}, map[string]string{}
 	for _, s := range servers {
-		addr[s.Label], names[s.Label] = s.Addr, labelAR(s)
+		addr[s.Label], names[s.Label], kind[s.Label] = s.Addr, labelAR(s), s.Kind
 	}
 	ar := func(label string) string {
 		if n := names[label]; n != "" || label == "" {
@@ -108,7 +114,24 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			silent[v.Name] = true
 		}
 	}
-	w := wideProblems(rep, addr, silent, ar)
+	inside, outside := insideNames(rep), outsideServers(servers)
+	late := onlySlowWithMissing(rep, silent, inside, outside)
+	for v := range late {
+		delete(silent, v)
+	}
+	own, gaveErrors := ownNamesOnly(rep, servers), map[string]bool{}
+	vpnLike, slow := map[string]bool{}, map[string]bool{}
+	for _, s := range servers {
+		vpnLike[s.Label] = insideServer(s)
+	}
+	for _, v := range rep.Vantages {
+		slow[v.Name] = v.MedianMS >= slowMS
+	}
+	w := wideProblems(rep, addr, silent, inside, ar)
+	ownDNSWorks := false
+	for _, s := range servers {
+		ownDNSWorks = ownDNSWorks || s.Kind == "system" && !silent[s.Label]
+	}
 	for _, v := range rep.Vantages {
 		switch {
 		case !silent[v.Name] || w.quiet:
@@ -122,14 +145,24 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 				Severity: compare.SevLow,
 			})
 		default:
-			problems = append(problems, Problem{
+			p := Problem{
 				Text:     v.Name + " did not answer at all",
 				Advice:   "Check that this server's address is right and that you are online, then try again. If it is your router, restart it.",
 				Servers:  []string{v.Name},
 				TextAR:   ar(v.Name) + " ما ردش خالص",
 				AdviceAR: "اتأكد إن عنوان السيرفر ده صح وإن النت شغال، وبعدين جرّب تاني. لو ده الراوتر، اقفله وافتحه.",
 				Severity: compare.SevMedium,
-			})
+			}
+			switch k := kind[v.Name]; {
+			case k == "system" && compare.PrivateUnicast(hostOf(addr[v.Name])):
+				p.Advice = "Websites may not open while this server is silent. If you use a work VPN, connect it again, or close it completely if you have finished. If this is your router, restart it. Then run the check again."
+				p.AdviceAR = "ممكن المواقع ما تفتحش طول ما السيرفر ده ساكت. لو بتستخدم VPN شغل، وصّله تاني، أو اقفله خالص لو خلصت. لو ده الراوتر، اقفله وافتحه. وبعدين أعد الفحص."
+			case k != "system" && ownDNSWorks && (k == "router" || publicServer(addr[v.Name])):
+				p.Advice = "This computer's own DNS works, so there may be nothing to fix. Company networks and VPNs often block other DNS servers while you are connected. Without a VPN, check the server's address, or restart it if it is your router."
+				p.AdviceAR = "الـ DNS بتاع الكمبيوتر نفسه شغال، فممكن ما يكونش فيه حاجة محتاجة تتصلّح. شبكات الشغل والـ VPN كتير بتمنع سيرفرات الـ DNS التانية طول ما إنت متصل. لو مفيش VPN، راجع عنوان السيرفر، ولو ده الراوتر اقفله وافتحه."
+				p.Severity = compare.SevLow
+			}
+			problems = append(problems, p)
 		}
 	}
 	problems = append(problems, w.problems...)
@@ -167,6 +200,16 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		if f.Class == compare.ClassInconclusive {
 			a, failure = failedServer(f)
 			b = ""
+			if failure != "both" && inside[f.QName] && outside[a] {
+				continue // it need not know a name of the network; how it says so is judged apart
+			}
+			if failure == "silent" && late[a] {
+				continue // the note about missing names says why
+			}
+			if failure == "error" && own[a] {
+				gaveErrors[a] = true
+				continue
+			}
 			if failure == "both" {
 				if answered[f.QName+" "+f.QType] {
 					continue // each failing server is named by its pair with one that answered
@@ -175,6 +218,16 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			}
 		} else if f.Class == compare.ClassBlocked && len(f.Causes) > 0 {
 			a, b = f.Causes[0].Vantage, ""
+		} else if f.Class == compare.ClassServingStale && len(f.Causes) > 0 {
+			a, b = f.Causes[0].Vantage, "" // the pair's first server may be the healthy one
+			if len(f.Causes) > 1 {
+				b = f.Causes[1].Vantage
+			}
+		} else if f.Inside != "" {
+			if sameFromInside(rep, f, addr) {
+				continue
+			}
+			a, b = f.Inside, ""
 		} else if len(f.NotTheSite) == 1 {
 			a, b, fake = f.NotTheSite[0], "", true
 		} else if o, ok := odd[oddKey(f)]; ok {
@@ -204,16 +257,47 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			}
 		}
 	}
+	notes := insideNote(rep, servers, inside, ar)
 	for _, g := range groups {
+		normal := false
+		if g.class == compare.ClassMissingNoAnswer {
+			if silent[g.a] {
+				continue // reported above as not answering
+			}
+			errorsOnly := g.silent == 0 && g.replied > 0
+			if errorsOnly && own[g.a] {
+				gaveErrors[g.a] = true
+				continue
+			}
+			// Only mistyped names wait or fail; websites are not affected.
+			normal = errorsOnly && vpnLike[g.a] || g.delayMS > 0 && !slow[g.a]
+			g.vpn = errorsOnly && vpnLike[g.a]
+		}
+		g.vpn = g.vpn || g.failure == "error" && vpnLike[g.a]
 		text, advice := describe(g, addr)
 		textAR, adviceAR := describeAR(g, ar(g.a), ar(g.b), g.isCDNLike(addr))
+		if g.failure == "silent" && kind[g.a] == "system" && compare.PrivateUnicast(hostOf(addr[g.a])) {
+			advice = "If you use a work VPN, check that it is still connected. " + advice
+			adviceAR = "لو بتستخدم VPN شغل، اتأكد إنه لسه متصل. " + adviceAR
+		}
 		involved := []string{}
 		for _, l := range []string{g.a, g.b} {
 			if l != "" {
 				involved = append(involved, l)
 			}
 		}
-		problems = append(problems, Problem{Class: g.class, Servers: involved, Text: text, Advice: advice, TextAR: textAR, AdviceAR: adviceAR, Severity: g.sev})
+		p := Problem{Class: g.class, Servers: involved, Text: text, Advice: advice, TextAR: textAR, AdviceAR: adviceAR, Severity: g.sev}
+		if normal {
+			p.Severity = compare.SevInfo
+			notes = append(notes, p)
+			continue
+		}
+		problems = append(problems, p)
+	}
+	for _, s := range servers {
+		if gaveErrors[s.Label] {
+			notes = append(notes, ownNamesNote(s.Label, ar(s.Label)))
+		}
 	}
 	problems = append(problems, notCompared(rep, ar)...)
 	if len(problems) == 0 && rep.Compared() == 0 {
@@ -222,7 +306,7 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	}
 	sort.SliceStable(problems, func(i, j int) bool { return problems[i].Severity > problems[j].Severity })
 
-	v := Verdict{Problems: problems, Color: "green", Headline: "Your DNS is fine", HeadlineAR: headlineAR(problems)}
+	v := Verdict{Problems: problems, Color: "green", Headline: "Your DNS is fine", HeadlineAR: headlineAR(problems), Notes: notes}
 	if v.Problems == nil {
 		v.Problems = []Problem{}
 	}
@@ -239,6 +323,33 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		v.Headline = fmt.Sprintf("%d problems found", len(problems))
 	}
 	return v
+}
+
+// onlySlowWithMissing returns the servers in silent that did say "not found"
+// after a longer wait and were asked nothing they should have known: no other
+// server found an address either, or only one inside a network of its own.
+func onlySlowWithMissing(rep compare.Report, silent, inside, outside map[string]bool) map[string]bool {
+	found := map[string]bool{}
+	for _, f := range rep.Findings {
+		for _, o := range f.Evidence {
+			if o.Mode != probe.ModeNXProbe && o.Outcome == probe.OutcomeAnswer {
+				found[f.QName] = true
+			}
+		}
+	}
+	out := map[string]bool{}
+	for _, f := range rep.Findings {
+		if f.Class != compare.ClassMissingNoAnswer || !silent[f.VantageA] || compare.MissingNameDelay(f) == 0 {
+			continue
+		}
+		out[f.VantageA] = true
+		for n := range found {
+			if !inside[n] || !outside[f.VantageA] {
+				delete(out, f.VantageA)
+			}
+		}
+	}
+	return out
 }
 
 // notCompared turns names that were left out of the comparison into problems:
@@ -405,13 +516,19 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		text = a + " doesn't answer names that don't exist"
 		if g.silent == 0 && g.replied > 0 {
 			text = a + " replies with an error for names that don't exist"
+			if g.vpn {
+				advice = "Some VPN servers, such as Tailscale's, do this. Nothing to fix while websites open."
+			}
 		}
 		if g.delayMS > 0 {
 			text = fmt.Sprintf("%s is slow with names that don't exist (about %.1f seconds)", a, g.delayMS/1000)
-			advice = "A mistyped name hangs for a while before you see an error. Real websites are not affected. Update the router or choose another DNS server."
+			advice = "A mistyped name hangs for a while before you see an error. Real websites are not affected, so you do not have to fix anything. A router update or another DNS server may help."
 		}
 	case compare.ClassBlocked:
 		text = fmt.Sprintf("%s blocks %s", a, n)
+	case compare.ClassInternal:
+		text = fmt.Sprintf("%s gives an address inside your network for %s, but the internet has a public one", a, n)
+		advice = "This is normal if the name belongs to your work or home network; then keep using this server. If it is a bank, a shop or any other public website, do not type passwords there and use another DNS server."
 	case compare.ClassNXRewriting:
 		text = a + " sends you to an address for names that don't exist (it rewrites mistakes, often to an ads page)"
 	case compare.ClassInconclusive:
@@ -420,6 +537,9 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		switch g.failure {
 		case "error":
 			text = a + " replied with an error for " + n
+			if g.vpn {
+				advice = "If this is the DNS server of a VPN, it may only know the names of that VPN, and then this is normal. " + advice
+			}
 		case "both":
 			text = "The servers could not answer " + n
 			advice = "When no server can answer, the problem is usually the website's own DNS, or your connection. Check the spelling and try again later."

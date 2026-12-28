@@ -196,17 +196,17 @@ func shortAddr(a string) string {
 
 func (a *App) setup() Setup {
 	s := Setup{CommonNames: CommonNames, Default: []string{}, Notes: []string{}, NoteKeys: []string{}}
-	seen := map[string]bool{}
+	ticked := map[string]bool{}
 	add := func(id, label, addr, kind string, def bool) {
 		s.Servers = append(s.Servers, SetupServer{ID: id, Label: label, Addr: addr, Kind: kind})
 		key := shortAddr(addr)
 		if probe.IsDoH(addr) {
 			key = addr // the same machine over HTTPS is another way in
 		}
-		if def && !seen[key] {
+		if def && !ticked[key] {
 			s.Default = append(s.Default, id)
+			ticked[key] = true
 		}
-		seen[key] = true
 	}
 	if cs, err := a.Resolvers(); err != nil {
 		s.NoteKeys = append(s.NoteKeys, "no-system")
@@ -448,6 +448,9 @@ type runOptions struct {
 }
 
 func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
+	if gs, err := a.Gateways(); err == nil && !j.Practice {
+		markGateways(req.Servers, gs)
+	}
 	var probers []probe.Prober
 	for _, s := range req.Servers {
 		probers = append(probers, probe.Prober{Vantage: s.Label, Resolver: s.Addr, Timeout: o.timeout, Tries: o.tries, CDRetry: true, HTTP: a.HTTP})
@@ -471,6 +474,7 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 				probers[i].OnResult = func(r probe.Result) { a.onResult(ctx, j, seen, r) }
 			}
 			obs = append(obs, recheck.RoundNX(ctx, probers, queries, round, a.Recheck, o.gap, o.nxZone)...)
+			skipKnownSlow(probers, obs)
 		}
 		if ctx.Err() != nil { // stopped: the last answers are cut short, so give no verdict
 			a.set(j, func() { j.State, j.Error = "failed", "Stopped." })
@@ -480,6 +484,7 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 	var opt compare.Options
 	if !j.Practice {
 		opt.Sites = a.checkSites(ctx, obs)
+		opt.Outside = outsideServers(req.Servers)
 	}
 	if ctx.Err() != nil {
 		a.set(j, func() { j.State, j.Error = "failed", "Stopped." })
@@ -490,6 +495,21 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 	v := Summarize(rep, req.Servers)
 	rows := buildRows(obs, req)
 	a.set(j, func() { j.Report, j.Verdict, j.Rows, j.State, j.Progress = rep, v, rows, "done", "done" })
+}
+
+// skipKnownSlow stops the missing-name check for a server that already said "not
+// found" only after a longer wait than one try: asking again would make every
+// round several seconds longer and show nothing new. The extra try in plain DNS is
+// left out too.
+func skipKnownSlow(probers []probe.Prober, obs []probe.Result) {
+	for i := range probers {
+		for _, o := range obs {
+			if o.Mode == probe.ModeNXProbe && o.Vantage == probers[i].Vantage && o.LateMS > probers[i].Timeout.Seconds()*1000 {
+				probers[i].SkipNX = true
+				probers[i].NoPlainRetry = true // that late answer was to an EDNS question
+			}
+		}
+	}
 }
 
 // onResult records one finished question for the live view. seen is guarded by
@@ -637,7 +657,9 @@ type Options struct {
 	AllowRemote bool
 }
 
-// Listen binds the address, trying the next 10 ports when it is busy.
+// Listen binds the address, trying the next 10 ports when it is busy and then
+// any free port: Windows can reserve whole blocks of ports (Hyper-V, WSL), and
+// then every one of the 11 is refused.
 func Listen(addr string) (net.Listener, error) {
 	host, ps, err := net.SplitHostPort(addr)
 	if err != nil {
@@ -655,8 +677,11 @@ func Listen(addr string) (net.Listener, error) {
 		}
 		last = err
 		if p == 0 {
-			break
+			return nil, last
 		}
+	}
+	if l, err := net.Listen("tcp", net.JoinHostPort(host, "0")); err == nil {
+		return l, nil
 	}
 	return nil, last
 }

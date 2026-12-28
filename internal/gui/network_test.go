@@ -147,7 +147,23 @@ func TestSlowMissingNamesAreCalledSlow(t *testing.T) {
 		}
 		w.WriteMsg(good.reply(q))
 	})
-	wantVerdict(t, check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "b="+slow), "yellow", 1, "b is slow with names that don't exist (about 0.3 seconds)")
+	v := check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "b="+slow)
+	wantVerdict(t, v, "green", 0, "") // websites are not affected
+	if len(v.Notes) != 1 || !strings.HasPrefix(v.Notes[0].Text, "b is slow with names that don't exist (about 0.3 seconds)") || v.Notes[0].AdviceAR == "" {
+		t.Errorf("notes %+v", v.Notes)
+	}
+	// A server that is slow with real names too is still reported, for both.
+	slowAll := plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
+		wait := 600 * time.Millisecond
+		if strings.HasPrefix(q.Question[0].Name, "dnsrel-nx-") {
+			wait = 1200 * time.Millisecond
+		}
+		time.Sleep(wait)
+		w.WriteMsg(good.reply(q))
+	})
+	a := quickApp()
+	a.Timeout = time.Second
+	wantVerdict(t, check(t, a, []string{"google.com"}, "a="+good.plain(t), "b="+slowAll), "yellow", 2, "Slow answers (about 0.6 seconds) from b")
 	silent := plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
 		if !strings.HasPrefix(q.Question[0].Name, "dnsrel-nx-") {
 			w.WriteMsg(good.reply(q))
@@ -313,5 +329,34 @@ func TestPickAddresses(t *testing.T) {
 	got := pickAddresses(rs)
 	if len(got) != sitesPerName || got[0] != "54.0.0.0" || got[1] != "54.1.0.0" || got[2] != "54.2.0.0" {
 		t.Errorf("%v", got)
+	}
+}
+
+// A router that needs longer than a try to say "not found" was called silent when
+// none of the checked names exists for it.
+func TestSlowMissingNamesAlone(t *testing.T) {
+	slowZone := func(z zone, all bool) string {
+		return plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
+			r := z.reply(q)
+			if all || r.Rcode == dns.RcodeNameError {
+				time.Sleep(300 * time.Millisecond) // the tries wait 200 ms
+			}
+			w.WriteMsg(r)
+		})
+	}
+	good := zone{"google.com.": "8.8.4.4"}
+	v := check(t, quickApp(), []string{"gogle-typo.com"}, "a="+good.plain(t), "b="+slowZone(good, false))
+	wantVerdict(t, v, "yellow", 1, "No server found an address for gogle-typo.com")
+	if len(v.Notes) != 1 || !strings.HasPrefix(v.Notes[0].Text, "b is slow with names that don't exist") {
+		t.Errorf("notes %+v", v.Notes)
+	}
+	// Silent, or too slow for a name that does exist: still reported, once.
+	wantVerdict(t, check(t, quickApp(), []string{"gogle-typo.com"}, "a="+good.plain(t), "b="+deadServer(t)), "yellow", 2, "b did not answer at all")
+	quiet := plainServer(t, func(dns.ResponseWriter, *dns.Msg) {})
+	wantVerdict(t, check(t, quickApp(), []string{"gogle-typo.com"}, "a="+good.plain(t), "b="+quiet), "yellow", 2, "b did not answer at all")
+	v = check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "b="+slowZone(good, true))
+	wantVerdict(t, v, "yellow", 1, "b did not answer at all")
+	if len(v.Notes) != 0 {
+		t.Errorf("notes %+v", v.Notes)
 	}
 }

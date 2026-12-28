@@ -15,6 +15,7 @@ import (
 
 	"dnsrel/internal/compare"
 	"dnsrel/internal/demo"
+	"dnsrel/internal/gui"
 	"dnsrel/internal/policy"
 	"dnsrel/internal/probe"
 	"dnsrel/internal/sim"
@@ -93,11 +94,18 @@ func cmdSelftest(ctx context.Context, args []string, w io.Writer) error {
 		}
 	}
 
-	// 3. Ports used by the live page and the GUI.
+	// 3. The page moves to another port by itself; the simulated resolvers of the
+	// live demo cannot.
+	if l, err := gui.Listen("127.0.0.1:9553"); err != nil {
+		report("FAIL", "port", "the page cannot open any port on this computer: %v", err)
+	} else {
+		report("PASS", "port", "the page can open at http://%s/", l.Addr())
+		l.Close()
+	}
 	for _, pt := range []struct{ netw, addr, use string }{
-		{"tcp", "127.0.0.1:9553", "live page"}, {"udp", "127.0.0.1:5391", "simulated office resolver"}, {"udp", "127.0.0.1:5392", "simulated vpn resolver"}} {
+		{"udp", "127.0.0.1:5391", "simulated office resolver"}, {"udp", "127.0.0.1:5392", "simulated vpn resolver"}} {
 		if err := portFree(pt.netw, pt.addr); err != nil {
-			report("WARN", "port", "%s %s (%s) is in use: %v. Close the other program, or the live page demo will not start.", pt.netw, pt.addr, pt.use, err)
+			report("WARN", "port", "%s %s (%s) is not available: %v. Only the live demo needs it.", pt.netw, pt.addr, pt.use, err)
 		} else {
 			report("PASS", "port", "%s %s (%s) is free", pt.netw, pt.addr, pt.use)
 		}

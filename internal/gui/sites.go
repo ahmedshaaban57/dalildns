@@ -16,9 +16,9 @@ const (
 	sitesPerName = 6 // addresses checked for one website, at most
 )
 
-// checkSites finds the websites for which servers gave different public
-// addresses and asks each address to prove that it is the site
-// (probe.CheckSite). Names on which the servers agree are left alone.
+// checkSites finds the websites for which servers gave different addresses and
+// asks each address, public or inside a private network, to prove that it is the
+// site (probe.CheckSite). Names on which the servers agree are left alone.
 func (a *App) checkSites(ctx context.Context, obs []probe.Result) map[string]map[string]probe.SiteCheck {
 	out := map[string]map[string]probe.SiteCheck{}
 	byName := map[string][]probe.Result{}
@@ -50,6 +50,7 @@ func (a *App) checkSites(ctx context.Context, obs []probe.Result) map[string]map
 		}
 	}
 	wg.Wait()
+	a.checkInside(ctx, out)
 	if a.connectionsOpened(ctx, out) {
 		for _, m := range out {
 			clear(m)
@@ -129,7 +130,7 @@ func (a *App) sameOwner(ctx context.Context, name string, checked map[string]pro
 func (a *App) connectionsOpened(ctx context.Context, sites map[string]map[string]probe.SiteCheck) bool {
 	for _, m := range sites {
 		for ip, r := range m {
-			if r == probe.SiteOK {
+			if r == probe.SiteOK && compare.PublicUnicast(ip) {
 				made := probe.NXName("com")
 				return a.CheckSite(ctx, made[:len(made)-1], net.JoinHostPort(ip, "443")) == probe.SiteOK
 			}
@@ -138,7 +139,29 @@ func (a *App) connectionsOpened(ctx context.Context, sites map[string]map[string
 	return false
 }
 
-// pickAddresses returns public addresses to check: first one from every server's
+// checkInside drops the proof of a private address that proves a made-up name
+// too: something there signs whatever it is asked for.
+func (a *App) checkInside(ctx context.Context, sites map[string]map[string]probe.SiteCheck) {
+	signsAll := map[string]bool{}
+	for _, m := range sites {
+		for ip, r := range m {
+			if r != probe.SiteOK || compare.PublicUnicast(ip) {
+				continue
+			}
+			bad, asked := signsAll[ip]
+			if !asked {
+				made := probe.NXName("com")
+				bad = a.CheckSite(ctx, made[:len(made)-1], net.JoinHostPort(ip, "443")) == probe.SiteOK
+				signsAll[ip] = bad
+			}
+			if bad {
+				m[ip] = probe.SiteUnknown
+			}
+		}
+	}
+}
+
+// pickAddresses returns public and private (not dead-end) addresses to check: first one from every server's
 // last answer, because the verdict rests on those, then one from every other
 // answer, then more until sitesPerName.
 func pickAddresses(rs []probe.Result) []string {
@@ -168,7 +191,7 @@ func pickAddresses(rs []probe.Result) []string {
 				continue
 			}
 			more = true
-			if !seen[as[i]] && compare.PublicUnicast(as[i]) {
+			if !seen[as[i]] && (compare.PublicUnicast(as[i]) || compare.PrivateUnicast(as[i])) {
 				seen[as[i]] = true
 				if out = append(out, as[i]); len(out) == sitesPerName {
 					return out

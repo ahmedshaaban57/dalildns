@@ -37,7 +37,7 @@ func (w *wide) add(sev compare.Severity, servers []string, text, advice, textAR,
 	w.problems = append(w.problems, Problem{Servers: servers, Text: text, Advice: advice, TextAR: textAR, AdviceAR: adviceAR, Severity: sev})
 }
 
-func wideProblems(rep compare.Report, addr map[string]string, silent map[string]bool, ar func(string) string) wide {
+func wideProblems(rep compare.Report, addr map[string]string, silent, inside map[string]bool, ar func(string) string) wide {
 	w := wide{skip: map[string]bool{}}
 
 	// No server, or no ordinary server, answered anything.
@@ -86,9 +86,9 @@ func wideProblems(rep compare.Report, addr map[string]string, silent map[string]
 	if len(slow) > 0 {
 		w.add(compare.SevLow, slow,
 			fmt.Sprintf("Slow answers (about %.1f seconds) from %s", worst/1000, strings.Join(slow, " and ")),
-			"Websites start opening late. Use a faster server from the list below, or restart the router if every server is slow.",
+			"Websites start opening late. Use a faster server from the list below, or restart the router if every server is slow. If the slow one belongs to your work VPN, tell your IT department instead: other servers do not know the names inside your company.",
 			fmt.Sprintf("الرد بطيء (حوالي %.1f ثانية) من %s", worst/1000, strings.Join(slowARs, " و")),
-			"المواقع بتبدأ تفتح متأخر. استخدم سيرفر أسرع من اللي تحت، ولو كلهم بطاء اقفل الراوتر وافتحه.")
+			"المواقع بتبدأ تفتح متأخر. استخدم سيرفر أسرع من اللي تحت، ولو كلهم بطاء اقفل الراوتر وافتحه. ولو البطيء تبع VPN الشغل، بلّغ الـ IT بدل ما تغيّره، لأن السيرفرات التانية ما تعرفش أسماء الشركة الداخلية.")
 	}
 
 	// The newest ordinary answer per name and server.
@@ -133,6 +133,8 @@ func wideProblems(rep compare.Report, addr map[string]string, silent map[string]
 			noAddress = append(noAddress, short)
 		case !found:
 			unknown = append(unknown, short)
+		case inside[n]: // the network's own name, and nothing speaks against it
+			continue
 		case changedOnTheWay(last[n], fake[n], addr):
 			changed = append(changed, short)
 		default:
@@ -164,9 +166,9 @@ func wideProblems(rep compare.Report, addr map[string]string, silent map[string]
 	}
 	if len(changed) > 0 {
 		w.add(compare.SevHigh, plain, "DNS answers are being changed on the way to you, for "+namesText(changed),
-			"Every ordinary server, even a public one, gives an answer that the encrypted check shows is not the real one. Your provider, router or a filter is probably doing it. If you did not set that up, turn on \"Secure DNS\" in your browser.",
+			"Every ordinary server, even a public one, gives an answer that the encrypted check shows is not the real one. Your provider, router, work VPN or a filter is probably doing it. If it is not your work and you did not set it up, turn on \"Secure DNS\" in your browser.",
 			"ردود الـ DNS بتتغيّر في السكة قبل ما توصلك، في "+namesTextAR(changed),
-			"كل السيرفرات العادية، حتى العامة، بتدي رد الفحص المشفّر أثبت إنه مش الحقيقي. غالبًا شركة النت أو الراوتر أو فلتر هو اللي بيعمل كده. لو مش إنت اللي مركّب فلتر، شغّل \"Secure DNS\" من إعدادات المتصفح.")
+			"كل السيرفرات العادية، حتى العامة، بتدي رد الفحص المشفّر أثبت إنه مش الحقيقي. غالبًا شركة النت أو الراوتر أو الـ VPN بتاع الشغل أو فلتر هو اللي بيعمل كده. لو مش الشغل، ومش إنت اللي مركّبه، شغّل \"Secure DNS\" من إعدادات المتصفح.")
 	}
 	seen := map[string]bool{}
 	var unconfirmed []string

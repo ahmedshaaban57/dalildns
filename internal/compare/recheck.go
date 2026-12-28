@@ -99,8 +99,8 @@ func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 	note(b)
 	for i, x := range ra {
 		y, ok := rb[i]
-		if !ok {
-			continue
+		if !ok || want != PairNoAnswer && (!usable(x) || !usable(y)) {
+			continue // a lost re-ask does not show that the difference went away
 		}
 		n++
 		note(x)

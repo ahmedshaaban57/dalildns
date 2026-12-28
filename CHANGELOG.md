@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.9.0-rc5 (28 December 2026, pre-release)
+
+Found by running the page against a simulated company VPN (`lab/vpn-lab.sh`) and on a Windows laptop.
+
+### Added
+- INTERNAL_NAME: a company, VPN or home name that has its own address inside the network is no longer called a problem. The page stays green and says so in a note. When the name also has a public address and nothing proves the inside one, it is a yellow warning; an inside address with another site's certificate stays red.
+- `lab/vpn-lab.sh` (`make vpn-lab`): a laptop, a home router, the internet and a company in network namespaces, joined by WireGuard, with 36 situations.
+
+### Changed
+- A server that is slow only with names that do not exist is a note, not a problem: websites are not affected, so the page stays green. A server that is slow with real names, or never says "not found", is still reported.
+- An error instead of "not found" from a VPN's or company's own DNS server is a note too, and a VPN server such as Tailscale's that only knows its own names is described that way.
+
+### Fixed
+- The program starts when Windows reserves its usual ports ("access a socket in a way forbidden by its access permissions"): it takes any free port and opens the page there. The self-test checks the same.
+- A router that needs seconds to say "not found" is no longer said to "not answer at all" when none of the checked names exists for it (a mistyped name, or only a VPN name). A server that really is silent is still reported.
+- "Keeps giving an old address" names the server that gave the old answer, not the first server of the pair.
+- The router or phone hotspot is not expected to know names of a VPN, also when it is this computer's DNS server.
+- The router is picked by default also when it is this computer's second DNS server, as it often is on a VPN. Before, a router that gave a wrong address went unnoticed there.
+- One lost re-ask no longer turns a steady difference into "keeps giving different answers".
+- Local names with TTL 0 (dnsmasq sends its own records that way) are not called old answers when the name is internal.
+- Advice for a silent or slow server mentions a work VPN: connect it again, or tell the IT department, instead of only "restart the router" or "use another server". A public server or router that a VPN cuts off is a small note, not a medium problem.
+
 ## v0.9.0-rc4 (24 December 2026, pre-release)
 
 ### Fixed

@@ -152,6 +152,13 @@ func flatten(rs [][]probe.Result) []probe.Result {
 // round number; they are analysed per vantage, never compared pairwise.
 func NXRound(ctx context.Context, probers []probe.Prober, zone string, round int) []probe.Result {
 	name := probe.NXName(zone)
+	var asked []probe.Prober
+	for _, pr := range probers {
+		if !pr.SkipNX {
+			asked = append(asked, pr)
+		}
+	}
+	probers = asked
 	out := make([]probe.Result, len(probers))
 	var wg sync.WaitGroup
 	for i, pr := range probers {

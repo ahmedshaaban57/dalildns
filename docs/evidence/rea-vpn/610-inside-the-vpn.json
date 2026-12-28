@@ -1,0 +1,3061 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_6f634b765bc372a9c389e88a800ee4c417e21da817088ed2988e5402d28a75a2\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"ef39ca1bb5217e03ed0afff71de4f9ecfdd104ec4e3bff673a70ffc1176a73f1\",\"selection\":null,\"format\":\"file\",\"architecture\":null},\"name\":\"full-redirect-vpn.pcap\",\"local_path\":\"/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap\"},\"provider\":{\"id\":\"tshark-capture\",\"name\":\"REA TShark capture adapter\",\"version\":\"tshark@4\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_packet_capture\",\"parameters\":{\"path\":\"/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap\",\"fields\":[\"frame.number\",\"frame.time_epoch\",\"ip.src\",\"ip.dst\",\"udp.srcport\",\"udp.dstport\",\"dns.flags.response\",\"dns.flags.rcode\",\"dns.qry.name\",\"dns.count.answers\",\"dns.resp.ttl\",\"dns.a\"],\"display_filter\":\"dns.flags.response == 1 && udp.srcport == 53\",\"decode_as\":[],\"packet_limit\":null,\"two_pass\":true,\"match_offset\":0,\"match_limit\":null},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap\",\"sha256\":\"ef39ca1bb5217e03ed0afff71de4f9ecfdd104ec4e3bff673a70ffc1176a73f1\",\"bytes\":14846},\"selection\":{\"path\":\"/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap\",\"fields\":[\"frame.number\",\"frame.time_epoch\",\"ip.src\",\"ip.dst\",\"udp.srcport\",\"udp.dstport\",\"dns.flags.response\",\"dns.flags.rcode\",\"dns.qry.name\",\"dns.count.answers\",\"dns.resp.ttl\",\"dns.a\"],\"display_filter\":\"dns.flags.response == 1 && udp.srcport == 53\",\"decode_as\":[],\"packet_limit\":null,\"two_pass\":true,\"match_offset\":0,\"match_limit\":null},\"packets\":[{\"frame.number\":[\"13\"],\"frame.time_epoch\":[\"1798098759.313278000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"50402\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"github.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"140.82.1.1\"]},{\"frame.number\":[\"14\"],\"frame.time_epoch\":[\"1798098759.313364000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"56770\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"15\"],\"frame.time_epoch\":[\"1798098759.313400000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"51411\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"facebook.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"157.240.1.1\"]},{\"frame.number\":[\"16\"],\"frame.time_epoch\":[\"1798098759.313405000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"54664\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"github.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"140.82.1.1\"]},{\"frame.number\":[\"17\"],\"frame.time_epoch\":[\"1798098759.313423000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"58860\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"18\"],\"frame.time_epoch\":[\"1798098759.313426000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"34740\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"19\"],\"frame.time_epoch\":[\"1798098759.313428000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"51578\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"20\"],\"frame.time_epoch\":[\"1798098759.313451000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"48205\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"3\"],\"dns.qry.name\":[\"dnsrel-nx-29615efc35d0.com\"],\"dns.count.answers\":[\"0\"],\"dns.resp.ttl\":[\"60\"]},{\"frame.number\":[\"21\"],\"frame.time_epoch\":[\"1798098759.313456000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"44657\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"3\"],\"dns.qry.name\":[\"dnsrel-nx-29615efc35d0.com\"],\"dns.count.answers\":[\"0\"],\"dns.resp.ttl\":[\"60\"]},{\"frame.number\":[\"22\"],\"frame.time_epoch\":[\"1798098759.313459000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"46680\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"facebook.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"157.240.1.1\"]},{\"frame.number\":[\"23\"],\"frame.time_epoch\":[\"1798098759.313463000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"54025\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"24\"],\"frame.time_epoch\":[\"1798098759.313466000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"59382\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"26\"],\"frame.time_epoch\":[\"1798098759.313904000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"42276\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"28\"],\"frame.time_epoch\":[\"1798098759.314394000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"56792\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"33\"],\"frame.time_epoch\":[\"1798098759.535433000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"37123\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"37\"],\"frame.time_epoch\":[\"1798098759.535446000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"34767\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"38\"],\"frame.time_epoch\":[\"1798098759.535452000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"37369\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"40\"],\"frame.time_epoch\":[\"1798098759.535457000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"55243\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"41\"],\"frame.time_epoch\":[\"1798098759.535462000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"47361\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"42\"],\"frame.time_epoch\":[\"1798098759.535467000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"56484\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"43\"],\"frame.time_epoch\":[\"1798098759.535471000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"41854\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"44\"],\"frame.time_epoch\":[\"1798098759.535475000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"59970\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"46\"],\"frame.time_epoch\":[\"1798098759.735573000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"43222\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"50\"],\"frame.time_epoch\":[\"1798098759.735964000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"55816\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"51\"],\"frame.time_epoch\":[\"1798098759.735970000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"51370\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"53\"],\"frame.time_epoch\":[\"1798098759.735974000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"60448\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"54\"],\"frame.time_epoch\":[\"1798098759.735979000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"39215\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"58\"],\"frame.time_epoch\":[\"1798098759.736105000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"54078\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"59\"],\"frame.time_epoch\":[\"1798098759.736117000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"50564\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"60\"],\"frame.time_epoch\":[\"1798098759.736121000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"49214\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"64\"],\"frame.time_epoch\":[\"1798098759.936243000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"35052\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"65\"],\"frame.time_epoch\":[\"1798098759.936290000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"39738\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"66\"],\"frame.time_epoch\":[\"1798098759.936313000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"37334\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"72\"],\"frame.time_epoch\":[\"1798098759.936496000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"49089\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"73\"],\"frame.time_epoch\":[\"1798098759.936524000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"57198\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"74\"],\"frame.time_epoch\":[\"1798098759.936534000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"39784\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"75\"],\"frame.time_epoch\":[\"1798098759.936554000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"40788\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"300\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"76\"],\"frame.time_epoch\":[\"1798098759.936575000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"51258\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"81\"],\"frame.time_epoch\":[\"1798098764.938895000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"58514\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"github.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"140.82.1.1\"]},{\"frame.number\":[\"83\"],\"frame.time_epoch\":[\"1798098764.938905000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"60887\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"facebook.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"157.240.1.1\"]},{\"frame.number\":[\"85\"],\"frame.time_epoch\":[\"1798098764.938910000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"39038\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"88\"],\"frame.time_epoch\":[\"1798098764.938915000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"60633\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"facebook.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"157.240.1.1\"]},{\"frame.number\":[\"94\"],\"frame.time_epoch\":[\"1798098764.939033000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"55456\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"3\"],\"dns.qry.name\":[\"dnsrel-nx-93678afda81c.com\"],\"dns.count.answers\":[\"0\"],\"dns.resp.ttl\":[\"60\"]},{\"frame.number\":[\"95\"],\"frame.time_epoch\":[\"1798098764.939040000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"52593\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"96\"],\"frame.time_epoch\":[\"1798098764.939045000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"36660\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"97\"],\"frame.time_epoch\":[\"1798098764.939050000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"46836\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"3\"],\"dns.qry.name\":[\"dnsrel-nx-93678afda81c.com\"],\"dns.count.answers\":[\"0\"],\"dns.resp.ttl\":[\"60\"]},{\"frame.number\":[\"98\"],\"frame.time_epoch\":[\"1798098764.939054000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"33490\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"99\"],\"frame.time_epoch\":[\"1798098764.939059000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"37529\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"100\"],\"frame.time_epoch\":[\"1798098764.939062000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"52457\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"github.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"295\"],\"dns.a\":[\"140.82.1.1\"]},{\"frame.number\":[\"101\"],\"frame.time_epoch\":[\"1798098764.939065000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"55183\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"102\"],\"frame.time_epoch\":[\"1798098764.939069000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"38331\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"104\"],\"frame.time_epoch\":[\"1798098764.939566000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"34436\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"106\"],\"frame.time_epoch\":[\"1798098765.141597000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"48835\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"114\"],\"frame.time_epoch\":[\"1798098765.141702000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"36076\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"115\"],\"frame.time_epoch\":[\"1798098765.141710000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"58767\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"116\"],\"frame.time_epoch\":[\"1798098765.141712000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"53546\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"117\"],\"frame.time_epoch\":[\"1798098765.141716000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"35148\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"118\"],\"frame.time_epoch\":[\"1798098765.141719000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"45157\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"119\"],\"frame.time_epoch\":[\"1798098765.141722000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"37691\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"120\"],\"frame.time_epoch\":[\"1798098765.141725000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"34116\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"123\"],\"frame.time_epoch\":[\"1798098765.341707000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"38693\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"126\"],\"frame.time_epoch\":[\"1798098765.341729000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"44797\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"127\"],\"frame.time_epoch\":[\"1798098765.341735000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"40997\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"129\"],\"frame.time_epoch\":[\"1798098765.341739000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"33012\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"131\"],\"frame.time_epoch\":[\"1798098765.341760000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"46979\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"133\"],\"frame.time_epoch\":[\"1798098765.341765000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"38391\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"134\"],\"frame.time_epoch\":[\"1798098765.341769000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"58589\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"136\"],\"frame.time_epoch\":[\"1798098765.341907000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"39444\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"139\"],\"frame.time_epoch\":[\"1798098765.542253000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"60702\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"143\"],\"frame.time_epoch\":[\"1798098765.542276000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"54782\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"144\"],\"frame.time_epoch\":[\"1798098765.542280000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"35368\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"146\"],\"frame.time_epoch\":[\"1798098765.542284000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"49472\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"intranet.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"147\"],\"frame.time_epoch\":[\"1798098765.542288000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"55700\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"google.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"142.250.2.1\"]},{\"frame.number\":[\"148\"],\"frame.time_epoch\":[\"1798098765.542292000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"43872\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"news-site.com\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"294\"],\"dns.a\":[\"151.101.2.1\"]},{\"frame.number\":[\"151\"],\"frame.time_epoch\":[\"1798098765.542382000\"],\"ip.src\":[\"10.20.0.53\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"46538\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]},{\"frame.number\":[\"152\"],\"frame.time_epoch\":[\"1798098765.542386000\"],\"ip.src\":[\"1.1.1.1\"],\"ip.dst\":[\"10.8.0.2\"],\"udp.srcport\":[\"53\"],\"udp.dstport\":[\"50951\"],\"dns.flags.response\":[\"True\"],\"dns.flags.rcode\":[\"0\"],\"dns.qry.name\":[\"portal.acme.example\"],\"dns.count.answers\":[\"1\"],\"dns.resp.ttl\":[\"0\"],\"dns.a\":[\"10.20.0.80\"]}],\"output_window\":{\"matching_packets\":76,\"returned_packets\":76,\"has_more\":false},\"read_scope\":\"to-eof\",\"diagnostics\":\"Running as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\",\"tool\":{\"configured_path\":\"/usr/bin/tshark\",\"selection_source\":\"path\",\"path\":\"/usr/bin/tshark\",\"sha256\":\"1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668\",\"version_banner\":\"TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\\n\\nCopyright 1998-2024 Gerald Combs <gerald@wireshark.org> and contributors.\\nLicensed under the terms of the GNU General Public License (version 2 or later).\\nThis is free software; see the file named COPYING in the distribution. There is\\nNO WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\\n\\nCompiled (64-bit) using GCC 13.2.0, with GLib 2.80.0, with libpcap, with POSIX\\ncapabilities (Linux), with libnl 3, with zlib 1.3, with PCRE2, with Lua 5.2.4,\\nwith GnuTLS 3.8.3 and PKCS #11 support, with Gcrypt 1.10.3, with Kerberos (MIT),\\nwith MaxMind, with nghttp2 1.59.0, with nghttp3 0.8.0, with brotli, with LZ4,\\nwith Zstandard, with Snappy, with libxml2 2.9.14, with libsmi 0.4.8, with binary\\nplugins.\\n\\nRunning on Linux 6.18.44-fc-v5705, with Intel(R) Xeon(R) Processor @ 2.30GHz\\n(with SSE4.2), with 16087 MB of physical memory, with GLib 2.80.0, with libpcap\\n1.10.4 (with TPACKET_V3), with zlib 1.3, with PCRE2 10.42 2022-12-11, with\\nc-ares 1.27.0, with GnuTLS 3.8.3, with Gcrypt 1.10.3, with nghttp2 1.59.0, with\\nnghttp3 0.8.0, with brotli 1.1.0, with LZ4 1.9.4, with Zstandard 1.5.5, with\\nlibsmi 0.4.8, with LC_TYPE=C.UTF-8, binary plugins supported.\\n\",\"version_diagnostics\":\"Running as user \\\"root\\\" and group \\\"root\\\". This could be dangerous.\\n\",\"arguments\":[\"-n\",\"-r\",\"capture\",\"-T\",\"json\",\"--no-duplicate-keys\",\"--temp-dir=.\",\"-2\",\"-Y\",\"dns.flags.response == 1 && udp.srcport == 53\",\"-e\",\"frame.number\",\"-e\",\"frame.time_epoch\",\"-e\",\"ip.src\",\"-e\",\"ip.dst\",\"-e\",\"udp.srcport\",\"-e\",\"udp.dstport\",\"-e\",\"dns.flags.response\",\"-e\",\"dns.flags.rcode\",\"-e\",\"dns.qry.name\",\"-e\",\"dns.count.answers\",\"-e\",\"dns.resp.ttl\",\"-e\",\"dns.a\"]},\"configuration\":\"private-empty-personal-profile\",\"resource_limiter\":{\"configured_path\":\"/usr/bin/prlimit\",\"path\":\"/usr/bin/prlimit\",\"sha256\":\"126ce96f87d718eb0660fc3772de85ff21381a418512bd0bce78d0087cb0d12f\",\"arguments\":[\"--as=1073741824:1073741824\",\"--fsize=67108864:67108864\",\"--cpu=30:30\",\"--core=0:0\",\"--\",\"/usr/bin/tshark\"]},\"limits\":{\"input_bytes\":33554432,\"output_bytes\":4194304,\"command_timeout_ms\":30000,\"address_space_bytes\":1073741824,\"file_bytes\":67108864,\"cpu_seconds\":30},\"hardware_acquisition\":\"not-performed\"},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Fields are TShark dissector observations under the selected filter/decode-as/pass settings, not independently verified protocol semantics. Missing fields are absent from the producer output, not known zero or empty values.\",\"Packet limits count input packets before display filtering. Filtered results do not establish whole-capture or device traffic absence. Two-pass reassembly cannot recover bytes missing from the recording or beyond the read limit.\",\"Repeated field values remain ordered string arrays; raw packet bytes are included only when explicitly selected as a supported field. Export index/score metadata are omitted. All stderr, including warnings on exit zero, is retained.\",\"A private empty personal configuration is used. Installed libraries, global configuration and dissector plugins are trusted and not fully fingerprinted. File-only analysis and disabled name resolution do not constitute an OS sandbox.\",\"Linux prlimit enforces the reported per-process address-space, per-file and CPU limits before execution with no core dumps, preserving tighter inherited soft and hard limits. Input, command deadline and retained output budgets are reported in limits; producer_limits can change their requested defaults on the next call without restart. Output overflow fails. Parser and transport bounds remain independent. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap\"}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_6f634b765bc372a9c389e88a800ee4c417e21da817088ed2988e5402d28a75a2",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "ef39ca1bb5217e03ed0afff71de4f9ecfdd104ec4e3bff673a70ffc1176a73f1",
+    "selection": null,
+    "format": "file",
+    "architecture": null
+   },
+   "name": "full-redirect-vpn.pcap",
+   "local_path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap"
+  },
+  "provider": {
+   "id": "tshark-capture",
+   "name": "REA TShark capture adapter",
+   "version": "tshark@4"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_packet_capture",
+  "parameters": {
+   "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap",
+   "fields": [
+    "frame.number",
+    "frame.time_epoch",
+    "ip.src",
+    "ip.dst",
+    "udp.srcport",
+    "udp.dstport",
+    "dns.flags.response",
+    "dns.flags.rcode",
+    "dns.qry.name",
+    "dns.count.answers",
+    "dns.resp.ttl",
+    "dns.a"
+   ],
+   "display_filter": "dns.flags.response == 1 && udp.srcport == 53",
+   "decode_as": [],
+   "packet_limit": null,
+   "two_pass": true,
+   "match_offset": 0,
+   "match_limit": null
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap",
+    "sha256": "ef39ca1bb5217e03ed0afff71de4f9ecfdd104ec4e3bff673a70ffc1176a73f1",
+    "bytes": 14846
+   },
+   "selection": {
+    "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53",
+    "decode_as": [],
+    "packet_limit": null,
+    "two_pass": true,
+    "match_offset": 0,
+    "match_limit": null
+   },
+   "packets": [
+    {
+     "frame.number": [
+      "13"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313278000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "50402"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "github.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "140.82.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "14"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313364000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "56770"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "15"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313400000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "51411"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "facebook.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "157.240.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "16"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313405000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "54664"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "github.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "140.82.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "17"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313423000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "58860"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "18"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313426000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "34740"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "19"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313428000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "51578"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "20"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313451000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "48205"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "3"
+     ],
+     "dns.qry.name": [
+      "dnsrel-nx-29615efc35d0.com"
+     ],
+     "dns.count.answers": [
+      "0"
+     ],
+     "dns.resp.ttl": [
+      "60"
+     ]
+    },
+    {
+     "frame.number": [
+      "21"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313456000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "44657"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "3"
+     ],
+     "dns.qry.name": [
+      "dnsrel-nx-29615efc35d0.com"
+     ],
+     "dns.count.answers": [
+      "0"
+     ],
+     "dns.resp.ttl": [
+      "60"
+     ]
+    },
+    {
+     "frame.number": [
+      "22"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313459000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "46680"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "facebook.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "157.240.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "23"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313463000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "54025"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "24"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313466000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "59382"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "26"
+     ],
+     "frame.time_epoch": [
+      "1798098759.313904000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "42276"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "28"
+     ],
+     "frame.time_epoch": [
+      "1798098759.314394000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "56792"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "33"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535433000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "37123"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "37"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535446000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "34767"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "38"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535452000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "37369"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "40"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535457000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "55243"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "41"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535462000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "47361"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "42"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535467000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "56484"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "43"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535471000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "41854"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "44"
+     ],
+     "frame.time_epoch": [
+      "1798098759.535475000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "59970"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "46"
+     ],
+     "frame.time_epoch": [
+      "1798098759.735573000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "43222"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "50"
+     ],
+     "frame.time_epoch": [
+      "1798098759.735964000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "55816"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "51"
+     ],
+     "frame.time_epoch": [
+      "1798098759.735970000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "51370"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "53"
+     ],
+     "frame.time_epoch": [
+      "1798098759.735974000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "60448"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "54"
+     ],
+     "frame.time_epoch": [
+      "1798098759.735979000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "39215"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "58"
+     ],
+     "frame.time_epoch": [
+      "1798098759.736105000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "54078"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "59"
+     ],
+     "frame.time_epoch": [
+      "1798098759.736117000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "50564"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "60"
+     ],
+     "frame.time_epoch": [
+      "1798098759.736121000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "49214"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "64"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936243000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "35052"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "65"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936290000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "39738"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "66"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936313000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "37334"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "72"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936496000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "49089"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "73"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936524000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "57198"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "74"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936534000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "39784"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "75"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936554000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "40788"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "300"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "76"
+     ],
+     "frame.time_epoch": [
+      "1798098759.936575000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "51258"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "81"
+     ],
+     "frame.time_epoch": [
+      "1798098764.938895000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "58514"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "github.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "140.82.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "83"
+     ],
+     "frame.time_epoch": [
+      "1798098764.938905000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "60887"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "facebook.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "157.240.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "85"
+     ],
+     "frame.time_epoch": [
+      "1798098764.938910000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "39038"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "88"
+     ],
+     "frame.time_epoch": [
+      "1798098764.938915000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "60633"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "facebook.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "157.240.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "94"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939033000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "55456"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "3"
+     ],
+     "dns.qry.name": [
+      "dnsrel-nx-93678afda81c.com"
+     ],
+     "dns.count.answers": [
+      "0"
+     ],
+     "dns.resp.ttl": [
+      "60"
+     ]
+    },
+    {
+     "frame.number": [
+      "95"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939040000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "52593"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "96"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939045000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "36660"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "97"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939050000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "46836"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "3"
+     ],
+     "dns.qry.name": [
+      "dnsrel-nx-93678afda81c.com"
+     ],
+     "dns.count.answers": [
+      "0"
+     ],
+     "dns.resp.ttl": [
+      "60"
+     ]
+    },
+    {
+     "frame.number": [
+      "98"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939054000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "33490"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "99"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939059000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "37529"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "100"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939062000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "52457"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "github.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "295"
+     ],
+     "dns.a": [
+      "140.82.1.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "101"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939065000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "55183"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "102"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939069000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "38331"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "104"
+     ],
+     "frame.time_epoch": [
+      "1798098764.939566000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "34436"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "106"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141597000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "48835"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "114"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141702000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "36076"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "115"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141710000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "58767"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "116"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141712000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "53546"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "117"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141716000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "35148"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "118"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141719000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "45157"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "119"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141722000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "37691"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "120"
+     ],
+     "frame.time_epoch": [
+      "1798098765.141725000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "34116"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "123"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341707000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "38693"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "126"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341729000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "44797"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "127"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341735000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "40997"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "129"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341739000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "33012"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "131"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341760000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "46979"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "133"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341765000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "38391"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "134"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341769000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "58589"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "136"
+     ],
+     "frame.time_epoch": [
+      "1798098765.341907000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "39444"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "139"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542253000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "60702"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "143"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542276000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "54782"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "144"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542280000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "35368"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "146"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542284000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "49472"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "intranet.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "147"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542288000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "55700"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "google.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "142.250.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "148"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542292000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "43872"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "news-site.com"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "294"
+     ],
+     "dns.a": [
+      "151.101.2.1"
+     ]
+    },
+    {
+     "frame.number": [
+      "151"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542382000"
+     ],
+     "ip.src": [
+      "10.20.0.53"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "46538"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    },
+    {
+     "frame.number": [
+      "152"
+     ],
+     "frame.time_epoch": [
+      "1798098765.542386000"
+     ],
+     "ip.src": [
+      "1.1.1.1"
+     ],
+     "ip.dst": [
+      "10.8.0.2"
+     ],
+     "udp.srcport": [
+      "53"
+     ],
+     "udp.dstport": [
+      "50951"
+     ],
+     "dns.flags.response": [
+      "True"
+     ],
+     "dns.flags.rcode": [
+      "0"
+     ],
+     "dns.qry.name": [
+      "portal.acme.example"
+     ],
+     "dns.count.answers": [
+      "1"
+     ],
+     "dns.resp.ttl": [
+      "0"
+     ],
+     "dns.a": [
+      "10.20.0.80"
+     ]
+    }
+   ],
+   "output_window": {
+    "matching_packets": 76,
+    "returned_packets": 76,
+    "has_more": false
+   },
+   "read_scope": "to-eof",
+   "diagnostics": "Running as user \"root\" and group \"root\". This could be dangerous.\n",
+   "tool": {
+    "configured_path": "/usr/bin/tshark",
+    "selection_source": "path",
+    "path": "/usr/bin/tshark",
+    "sha256": "1be3296c467ba299c4e89b4d6a2dfb8d0985a8bba2a8af3fa2ac3f10c3062668",
+    "version_banner": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).\n\nCopyright 1998-2024 Gerald Combs <gerald@wireshark.org> and contributors.\nLicensed under the terms of the GNU General Public License (version 2 or later).\nThis is free software; see the file named COPYING in the distribution. There is\nNO WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nCompiled (64-bit) using GCC 13.2.0, with GLib 2.80.0, with libpcap, with POSIX\ncapabilities (Linux), with libnl 3, with zlib 1.3, with PCRE2, with Lua 5.2.4,\nwith GnuTLS 3.8.3 and PKCS #11 support, with Gcrypt 1.10.3, with Kerberos (MIT),\nwith MaxMind, with nghttp2 1.59.0, with nghttp3 0.8.0, with brotli, with LZ4,\nwith Zstandard, with Snappy, with libxml2 2.9.14, with libsmi 0.4.8, with binary\nplugins.\n\nRunning on Linux 6.18.44-fc-v5705, with Intel(R) Xeon(R) Processor @ 2.30GHz\n(with SSE4.2), with 16087 MB of physical memory, with GLib 2.80.0, with libpcap\n1.10.4 (with TPACKET_V3), with zlib 1.3, with PCRE2 10.42 2022-12-11, with\nc-ares 1.27.0, with GnuTLS 3.8.3, with Gcrypt 1.10.3, with nghttp2 1.59.0, with\nnghttp3 0.8.0, with brotli 1.1.0, with LZ4 1.9.4, with Zstandard 1.5.5, with\nlibsmi 0.4.8, with LC_TYPE=C.UTF-8, binary plugins supported.\n",
+    "version_diagnostics": "Running as user \"root\" and group \"root\". This could be dangerous.\n",
+    "arguments": [
+     "-n",
+     "-r",
+     "capture",
+     "-T",
+     "json",
+     "--no-duplicate-keys",
+     "--temp-dir=.",
+     "-2",
+     "-Y",
+     "dns.flags.response == 1 && udp.srcport == 53",
+     "-e",
+     "frame.number",
+     "-e",
+     "frame.time_epoch",
+     "-e",
+     "ip.src",
+     "-e",
+     "ip.dst",
+     "-e",
+     "udp.srcport",
+     "-e",
+     "udp.dstport",
+     "-e",
+     "dns.flags.response",
+     "-e",
+     "dns.flags.rcode",
+     "-e",
+     "dns.qry.name",
+     "-e",
+     "dns.count.answers",
+     "-e",
+     "dns.resp.ttl",
+     "-e",
+     "dns.a"
+    ]
+   },
+   "configuration": "private-empty-personal-profile",
+   "resource_limiter": {
+    "configured_path": "/usr/bin/prlimit",
+    "path": "/usr/bin/prlimit",
+    "sha256": "126ce96f87d718eb0660fc3772de85ff21381a418512bd0bce78d0087cb0d12f",
+    "arguments": [
+     "--as=1073741824:1073741824",
+     "--fsize=67108864:67108864",
+     "--cpu=30:30",
+     "--core=0:0",
+     "--",
+     "/usr/bin/tshark"
+    ]
+   },
+   "limits": {
+    "input_bytes": 33554432,
+    "output_bytes": 4194304,
+    "command_timeout_ms": 30000,
+    "address_space_bytes": 1073741824,
+    "file_bytes": 67108864,
+    "cpu_seconds": 30
+   },
+   "hardware_acquisition": "not-performed"
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Fields are TShark dissector observations under the selected filter/decode-as/pass settings, not independently verified protocol semantics. Missing fields are absent from the producer output, not known zero or empty values.",
+   "Packet limits count input packets before display filtering. Filtered results do not establish whole-capture or device traffic absence. Two-pass reassembly cannot recover bytes missing from the recording or beyond the read limit.",
+   "Repeated field values remain ordered string arrays; raw packet bytes are included only when explicitly selected as a supported field. Export index/score metadata are omitted. All stderr, including warnings on exit zero, is retained.",
+   "A private empty personal configuration is used. Installed libraries, global configuration and dissector plugins are trusted and not fully fingerprinted. File-only analysis and disabled name resolution do not constitute an OS sandbox.",
+   "Linux prlimit enforces the reported per-process address-space, per-file and CPU limits before execution with no core dumps, preserving tighter inherited soft and hard limits. Input, command deadline and retained output budgets are reported in limits; producer_limits can change their requested defaults on the next call without restart. Output overflow fails. Parser and transport bounds remain independent. These are per-process/per-file limits, not aggregate memory or filesystem quotas; caller-supplied tools and the limiter are trusted."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap"
+   }
+  ],
+  "evidence_links": []
+ }
+}

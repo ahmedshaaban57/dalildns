@@ -1,10 +1,13 @@
 package gui
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -157,6 +160,46 @@ func TestListenLoopbackOnly(t *testing.T) {
 	}
 	if err := Run(context.Background(), Options{Listen: "0.0.0.0:0"}, io.Discard); err == nil {
 		t.Error("non-loopback listen accepted")
+	}
+}
+
+// Windows can refuse a whole block of ports (Hyper-V, WSL); the page then opens
+// on any free one.
+func TestListenWhenEveryPortIsRefused(t *testing.T) {
+	first, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer first.Close()
+	p := first.Addr().(*net.TCPAddr).Port
+	for i := 1; i <= 10; i++ {
+		if l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p+i)); err == nil {
+			defer l.Close()
+		} // else someone else holds it, which is just as good
+	}
+	opened := make(chan string, 1)
+	old := OpenBrowser
+	OpenBrowser = func(u string) error { opened <- u; return nil }
+	defer func() { OpenBrowser = old }()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	var out bytes.Buffer
+	go func() { done <- Run(ctx, Options{Listen: first.Addr().String(), Open: true}, &out) }()
+	var u string
+	select {
+	case u = <-opened:
+	case err := <-done:
+		t.Fatalf("did not start: %v", err)
+	}
+	resp, err := http.Get(u)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	cancel()
+	<-done
+	if resp.StatusCode != 200 || !strings.Contains(out.String(), u) {
+		t.Errorf("%s: status %d, printed %q", u, resp.StatusCode, out.String())
 	}
 }
 

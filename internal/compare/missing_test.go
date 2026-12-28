@@ -39,6 +39,12 @@ func findByClass(rep Report, c Class, v string) *Finding {
 	return nil
 }
 
+func lateObs(v string, round int) probe.Result {
+	o := nxObs(v, round, probe.OutcomeTimeout, "")
+	o.LateOutcome, o.LateMS = probe.OutcomeNXDomain, 3000
+	return o
+}
+
 func TestMissingNameVerdicts(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -64,6 +70,8 @@ func TestMissingNameVerdicts(t *testing.T) {
 			[]probe.Result{real("r", 1, A)}, "", "OK (2 of 2", ""},
 		{"resolver down for everything is not judged", []probe.Result{nxObs("r", 1, probe.OutcomeTimeout, "")},
 			[]probe.Result{real("r", 1, probe.OutcomeTimeout)}, "", "not judged", ""},
+		{"slow with missing names, asked nothing else", []probe.Result{lateObs("r", 1)},
+			[]probe.Result{real("r", 1, probe.OutcomeTimeout)}, ClassMissingNoAnswer, "SLOW", "r needs about 3.0 seconds to say that a name does not exist"},
 		{"refused is not judged", []probe.Result{nxObs("r", 1, probe.OutcomeRefused, "")},
 			[]probe.Result{real("r", 1, A)}, "", "not judged", ""},
 	}

@@ -6,7 +6,7 @@ COREDNS ?= $(firstword $(wildcard tools/bin/coredns) coredns)
 BLACKBOX ?= $(firstword $(wildcard tools/upstream/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter) $(HOME)/upstream/bbe/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter)
 RESPDIFF ?= $(firstword $(wildcard tools/upstream/respdiff) $(HOME)/upstream/respdiff)
 
-.PHONY: hard build test demo lab rea-verify rea-analyze lab-report serve-lab tools-compare rea-analyze-tools rea-analyze-serve cname-lab recheck-lab resolvers-lab rea-analyze-resolvers
+.PHONY: hard build test demo lab rea-verify rea-analyze lab-report serve-lab tools-compare rea-analyze-tools rea-analyze-serve cname-lab recheck-lab resolvers-lab rea-analyze-resolvers vpn-lab
 
 build:
 	$(GO) build -o $(BIN) ./cmd/dnsrel
@@ -53,6 +53,10 @@ rea-analyze-serve:
 # CNAME answer-order lab (root: port 53 on loopback, tcpdump, private mount namespace). REA runs live.
 cname-lab: build
 	COREDNS=$(COREDNS) BLACKBOX=$(BLACKBOX) RESPDIFF=$(RESPDIFF) OUT=out/cname REA_OUT=out/rea-cname ./lab/cname-lab.sh
+
+# The page on a laptop with a company VPN: WireGuard, split DNS, faults (root). See lab/vpn-lab.sh.
+vpn-lab: build
+	OUT=out/vpn ./lab/vpn-lab.sh
 
 # Re-ask lab (root for tcpdump). REA runs live.
 recheck-lab: build

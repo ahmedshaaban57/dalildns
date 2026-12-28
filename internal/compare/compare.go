@@ -112,6 +112,8 @@ type Finding struct {
 	// Unconfirmed is set when servers gave different public addresses and
 	// Options.Sites holds no proof for or against any address of the name.
 	Unconfirmed bool `json:"unconfirmed,omitempty"`
+	// Inside is the vantage that gave the inside address of an INTERNAL_NAME.
+	Inside string `json:"inside,omitempty"`
 	// runsApart is set when the pairs come from separate runs: the longest
 	// time between the two observations of a pair.
 	runsApart time.Duration
@@ -229,6 +231,10 @@ type Options struct {
 	// they are the site are a normal difference, one that shows somebody
 	// else's certificate is wrong, and an unproven one is MEDIUM, not HIGH.
 	Sites map[string]map[string]probe.SiteCheck
+	// Outside names the vantages whose server is known to be outside the
+	// company or VPN network, such as public resolvers. Not empty turns on
+	// INTERNAL_NAME.
+	Outside map[string]bool
 }
 
 // Run compares all observations under the given policy.
@@ -333,7 +339,14 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 		window:   time.Duration(pol.PairWindowSeconds) * time.Second,
 		separate: opt.SeparateRuns,
 		stale:    newTTLSet(pol.StaleReplyTTLs),
-		sites:    opt.Sites}
+		sites:    opt.Sites,
+		outside:  opt.Outside,
+		rewrites: map[string]bool{}}
+	for _, o := range nxprobes {
+		if o.Outcome == probe.OutcomeAnswer {
+			ctx.rewrites[o.Vantage] = true
+		}
+	}
 
 	for _, k := range keys {
 		g := groups[k]
@@ -363,6 +376,7 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 			rep.NotCompared = append(rep.NotCompared, NotCompared{QName: k.name, QType: k.typ, VantageA: vs[0]})
 		}
 	}
+	settleInternal(&rep)
 	rep.Zones = zoneViews(zones)
 	rep.Snoop = assessSnoop(snoops)
 	nxFindings, nxStatus := missingNames(nxprobes, byVantage)
@@ -466,6 +480,8 @@ type context struct {
 	separate  bool // Options.SeparateRuns
 	stale     ttlSet
 	sites     map[string]map[string]probe.SiteCheck
+	outside   map[string]bool
+	rewrites  map[string]bool // vantages that give missing names an address
 }
 
 // pairUp matches each observation in a with the closest observation in b,
@@ -603,6 +619,7 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 			"Ad blockers, parental controls and security filters answer this way on purpose. No program can reach the site through that address.")
 		f.NextSteps = append(f.NextSteps, "If the name should not be blocked, remove it from the block list of "+v+" or ask whoever runs it.")
 		f.Causes = append(f.Causes, Cause{Vantage: v, Issue: "blocks names (answers with a dead-end address)"})
+	case c.internalName(&f, pairs):
 	case last.Kind == PairDiffOutcom:
 		outcomeDifference(&f, last)
 	case last.Kind == PairDiffData && c.cdnPublic(&f, last):
@@ -652,7 +669,7 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 		f.Interpretation = append(f.Interpretation, fmt.Sprintf(
 			"The two locations were not asked at the same time (up to %s apart), so the record may simply have changed in between. Repeat both runs: a difference that comes back each time belongs to the location, not to the time.", apart.Round(time.Second)))
 	}
-	f.Severity = severityOf(f.Class)
+	f.Severity = max(f.Severity, severityOf(f.Class))
 	switch {
 	case f.Class == ClassUnexpected && c.sites != nil && len(f.NotTheSite) == 0 && allPublic(last.A) && allPublic(last.B):
 		f.Severity = SevMedium

@@ -56,6 +56,8 @@ type Prober struct {
 	HTTP *http.Client
 	// NoPlainRetry turns off the extra plain-DNS query after a timeout.
 	NoPlainRetry bool
+	// SkipNX leaves this prober out of the missing-name check.
+	SkipNX bool
 }
 
 // Query sends one recursive query and returns an observation. It never

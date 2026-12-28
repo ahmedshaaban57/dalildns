@@ -63,6 +63,7 @@ These pictures were taken with simulated DNS servers, so the addresses are not r
 | UNEXPECTED_DIFFERENCE | Two servers give different addresses and nothing explains why. |
 | OUTCOME_DIFFERENCE | One server says "does not exist" (or SERVFAIL) while the other answers. |
 | BLOCKED_NAME | A server answers with a dead-end address (0.0.0.0), as ad blockers and filters do on purpose. |
+| INTERNAL_NAME | A company, VPN or home name with its own address inside the network. Normal; a warning when it also has a public address and nothing proves the inside one. |
 | CNAME_ORDER_RISK | Same data, but in an order that breaks some programs (glibc). |
 | INCONCLUSIVE | A server did not answer; it says how long it waited and how often it tried. |
 | SERVING_STALE, RESOLVED_STALE_CACHE_LIKELY, INTERMITTENT_DIFFERENCE, EDNS_DROPPED | Caching and flaky-path problems, explained with the TTL timeline. |
@@ -102,7 +103,8 @@ retry failed). All 6 are fixed, each with a regression test.
 - Different addresses for a website are settled by its security certificate (port 443). A site without HTTPS, or any site on a network that opens secure connections, cannot be settled that way and shows as "could not confirm". The command line does not make this check.
 - The missing-name check asks one random `.com` name per server per round; on a network that blocks the public internet that name cannot be judged.
 - Windows' per-name DNS rules (NRPT, used by Tailscale and some other VPNs) are not read, so names that only those rules can find are not checked.
-- The page, encrypted DNS and the verdicts of v0.9.0-rc4 were checked on one Windows laptop, with 163 popular names. macOS and company networks have not been tested.
+- The page, encrypted DNS and the verdicts of v0.9.0-rc5 were checked on one Windows laptop, with 163 popular names, Tailscale and a made-up company name. The other VPN situations were tested on Linux only, with a simulated company behind WireGuard (`lab/vpn-lab.sh`); a real company network, commercial VPN clients (Cisco AnyConnect, GlobalProtect) and macOS have not been tested.
+- Checking a company name also asks the public servers you picked about it, so they see that name. Untick them if the name itself is a secret.
 - The test against public resolvers on 100 popular sites, and the one with real kernel packet loss, have not been run.
 
 How it compares with dig, kdig, DNSDiag, DNSViz, Zonemaster, dnsperf, respdiff,

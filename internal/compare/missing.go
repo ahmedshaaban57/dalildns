@@ -23,8 +23,9 @@ const (
 )
 
 // missingNames analyses the nxprobe observations per vantage. normal holds
-// each vantage's ordinary observations (a vantage that answered none of
-// them is not judged: its resolver is simply unreachable).
+// each vantage's ordinary observations. A vantage that answered none of them is
+// not judged, because its resolver is simply unreachable, unless it did say "not
+// found" after a longer wait: then it works, and is only slow with missing names.
 func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Finding, status map[string]string) {
 	status = map[string]string{}
 	byV := map[string][]probe.Result{}
@@ -75,7 +76,7 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 			}
 			f.Causes = []Cause{{Vantage: v, Issue: "rewrites names that do not exist"}}
 			fs = append(fs, f)
-		case len(failed) > 0 && 2*len(failed) > judged && answeredNormal > 0:
+		case len(failed) > 0 && 2*len(failed) > judged && (answeredNormal > 0 || slowestLate(failed) > 0):
 			f := missingFinding(v, name, ClassMissingNoAnswer, rs)
 			silent, replied := splitFailures(failed)
 			how, impact, meaning, issue := missingWords(silent, replied)
@@ -103,10 +104,12 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 				status[v] = fmt.Sprintf("%s for missing names (%d of %d tests needed a longer wait)", label, len(failed), judged)
 				f.Summary = fmt.Sprintf("%s answers real names but %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, len(failed), judged, impact)
 			}
-			f.Interpretation = []string{
-				fmt.Sprintf("%s's resolver answered %d of its %d ordinary queries, so it is reachable and working for names that exist.", v, answeredNormal, len(normal[v])),
-				meaning,
+			reach := fmt.Sprintf("%s's resolver answered %d of its %d ordinary queries, so it is reachable and working for names that exist.", v, answeredNormal, len(normal[v]))
+			if answeredNormal == 0 {
+				f.Summary = fmt.Sprintf("%s %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, len(failed), judged, impact)
+				reach = fmt.Sprintf("%s's resolver answered none of its %d ordinary queries in time. That is expected when those names do not exist for it either.", v, len(normal[v]))
 			}
+			f.Interpretation = []string{reach, meaning}
 			f.NextSteps = []string{
 				"Ask the resolver for a made-up name with dig and look for NXDOMAIN; try the router's upstream DNS directly to see whether the fault is the router or the upstream.",
 				"Update the router firmware or point clients at a different DNS server.",

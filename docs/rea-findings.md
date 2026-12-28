@@ -260,6 +260,15 @@ AdGuard Home's default `load_balance` switched between the disagreeing pool memb
 - **Tests:** `TestREA_F23_StaleTTLIsPerRecord`, `TestShortAliasIsNotStale`. **Pass.**
 - **Limit:** a resolver that fetches only the alias again and keeps the address in its cache looks exactly like Unbound serving a stale alias, so such a name can still get this LOW note.
 
+### F24. A company VPN: local names have TTL 0, and "1.1.1.1" can know them
+- **Question:** a laptop on a company VPN got red and yellow verdicts for ordinary company names. What do real programs send there, and can the TTL or the answering address tell a fault from a normal company network?
+- **Run:** `CAPTURE=1 lab/vpn-lab.sh full-redirect` (`docs/evidence/vpn-run/`): WireGuard (userspace, b3bc704ef0ee), dnsmasq 2.91 as company DNS, Unbound 1.19.2 as 1.1.1.1 and 8.8.8.8, all in network namespaces. The company answers every DNS question itself.
+- **REA:** `inspect_go_binary` (WireGuard, ev_8c04447f…), `inspect_elf_notes` (dnsmasq ev_379b48cd…, Unbound ev_3c34010d…), `inspect_packet_capture` (inside the VPN ev_6f634b76…, internet line ev_cec67f5e…). Results in `docs/evidence/rea-vpn/`, script `tools/rea_analyze_vpn.py`.
+- **Found:** dnsmasq sent its own records (`intranet`, `portal`) with TTL 0 every time, and forwarded ones with a TTL that counts down from 300. Questions to 1.1.1.1 were answered as 1.1.1.1 with the inside address 10.20.0.80. The company's internet line showed only WireGuard packets and questions about public names; no inside name left in plain DNS.
+- **Decision:** TTL 0 on an internal name is not a stale copy. A private address is judged by whether servers outside know the name and by the certificate at the inside address, not by which server gave it.
+- **Tests:** `TestREA_F24_LocalNamesOnAVPN`, `TestInternalName`, `TestInternalNameWithTTLZeroIsNotStale`, `TestCompanyNamesOnAVPN`.
+- **Limit:** simulated company on Linux. Windows' choice of DNS server with a commercial VPN client is not covered.
+
 ## Limits of this evidence
 - One lab run on loopback with short TTLs (10–30 s). Rotation counts and stale timing depend on timing, so re-running the lab gives different numbers. The acceptance tests compare the two channels on the same committed run.
 - Unbound and CoreDNS ran with the settings in `lab/`. Other settings (for example `serve-expired-client-timeout`, `prefetch`, `cache-min-ttl`) change what you'd see.

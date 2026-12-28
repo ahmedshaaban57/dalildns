@@ -119,7 +119,7 @@ func TestGlossaryCoversEveryClass(t *testing.T) {
 	all := []compare.Class{compare.ClassUnexpected, compare.ClassPolicyViolation, compare.ClassOutcome, compare.ClassInconclusive,
 		compare.ClassStaleCache, compare.ClassTransient, compare.ClassServingStale, compare.ClassOptimisticCache, compare.ClassDeclared,
 		compare.ClassCDN, compare.ClassOrderOnly, compare.ClassMatch, compare.ClassIntermittent, compare.ClassNXRewriting,
-		compare.ClassMissingNoAnswer, compare.ClassDNSSECFailure, compare.ClassCNAMEOrderRisk, compare.ClassEDNSDropped, compare.ClassBlocked}
+		compare.ClassMissingNoAnswer, compare.ClassDNSSECFailure, compare.ClassCNAMEOrderRisk, compare.ClassEDNSDropped, compare.ClassBlocked, compare.ClassInternal}
 	g := Glossary()
 	for _, c := range all {
 		if e, ok := g[c]; !ok || e.Meaning == "" || e.WhatToDo == "" {
@@ -164,5 +164,17 @@ func TestArabicVerdict(t *testing.T) {
 		if got := headlineAR(make([]Problem, n)); got != want {
 			t.Errorf("%d: %q", n, got)
 		}
+	}
+}
+
+// The finding is about a pair, but only the server in Causes gave the old answer.
+func TestOldAnswerNamesTheRightServer(t *testing.T) {
+	R, C := two[0].Label, two[1].Label
+	f := fnd(compare.ClassServingStale, compare.SevMedium, "a.com.", C, R)
+	f.Causes = []compare.Cause{{Vantage: R}}
+	v := Summarize(compare.Report{Vantages: []compare.VantageInfo{{Name: R, Count: 4}, {Name: C, Count: 4}}, Findings: []compare.Finding{f}}, two)
+	wantVerdict(t, v, "yellow", 1, R+" keeps giving an old address for a.com")
+	if len(v.Problems[0].Servers) != 1 || v.Problems[0].Servers[0] != R {
+		t.Errorf("servers %v", v.Problems[0].Servers)
 	}
 }

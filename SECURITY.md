@@ -17,9 +17,9 @@ Only the newest version gets fixes.
   name per round to see how missing names are handled.
 - One of the servers picked by default is asked over encrypted DNS (HTTPS to
   1.1.1.1). Untick it if you do not want that.
-- When servers give different public addresses for a website, the page makes a
-  secure connection to those addresses (at most 6 per website) and looks only at
-  the certificate. It requests no page and sends nothing else. If every address
+- When servers give different addresses for a website, the page makes a secure
+  connection to those addresses, public or inside your network (at most 6 per
+  website), and looks only at the certificate. It requests no page and sends nothing else. If every address
   shows a certificate for another name, it asks them once more and compares them
   with the certificate of 1.1.1.1.
 - It changes no settings and needs no administrator rights.

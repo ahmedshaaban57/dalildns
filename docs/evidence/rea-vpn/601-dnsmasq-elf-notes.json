@@ -1,0 +1,362 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"dnsmasq\",\"local_path\":\"/usr/sbin/dnsmasq\"},\"provider\":{\"id\":\"rea-elf-notes\",\"name\":\"REA ELF note parser\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_elf_notes\",\"parameters\":{\"path\":\"/usr/sbin/dnsmasq\",\"max_file_bytes\":67108864,\"max_entries\":128},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/usr/sbin/dnsmasq\",\"sha256\":\"c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2\",\"bytes\":496072},\"format\":\"elf64\",\"byte_order\":\"little\",\"machine\":62,\"type\":3,\"type_name\":\"shared\",\"tables\":[{\"kind\":\"program\",\"index\":7,\"name\":null,\"location\":{\"offset\":824,\"bytes\":48},\"alignment\":8},{\"kind\":\"program\",\"index\":8,\"name\":null,\"location\":{\"offset\":872,\"bytes\":68},\"alignment\":4},{\"kind\":\"section\",\"index\":2,\"name\":\".note.gnu.property\",\"location\":{\"offset\":824,\"bytes\":48},\"alignment\":8},{\"kind\":\"section\",\"index\":3,\"name\":\".note.gnu.build-id\",\"location\":{\"offset\":872,\"bytes\":36},\"alignment\":4},{\"kind\":\"section\",\"index\":4,\"name\":\".note.ABI-tag\",\"location\":{\"offset\":908,\"bytes\":32},\"alignment\":4}],\"entries\":[{\"index\":0,\"table_kind\":\"program\",\"table_index\":7,\"location\":{\"offset\":824,\"bytes\":48},\"namesz\":4,\"descsz\":32,\"type\":5,\"type_name\":\"gnu_property\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":840,\"bytes\":32},\"bytes\":32,\"sha256\":\"1427ff1d12c9c2ef8863afac9365304856fd87ba4428d7dbff19f1b2a3793f1b\",\"hex\":\"020000c0040000000300000000000000028000c0040000000100000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":1,\"table_kind\":\"program\",\"table_index\":8,\"location\":{\"offset\":872,\"bytes\":36},\"namesz\":4,\"descsz\":20,\"type\":3,\"type_name\":\"gnu_build_id\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":888,\"bytes\":20},\"bytes\":20,\"sha256\":\"e524d216c1e872a2b513333bf94ad22423bdf1569a1c7713d7e55101595af21c\",\"hex\":\"9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b\"},\"gnu\":{\"build_id_hex\":\"9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b\",\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":2,\"table_kind\":\"program\",\"table_index\":8,\"location\":{\"offset\":908,\"bytes\":32},\"namesz\":4,\"descsz\":16,\"type\":1,\"type_name\":\"gnu_abi_tag\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":924,\"bytes\":16},\"bytes\":16,\"sha256\":\"67fc579de7e859031f4bdebbaf20e4266f2981bb1b8239ff78c685c4e66f91b3\",\"hex\":\"00000000030000000200000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":{\"os\":0,\"os_name\":\"linux\",\"major\":3,\"minor\":2,\"subminor\":0},\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":3,\"table_kind\":\"section\",\"table_index\":2,\"location\":{\"offset\":824,\"bytes\":48},\"namesz\":4,\"descsz\":32,\"type\":5,\"type_name\":\"gnu_property\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":840,\"bytes\":32},\"bytes\":32,\"sha256\":\"1427ff1d12c9c2ef8863afac9365304856fd87ba4428d7dbff19f1b2a3793f1b\",\"hex\":\"020000c0040000000300000000000000028000c0040000000100000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":4,\"table_kind\":\"section\",\"table_index\":3,\"location\":{\"offset\":872,\"bytes\":36},\"namesz\":4,\"descsz\":20,\"type\":3,\"type_name\":\"gnu_build_id\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":888,\"bytes\":20},\"bytes\":20,\"sha256\":\"e524d216c1e872a2b513333bf94ad22423bdf1569a1c7713d7e55101595af21c\",\"hex\":\"9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b\"},\"gnu\":{\"build_id_hex\":\"9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b\",\"abi_tag\":null,\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null},{\"index\":5,\"table_kind\":\"section\",\"table_index\":4,\"location\":{\"offset\":908,\"bytes\":32},\"namesz\":4,\"descsz\":16,\"type\":1,\"type_name\":\"gnu_abi_tag\",\"owner\":\"GNU\",\"owner_bytes_hex\":\"474e5500\",\"descriptor\":{\"location\":{\"offset\":924,\"bytes\":16},\"bytes\":16,\"sha256\":\"67fc579de7e859031f4bdebbaf20e4266f2981bb1b8239ff78c685c4e66f91b3\",\"hex\":\"00000000030000000200000000000000\"},\"gnu\":{\"build_id_hex\":null,\"abi_tag\":{\"os\":0,\"os_name\":\"linux\",\"major\":3,\"minor\":2,\"subminor\":0},\"gold_version\":null},\"core\":null,\"android\":null,\"fdo\":null}],\"coverage\":{\"status\":\"complete\",\"examined_tables\":5,\"examined_entries\":6},\"limitations\":[\"This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.\",\"PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.\",\"PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/usr/sbin/dnsmasq\"},{\"kind\":\"file-offset-range\",\"start\":824,\"end\":872},{\"kind\":\"file-offset-range\",\"start\":872,\"end\":940},{\"kind\":\"file-offset-range\",\"start\":824,\"end\":872},{\"kind\":\"file-offset-range\",\"start\":872,\"end\":908},{\"kind\":\"file-offset-range\",\"start\":908,\"end\":940}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2",
+    "selection": null,
+    "format": "elf",
+    "architecture": "x86_64"
+   },
+   "name": "dnsmasq",
+   "local_path": "/usr/sbin/dnsmasq"
+  },
+  "provider": {
+   "id": "rea-elf-notes",
+   "name": "REA ELF note parser",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_elf_notes",
+  "parameters": {
+   "path": "/usr/sbin/dnsmasq",
+   "max_file_bytes": 67108864,
+   "max_entries": 128
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/usr/sbin/dnsmasq",
+    "sha256": "c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2",
+    "bytes": 496072
+   },
+   "format": "elf64",
+   "byte_order": "little",
+   "machine": 62,
+   "type": 3,
+   "type_name": "shared",
+   "tables": [
+    {
+     "kind": "program",
+     "index": 7,
+     "name": null,
+     "location": {
+      "offset": 824,
+      "bytes": 48
+     },
+     "alignment": 8
+    },
+    {
+     "kind": "program",
+     "index": 8,
+     "name": null,
+     "location": {
+      "offset": 872,
+      "bytes": 68
+     },
+     "alignment": 4
+    },
+    {
+     "kind": "section",
+     "index": 2,
+     "name": ".note.gnu.property",
+     "location": {
+      "offset": 824,
+      "bytes": 48
+     },
+     "alignment": 8
+    },
+    {
+     "kind": "section",
+     "index": 3,
+     "name": ".note.gnu.build-id",
+     "location": {
+      "offset": 872,
+      "bytes": 36
+     },
+     "alignment": 4
+    },
+    {
+     "kind": "section",
+     "index": 4,
+     "name": ".note.ABI-tag",
+     "location": {
+      "offset": 908,
+      "bytes": 32
+     },
+     "alignment": 4
+    }
+   ],
+   "entries": [
+    {
+     "index": 0,
+     "table_kind": "program",
+     "table_index": 7,
+     "location": {
+      "offset": 824,
+      "bytes": 48
+     },
+     "namesz": 4,
+     "descsz": 32,
+     "type": 5,
+     "type_name": "gnu_property",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 840,
+       "bytes": 32
+      },
+      "bytes": 32,
+      "sha256": "1427ff1d12c9c2ef8863afac9365304856fd87ba4428d7dbff19f1b2a3793f1b",
+      "hex": "020000c0040000000300000000000000028000c0040000000100000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 1,
+     "table_kind": "program",
+     "table_index": 8,
+     "location": {
+      "offset": 872,
+      "bytes": 36
+     },
+     "namesz": 4,
+     "descsz": 20,
+     "type": 3,
+     "type_name": "gnu_build_id",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 888,
+       "bytes": 20
+      },
+      "bytes": 20,
+      "sha256": "e524d216c1e872a2b513333bf94ad22423bdf1569a1c7713d7e55101595af21c",
+      "hex": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b"
+     },
+     "gnu": {
+      "build_id_hex": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b",
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 2,
+     "table_kind": "program",
+     "table_index": 8,
+     "location": {
+      "offset": 908,
+      "bytes": 32
+     },
+     "namesz": 4,
+     "descsz": 16,
+     "type": 1,
+     "type_name": "gnu_abi_tag",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 924,
+       "bytes": 16
+      },
+      "bytes": 16,
+      "sha256": "67fc579de7e859031f4bdebbaf20e4266f2981bb1b8239ff78c685c4e66f91b3",
+      "hex": "00000000030000000200000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": {
+       "os": 0,
+       "os_name": "linux",
+       "major": 3,
+       "minor": 2,
+       "subminor": 0
+      },
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 3,
+     "table_kind": "section",
+     "table_index": 2,
+     "location": {
+      "offset": 824,
+      "bytes": 48
+     },
+     "namesz": 4,
+     "descsz": 32,
+     "type": 5,
+     "type_name": "gnu_property",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 840,
+       "bytes": 32
+      },
+      "bytes": 32,
+      "sha256": "1427ff1d12c9c2ef8863afac9365304856fd87ba4428d7dbff19f1b2a3793f1b",
+      "hex": "020000c0040000000300000000000000028000c0040000000100000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 4,
+     "table_kind": "section",
+     "table_index": 3,
+     "location": {
+      "offset": 872,
+      "bytes": 36
+     },
+     "namesz": 4,
+     "descsz": 20,
+     "type": 3,
+     "type_name": "gnu_build_id",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 888,
+       "bytes": 20
+      },
+      "bytes": 20,
+      "sha256": "e524d216c1e872a2b513333bf94ad22423bdf1569a1c7713d7e55101595af21c",
+      "hex": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b"
+     },
+     "gnu": {
+      "build_id_hex": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b",
+      "abi_tag": null,
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    },
+    {
+     "index": 5,
+     "table_kind": "section",
+     "table_index": 4,
+     "location": {
+      "offset": 908,
+      "bytes": 32
+     },
+     "namesz": 4,
+     "descsz": 16,
+     "type": 1,
+     "type_name": "gnu_abi_tag",
+     "owner": "GNU",
+     "owner_bytes_hex": "474e5500",
+     "descriptor": {
+      "location": {
+       "offset": 924,
+       "bytes": 16
+      },
+      "bytes": 16,
+      "sha256": "67fc579de7e859031f4bdebbaf20e4266f2981bb1b8239ff78c685c4e66f91b3",
+      "hex": "00000000030000000200000000000000"
+     },
+     "gnu": {
+      "build_id_hex": null,
+      "abi_tag": {
+       "os": 0,
+       "os_name": "linux",
+       "major": 3,
+       "minor": 2,
+       "subminor": 0
+      },
+      "gold_version": null
+     },
+     "core": null,
+     "android": null,
+     "fdo": null
+    }
+   ],
+   "coverage": {
+    "status": "complete",
+    "examined_tables": 5,
+    "examined_entries": 6
+   },
+   "limitations": [
+    "This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.",
+    "PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "This workflow does not execute the image, resolve runtime notes, or verify GNU build-id uniqueness against package catalogs.",
+   "PT_NOTE and SHT_NOTE are examined independently; the same file range may appear twice when both tables declare it."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/usr/sbin/dnsmasq"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 824,
+    "end": 872
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 872,
+    "end": 940
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 824,
+    "end": 872
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 872,
+    "end": 908
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 908,
+    "end": 940
+   }
+  ],
+  "evidence_links": []
+ }
+}

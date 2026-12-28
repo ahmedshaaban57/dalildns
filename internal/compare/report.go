@@ -247,6 +247,9 @@ func ReadingGuide(r Report) []string {
 	if n := classCount(r, ClassBlocked); n > 0 {
 		out = append(out, "BLOCKED_NAME = one DNS server answers with a dead-end address such as 0.0.0.0. Ad blockers and filters do that on purpose.")
 	}
+	if n := classCount(r, ClassInternal); n > 0 {
+		out = append(out, "INTERNAL_NAME = a DNS server inside the network or VPN gives a name an address that only works there (split DNS). Normal for company names. MEDIUM when the name also has a public address and nothing proves the inside one.")
+	}
 	if cdn > 0 {
 		out = append(out, "CDN_DIFFERENCE (OK) = big sites are served from many places, so two DNS servers often give different addresses for the same site. When every address is a public one that is normal, not a fault.")
 	}

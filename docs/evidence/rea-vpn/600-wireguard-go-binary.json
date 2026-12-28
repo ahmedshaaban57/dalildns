@@ -1,0 +1,173 @@
+{
+ "_meta": {
+  "provenance": {
+   "untrusted_content": true,
+   "source": "analysis_target"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"evidence_id\":\"ev_8c04447f1474859fbaa2f05921f4f759b8f4ad4dbb8c2278feff07398219a4cf\",\"evidence_format\":2,\"subject\":{\"identity\":{\"kind\":\"file\",\"sha256\":\"28e3d2378e7d55059e505d38bd1da7e288cd8784276dca9aa23149176fe5301e\",\"selection\":null,\"format\":\"elf\",\"architecture\":\"x86_64\"},\"name\":\"wireguard\",\"local_path\":\"/home/user/dns-reliability/tools/bin/wireguard\"},\"provider\":{\"id\":\"go-build-info\",\"name\":\"REA Go build-information reader\",\"version\":\"1\"},\"analysis_profile\":null,\"predicate_type\":\"rea.analysis\",\"operation\":\"inspect_go_binary\",\"parameters\":{\"path\":\"/home/user/dns-reliability/tools/bin/wireguard\"},\"raw_result\":null,\"normalized_result\":{\"artifact\":{\"path\":\"/home/user/dns-reliability/tools/bin/wireguard\",\"file_name\":\"wireguard\",\"sha256\":\"28e3d2378e7d55059e505d38bd1da7e288cd8784276dca9aa23149176fe5301e\",\"bytes\":5074125},\"format\":\"elf\",\"architecture\":\"amd64\",\"bits\":64,\"byte_order\":\"little\",\"build_info\":{\"header_offset\":3227648,\"encoding\":\"inline\",\"go_version\":\"go1.27.5\",\"go_version_bytes_base64\":\"Z28xLjI3LjU=\",\"module_text\":\"path\\tgolang.zx2c4.com/wireguard\\nmod\\tgolang.zx2c4.com/wireguard\\tv0.0.0-20261024220952-b3bc704ef0ee\\th1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20=\\ndep\\tgolang.org/x/crypto\\tv0.37.0\\th1:kJNSjF/Xp7kU0iB2Z+9viTPMW4EqqsrywMXLJOOsXSE=\\ndep\\tgolang.org/x/net\\tv0.39.0\\th1:ZCu7HMWDxpXpaiKdhzIfaltL9Lp31x/3fCP11bc6/fY=\\ndep\\tgolang.org/x/sys\\tv0.32.0\\th1:s77OFDvIQeibCmezSnk/q6iAfkdiQaJi4VzroCFrN20=\\nbuild\\t-buildmode=exe\\nbuild\\t-compiler=gc\\nbuild\\tDefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0\\nbuild\\tCGO_ENABLED=1\\nbuild\\tCGO_CFLAGS=\\nbuild\\tCGO_CPPFLAGS=\\nbuild\\tCGO_CXXFLAGS=\\nbuild\\tCGO_LDFLAGS=\\nbuild\\tGOARCH=amd64\\nbuild\\tGOOS=linux\\nbuild\\tGOAMD64=v1\\n\",\"module_bytes_base64\":\"MHevDJJ0CAJB4cEH5tYY5nBhdGgJZ29sYW5nLnp4MmM0LmNvbS93aXJlZ3VhcmQKbW9kCWdvbGFuZy56eDJjNC5jb20vd2lyZWd1YXJkCXYwLjAuMC0yMDI2MTAyNDIyMDk1Mi1iM2JjNzA0ZWYwZWUJaDE6aEJ5QlBOL1AvQlZ6SjU5MXJKZnZOaGRvTDk0dm1CdFJiblZ3NzdRSkwyMD0KZGVwCWdvbGFuZy5vcmcveC9jcnlwdG8JdjAuMzcuMAloMTprSk5TakYvWHA3a1UwaUIyWis5dmlUUE1XNEVxcXNyeXdNWExKT09zWFNFPQpkZXAJZ29sYW5nLm9yZy94L25ldAl2MC4zOS4wCWgxOlpDdTdITVdEeHBYcGFpS2RoeklmYWx0TDlMcDMxeC8zZkNQMTFiYzYvZlk9CmRlcAlnb2xhbmcub3JnL3gvc3lzCXYwLjMyLjAJaDE6czc3T0ZEdklRZWliQ21lelNuay9xNmlBZmtkaVFhSmk0Vnpyb0NGck4yMD0KYnVpbGQJLWJ1aWxkbW9kZT1leGUKYnVpbGQJLWNvbXBpbGVyPWdjCmJ1aWxkCURlZmF1bHRHT0RFQlVHPWNvbnRhaW5lcm1heHByb2NzPTAsY3J5cHRvY3VzdG9tcmFuZD0xLGRlY29yYXRlbWFwcGluZ3M9MCxnb3Rlc3Rqc29uYnVpbGR0ZXh0PTEsaHR0cGNvb2tpZW1heG51bT0wLGh0dHBzZXJ2ZWNvbnRlbnRtYXhyYW5nZXM9MSxtdWx0aXBhdGh0Y3A9MCxyYW5kc2VlZG5vcD0wLHJzYTEwMjRtaW49MCx0bHNtbGtlbT0wLHRsc3NlY3BtbGtlbT0wLHRsc3NoYTE9MSx0cmFjZWJhY2tsYWJlbHM9MCx1cGRhdGVtYXhwcm9jcz0wLHVybG1heHF1ZXJ5cGFyYW1zPTAsdXJsc3RyaWN0Y29sb25zPTAseDUwOXJzYWNydD0wLHg1MDlzaGEyNTZza2lkPTAseDUwOXNzbGNlcnRvdmVycmlkZXBsYXRmb3JtPTAseDUwOXVzZXBvbGljaWVzPTAKYnVpbGQJQ0dPX0VOQUJMRUQ9MQpidWlsZAlDR09fQ0ZMQUdTPQpidWlsZAlDR09fQ1BQRkxBR1M9CmJ1aWxkCUNHT19DWFhGTEFHUz0KYnVpbGQJQ0dPX0xERkxBR1M9CmJ1aWxkCUdPQVJDSD1hbWQ2NApidWlsZAlHT09TPWxpbnV4CmJ1aWxkCUdPQU1ENjQ9djEK+TJDMYYYIHIAgkIQQRbY8g==\",\"version_location\":{\"offset\":3227681,\"bytes\":8},\"module_location\":{\"offset\":3227691,\"bytes\":979},\"module\":{\"path\":\"golang.zx2c4.com/wireguard\",\"main\":{\"path\":\"golang.zx2c4.com/wireguard\",\"version\":\"v0.0.0-20261024220952-b3bc704ef0ee\",\"sum\":\"h1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20=\",\"replacement\":null},\"dependencies\":[{\"path\":\"golang.org/x/crypto\",\"version\":\"v0.37.0\",\"sum\":\"h1:kJNSjF/Xp7kU0iB2Z+9viTPMW4EqqsrywMXLJOOsXSE=\",\"replacement\":null},{\"path\":\"golang.org/x/net\",\"version\":\"v0.39.0\",\"sum\":\"h1:ZCu7HMWDxpXpaiKdhzIfaltL9Lp31x/3fCP11bc6/fY=\",\"replacement\":null},{\"path\":\"golang.org/x/sys\",\"version\":\"v0.32.0\",\"sum\":\"h1:s77OFDvIQeibCmezSnk/q6iAfkdiQaJi4VzroCFrN20=\",\"replacement\":null}],\"settings\":[{\"key\":\"-buildmode\",\"value\":\"exe\"},{\"key\":\"-compiler\",\"value\":\"gc\"},{\"key\":\"DefaultGODEBUG\",\"value\":\"containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0\"},{\"key\":\"CGO_ENABLED\",\"value\":\"1\"},{\"key\":\"CGO_CFLAGS\",\"value\":\"\"},{\"key\":\"CGO_CPPFLAGS\",\"value\":\"\"},{\"key\":\"CGO_CXXFLAGS\",\"value\":\"\"},{\"key\":\"CGO_LDFLAGS\",\"value\":\"\"},{\"key\":\"GOARCH\",\"value\":\"amd64\"},{\"key\":\"GOOS\",\"value\":\"linux\"},{\"key\":\"GOAMD64\",\"value\":\"v1\"}],\"unparsed_lines\":[],\"unparsed_line_bytes_base64\":[],\"complete\":true}},\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"]},\"confidence\":\"observed\",\"authority\":\"shipped-artifact\",\"environment\":null,\"limitations\":[\"Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.\",\"Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.\",\"Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits.\"],\"relationship_coverage\":null,\"locations\":[{\"kind\":\"artifact-path\",\"path\":\"/home/user/dns-reliability/tools/bin/wireguard\"},{\"kind\":\"file-offset-range\",\"start\":3227648,\"end\":3227680}],\"evidence_links\":[]}"
+  }
+ ],
+ "structuredContent": {
+  "evidence_id": "ev_8c04447f1474859fbaa2f05921f4f759b8f4ad4dbb8c2278feff07398219a4cf",
+  "evidence_format": 2,
+  "subject": {
+   "identity": {
+    "kind": "file",
+    "sha256": "28e3d2378e7d55059e505d38bd1da7e288cd8784276dca9aa23149176fe5301e",
+    "selection": null,
+    "format": "elf",
+    "architecture": "x86_64"
+   },
+   "name": "wireguard",
+   "local_path": "/home/user/dns-reliability/tools/bin/wireguard"
+  },
+  "provider": {
+   "id": "go-build-info",
+   "name": "REA Go build-information reader",
+   "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis",
+  "operation": "inspect_go_binary",
+  "parameters": {
+   "path": "/home/user/dns-reliability/tools/bin/wireguard"
+  },
+  "raw_result": null,
+  "normalized_result": {
+   "artifact": {
+    "path": "/home/user/dns-reliability/tools/bin/wireguard",
+    "file_name": "wireguard",
+    "sha256": "28e3d2378e7d55059e505d38bd1da7e288cd8784276dca9aa23149176fe5301e",
+    "bytes": 5074125
+   },
+   "format": "elf",
+   "architecture": "amd64",
+   "bits": 64,
+   "byte_order": "little",
+   "build_info": {
+    "header_offset": 3227648,
+    "encoding": "inline",
+    "go_version": "go1.27.5",
+    "go_version_bytes_base64": "Z28xLjI3LjU=",
+    "module_text": "path\tgolang.zx2c4.com/wireguard\nmod\tgolang.zx2c4.com/wireguard\tv0.0.0-20261024220952-b3bc704ef0ee\th1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20=\ndep\tgolang.org/x/crypto\tv0.37.0\th1:kJNSjF/Xp7kU0iB2Z+9viTPMW4EqqsrywMXLJOOsXSE=\ndep\tgolang.org/x/net\tv0.39.0\th1:ZCu7HMWDxpXpaiKdhzIfaltL9Lp31x/3fCP11bc6/fY=\ndep\tgolang.org/x/sys\tv0.32.0\th1:s77OFDvIQeibCmezSnk/q6iAfkdiQaJi4VzroCFrN20=\nbuild\t-buildmode=exe\nbuild\t-compiler=gc\nbuild\tDefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0\nbuild\tCGO_ENABLED=1\nbuild\tCGO_CFLAGS=\nbuild\tCGO_CPPFLAGS=\nbuild\tCGO_CXXFLAGS=\nbuild\tCGO_LDFLAGS=\nbuild\tGOARCH=amd64\nbuild\tGOOS=linux\nbuild\tGOAMD64=v1\n",
+    "module_bytes_base64": "MHevDJJ0CAJB4cEH5tYY5nBhdGgJZ29sYW5nLnp4MmM0LmNvbS93aXJlZ3VhcmQKbW9kCWdvbGFuZy56eDJjNC5jb20vd2lyZWd1YXJkCXYwLjAuMC0yMDI2MTAyNDIyMDk1Mi1iM2JjNzA0ZWYwZWUJaDE6aEJ5QlBOL1AvQlZ6SjU5MXJKZnZOaGRvTDk0dm1CdFJiblZ3NzdRSkwyMD0KZGVwCWdvbGFuZy5vcmcveC9jcnlwdG8JdjAuMzcuMAloMTprSk5TakYvWHA3a1UwaUIyWis5dmlUUE1XNEVxcXNyeXdNWExKT09zWFNFPQpkZXAJZ29sYW5nLm9yZy94L25ldAl2MC4zOS4wCWgxOlpDdTdITVdEeHBYcGFpS2RoeklmYWx0TDlMcDMxeC8zZkNQMTFiYzYvZlk9CmRlcAlnb2xhbmcub3JnL3gvc3lzCXYwLjMyLjAJaDE6czc3T0ZEdklRZWliQ21lelNuay9xNmlBZmtkaVFhSmk0Vnpyb0NGck4yMD0KYnVpbGQJLWJ1aWxkbW9kZT1leGUKYnVpbGQJLWNvbXBpbGVyPWdjCmJ1aWxkCURlZmF1bHRHT0RFQlVHPWNvbnRhaW5lcm1heHByb2NzPTAsY3J5cHRvY3VzdG9tcmFuZD0xLGRlY29yYXRlbWFwcGluZ3M9MCxnb3Rlc3Rqc29uYnVpbGR0ZXh0PTEsaHR0cGNvb2tpZW1heG51bT0wLGh0dHBzZXJ2ZWNvbnRlbnRtYXhyYW5nZXM9MSxtdWx0aXBhdGh0Y3A9MCxyYW5kc2VlZG5vcD0wLHJzYTEwMjRtaW49MCx0bHNtbGtlbT0wLHRsc3NlY3BtbGtlbT0wLHRsc3NoYTE9MSx0cmFjZWJhY2tsYWJlbHM9MCx1cGRhdGVtYXhwcm9jcz0wLHVybG1heHF1ZXJ5cGFyYW1zPTAsdXJsc3RyaWN0Y29sb25zPTAseDUwOXJzYWNydD0wLHg1MDlzaGEyNTZza2lkPTAseDUwOXNzbGNlcnRvdmVycmlkZXBsYXRmb3JtPTAseDUwOXVzZXBvbGljaWVzPTAKYnVpbGQJQ0dPX0VOQUJMRUQ9MQpidWlsZAlDR09fQ0ZMQUdTPQpidWlsZAlDR09fQ1BQRkxBR1M9CmJ1aWxkCUNHT19DWFhGTEFHUz0KYnVpbGQJQ0dPX0xERkxBR1M9CmJ1aWxkCUdPQVJDSD1hbWQ2NApidWlsZAlHT09TPWxpbnV4CmJ1aWxkCUdPQU1ENjQ9djEK+TJDMYYYIHIAgkIQQRbY8g==",
+    "version_location": {
+     "offset": 3227681,
+     "bytes": 8
+    },
+    "module_location": {
+     "offset": 3227691,
+     "bytes": 979
+    },
+    "module": {
+     "path": "golang.zx2c4.com/wireguard",
+     "main": {
+      "path": "golang.zx2c4.com/wireguard",
+      "version": "v0.0.0-20261024220952-b3bc704ef0ee",
+      "sum": "h1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20=",
+      "replacement": null
+     },
+     "dependencies": [
+      {
+       "path": "golang.org/x/crypto",
+       "version": "v0.37.0",
+       "sum": "h1:kJNSjF/Xp7kU0iB2Z+9viTPMW4EqqsrywMXLJOOsXSE=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/net",
+       "version": "v0.39.0",
+       "sum": "h1:ZCu7HMWDxpXpaiKdhzIfaltL9Lp31x/3fCP11bc6/fY=",
+       "replacement": null
+      },
+      {
+       "path": "golang.org/x/sys",
+       "version": "v0.32.0",
+       "sum": "h1:s77OFDvIQeibCmezSnk/q6iAfkdiQaJi4VzroCFrN20=",
+       "replacement": null
+      }
+     ],
+     "settings": [
+      {
+       "key": "-buildmode",
+       "value": "exe"
+      },
+      {
+       "key": "-compiler",
+       "value": "gc"
+      },
+      {
+       "key": "DefaultGODEBUG",
+       "value": "containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0"
+      },
+      {
+       "key": "CGO_ENABLED",
+       "value": "1"
+      },
+      {
+       "key": "CGO_CFLAGS",
+       "value": ""
+      },
+      {
+       "key": "CGO_CPPFLAGS",
+       "value": ""
+      },
+      {
+       "key": "CGO_CXXFLAGS",
+       "value": ""
+      },
+      {
+       "key": "CGO_LDFLAGS",
+       "value": ""
+      },
+      {
+       "key": "GOARCH",
+       "value": "amd64"
+      },
+      {
+       "key": "GOOS",
+       "value": "linux"
+      },
+      {
+       "key": "GOAMD64",
+       "value": "v1"
+      }
+     ],
+     "unparsed_lines": [],
+     "unparsed_line_bytes_base64": [],
+     "complete": true
+    }
+   },
+   "limitations": [
+    "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+    "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+    "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+   ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+   "Embedded build metadata is observed file content, not proof of compiler identity, dependency authenticity or runtime behavior.",
+   "Only Go build information is inspected; function names, source mappings, type metadata and decompiled code are not recovered.",
+   "Resource guards use max_input_bytes=2147483648, max_header_search_bytes=268435456, max_build_info_bytes=1048576 and max_report_bytes=8388608; increase the named per-call budget for the next inspection when needed. Native structural table decoding uses max_structure_bytes=16777216. These are not operating-system memory or CPU limits."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+   {
+    "kind": "artifact-path",
+    "path": "/home/user/dns-reliability/tools/bin/wireguard"
+   },
+   {
+    "kind": "file-offset-range",
+    "start": 3227648,
+    "end": 3227680
+   }
+  ],
+  "evidence_links": []
+ }
+}

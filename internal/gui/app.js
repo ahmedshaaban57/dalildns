@@ -279,7 +279,7 @@
     var h = el("h1", "", pick(v, "headline")); h.tabIndex = -1;
     out.append(el("div", "verdict " + v.color,
       el("span", "sign", icon({ green: "ok", yellow: "warn", red: "bad" }[v.color])),
-      el("div", "", el("p", "tag", t(v.color)), h, v.problems.length ? null : el("p", "", t("greenP", { n: sitesText(job.names.length) })))));
+      el("div", "", el("p", "tag", t(v.color)), h, v.problems.length ? null : el("p", "", t(v.notes.length ? "greenNotes" : "greenP", { n: sitesText(job.names.length) })))));
     var st = el("ul", "stats");
     [[job.names.length, "stSites"], [job.servers.length, "stServers"], [rep.observations, "stAnswers"], [v.problems.length, "stProblems"]].forEach(function (x) { st.append(el("li", "", t(x[1]), " ", el("strong", "", String(x[0])))); });
     out.append(st, el("div", "acts", btn("", t("again"), function () { start(lastPractice); }), btn("", t("back"), function () { show("setup"); })));
@@ -319,6 +319,13 @@
         });
         w.append(el("section", "block", el("h2", "", t("probH")), ul));
       }
+      if (v.notes.length) {
+        var nl = el("ul", "probs");
+        v.notes.forEach(function (p) {
+          nl.append(el("li", "prob", el("span", "disc p-ok", icon("ok")), el("div", "", el("h3", "", pick(p, "text")), el("p", "", pick(p, "advice")))));
+        });
+        w.append(el("section", "block", el("h2", "", t("noteH")), nl));
+      }
       var max = Math.max.apply(null, rep.vantages.map(function (x) { return x.median_latency_ms || 0; }).concat(20)); // below 20 ms a difference means nothing
       var cards = el("div", "srvs");
       job.servers.forEach(function (s) {
@@ -330,6 +337,7 @@
         function fact(ok, text) { facts.append(el("li", "f-" + ok, icon(ok === "ok" ? "ok" : ok === "bad" ? "bad" : "none"), text)); }
         fact(got === x.observations ? "ok" : "bad", t("answered", { a: got, n: x.observations }));
         var miss = /^OK/.test(nx) ? ["ok", "missOK"] : !nx || /^not judged/.test(nx) ? ["mute", "missNone"] : ["bad", "missBad"];
+        if (miss[0] === "bad" && v.notes.some(function (p) { return p.severity !== "OK" || !p.class ? p.servers.indexOf(s.label) >= 0 : false; })) miss = ["mute", "missNote"];
         fact(miss[0], t(miss[1]));
         cards.append(el("div", "srvcard", el("header", "", look(s), el("div", "", el("h3", "", srvName(s)), srvAddr(s))),
           el("div", "lat", t("speed"), el("strong", "", m ? t("ms", { n: ms(m) }) : t("noTime"))), el("div", "meter", bar), facts));

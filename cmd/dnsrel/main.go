@@ -659,7 +659,7 @@ func cmdServe(ctx context.Context, args []string, logw io.Writer) error {
 	}
 	ln, err := net.Listen("tcp", *listen)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w (another program may use this port, or Windows reserves it: give another one with -listen)", err)
 	}
 	srv := &http.Server{Handler: m.Handler(), ReadHeaderTimeout: 5 * time.Second}
 	go m.Run(ctx, *interval)

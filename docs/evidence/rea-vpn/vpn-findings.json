@@ -1,0 +1,302 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "path": "/home/user/dns-reliability/tools/bin/wireguard"
+   },
+   "evidence_id": "ev_8c04447f1474859fbaa2f05921f4f759b8f4ad4dbb8c2278feff07398219a4cf",
+   "is_error": false,
+   "label": "600-wireguard-go-binary",
+   "tool": "inspect_go_binary"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/dnsmasq"
+   },
+   "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+   "is_error": false,
+   "label": "601-dnsmasq-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "path": "/usr/sbin/unbound"
+   },
+   "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+   "is_error": false,
+   "label": "602-unbound-elf-notes",
+   "tool": "inspect_elf_notes"
+  },
+  {
+   "arguments": {
+    "display_filter": "dns.flags.response == 1 && udp.srcport == 53",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-vpn.pcap"
+   },
+   "evidence_id": "ev_6f634b765bc372a9c389e88a800ee4c417e21da817088ed2988e5402d28a75a2",
+   "is_error": false,
+   "label": "610-inside-the-vpn",
+   "tool": "inspect_packet_capture"
+  },
+  {
+   "arguments": {
+    "display_filter": "udp",
+    "fields": [
+     "frame.number",
+     "frame.time_epoch",
+     "ip.src",
+     "ip.dst",
+     "udp.srcport",
+     "udp.dstport",
+     "dns.flags.response",
+     "dns.flags.rcode",
+     "dns.qry.name",
+     "dns.count.answers",
+     "dns.resp.ttl",
+     "dns.a"
+    ],
+    "match_limit": null,
+    "path": "/home/user/dns-reliability/out/vpn-cap/full-redirect-line.pcap"
+   },
+   "evidence_id": "ev_cec67f5ed842d1199ff071c7f5929e6799ec1a002417b323639884ede883f531",
+   "is_error": false,
+   "label": "611-internet-line",
+   "tool": "inspect_packet_capture"
+  }
+ ],
+ "findings": {
+  "identity": {
+   "dnsmasq": {
+    "build_id": "9dff0e6a17bb6e7c5cfd334372f3bb5abea9a63b",
+    "evidence_id": "ev_379b48cd549df112ac490b049c6f07ad0b0297e6cc4d055f5e0c4acf8e65882a",
+    "fdo_package": null,
+    "sha256": "c3104fc7512ca8c4cb4c759504b3c27365fb9987da55be544330c12d628cefe2"
+   },
+   "unbound": {
+    "build_id": "e1db6d89a1a8c3539746f1b381d510fbfad5574e",
+    "evidence_id": "ev_3c34010dc431d024693afab7f4731999fd9b056b7e51d55caec8c262897f3f7c",
+    "fdo_package": null,
+    "sha256": "86b0ed770ea6726bb4573f13c45f29331a4730216e8d54d9194d52ad8cdc2b6b"
+   },
+   "wireguard": {
+    "evidence_id": "ev_8c04447f1474859fbaa2f05921f4f759b8f4ad4dbb8c2278feff07398219a4cf",
+    "sha256": "28e3d2378e7d55059e505d38bd1da7e288cd8784276dca9aa23149176fe5301e"
+   }
+  },
+  "inside_the_vpn": {
+   "answers": {
+    "facebook.com": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "157.240.1.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "157.240.1.1"
+       ],
+       "ttl": 295
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "157.240.1.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "157.240.1.1"
+       ],
+       "ttl": 295
+      }
+     ]
+    },
+    "github.com": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "140.82.1.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "140.82.1.1"
+       ],
+       "ttl": 295
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "140.82.1.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "140.82.1.1"
+       ],
+       "ttl": 295
+      }
+     ]
+    },
+    "google.com": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 295
+      },
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 294
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 295
+      },
+      {
+       "addresses": [
+        "142.250.2.1"
+       ],
+       "ttl": 294
+      }
+     ]
+    },
+    "intranet.acme.example": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "10.20.0.80"
+       ],
+       "ttl": 0
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "10.20.0.80"
+       ],
+       "ttl": 0
+      }
+     ]
+    },
+    "news-site.com": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 295
+      },
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 294
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 300
+      },
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 295
+      },
+      {
+       "addresses": [
+        "151.101.2.1"
+       ],
+       "ttl": 294
+      }
+     ]
+    },
+    "portal.acme.example": {
+     "answered as 1.1.1.1": [
+      {
+       "addresses": [
+        "10.20.0.80"
+       ],
+       "ttl": 0
+      }
+     ],
+     "answered as 10.20.0.53": [
+      {
+       "addresses": [
+        "10.20.0.80"
+       ],
+       "ttl": 0
+      }
+     ]
+    }
+   },
+   "evidence_id": "ev_6f634b765bc372a9c389e88a800ee4c417e21da817088ed2988e5402d28a75a2"
+  },
+  "internet_line": {
+   "evidence_id": "ev_cec67f5ed842d1199ff071c7f5929e6799ec1a002417b323639884ede883f531",
+   "names_in_plain_dns": [
+    "dnsrel-nx-29615efc35d0.com",
+    "dnsrel-nx-93678afda81c.com",
+    "facebook.com",
+    "github.com",
+    "google.com",
+    "news-site.com"
+   ],
+   "wireguard_packets": 535
+  }
+ },
+ "rea_server": {
+  "name": "rea",
+  "version": "7.1.0"
+ }
+}
