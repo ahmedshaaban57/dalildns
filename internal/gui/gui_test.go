@@ -23,6 +23,7 @@ import (
 func testApp() *App {
 	a := New(context.Background())
 	a.Port = "9553"
+	a.Hosts = nil // the hosts file of the computer running the tests must not matter
 	a.Resolvers = func() ([]probe.Candidate, error) { return []probe.Candidate{{Addr: "192.168.1.1:53"}}, nil }
 	a.Gateways = func() ([]probe.Gateway, error) { return []probe.Gateway{{IP: "192.168.1.1"}}, nil }
 	return a
@@ -366,7 +367,7 @@ type jobView struct {
 
 func waitJob(t *testing.T, a *App, id string, until func(jobView) bool) jobView {
 	t.Helper()
-	for end := time.Now().Add(15 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+	for end := time.Now().Add(jobLimit); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
 		var v jobView
 		json.Unmarshal(do(a, "GET", "/api/job/"+id, "127.0.0.1:9553", "", "").Body.Bytes(), &v)
 		if until(v) {

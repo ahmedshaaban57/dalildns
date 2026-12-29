@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/x509"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -96,6 +98,63 @@ func TestCheckSite(t *testing.T) {
 		t.Errorf("untrusted: %q", r)
 	}
 	if r := CheckSite(ctx, "example.com", "127.0.0.1:1", time.Second, roots); r != SiteUnknown {
+		t.Errorf("closed port: %q", r)
+	}
+}
+
+// A slow connection is neither proof nor refusal, and gets a second chance.
+func TestCheckSiteOnASlowConnection(t *testing.T) {
+	ts := httptest.NewTLSServer(nil)
+	defer ts.Close()
+	roots := x509.NewCertPool()
+	roots.AddCert(ts.Certificate())
+	slow := func(silent int32) (string, *atomic.Int32) { // the first connections get no reply
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { l.Close() })
+		var n atomic.Int32
+		go func() {
+			for {
+				c, err := l.Accept()
+				if err != nil {
+					return
+				}
+				if n.Add(1) <= silent {
+					t.Cleanup(func() { c.Close() })
+					continue
+				}
+				up, err := net.Dial("tcp", ts.Listener.Addr().String())
+				if err != nil {
+					c.Close()
+					continue
+				}
+				go func() { io.Copy(up, c); up.Close() }()
+				go func() { io.Copy(c, up); c.Close() }()
+			}
+		}()
+		return l.Addr().String(), &n
+	}
+	const wait = 300 * time.Millisecond
+	ctx := context.Background()
+	addr, _ := slow(1)
+	if r := CheckSite(ctx, "example.com", addr, wait, roots); r != SiteNoReply {
+		t.Errorf("one try: %q", r)
+	}
+	addr, _ = slow(1)
+	if r := CheckSitePatiently(ctx, "example.com", addr, wait, roots); r != SiteOK {
+		t.Errorf("second try: %q", r)
+	}
+	addr, _ = slow(1)
+	if r := CheckSitePatiently(ctx, "facebook.com", addr, wait, roots); r != SiteBad {
+		t.Errorf("second try, another site: %q", r)
+	}
+	addr, n := slow(99)
+	if r := CheckSitePatiently(ctx, "example.com", addr, wait, roots); r != SiteNoReply || n.Load() != 2 {
+		t.Errorf("silent address: %q after %d connections", r, n.Load())
+	}
+	if r := CheckSitePatiently(ctx, "example.com", "127.0.0.1:1", wait, roots); r != SiteUnknown {
 		t.Errorf("closed port: %q", r)
 	}
 }

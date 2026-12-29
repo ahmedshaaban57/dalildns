@@ -3,6 +3,6 @@
   "private": true,
   "description": "Project-local install of REA (morluto/rea, MIT) used to study upstream DNS software.",
   "dependencies": {
-    "rea-agents": "7.1.0"
+    "rea-agents": "7.2.0"
   }
 }

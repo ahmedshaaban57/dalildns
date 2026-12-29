@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the Arabic Word guides from their Markdown sources.
+"""Build the Word guides from their Markdown sources.
 
-Sources:  how-to-use/src/*.md   (pictures in images/)
-Output:   how-to-use/*.docx
+Sources:  how-to-use/src/guide-en.md, guide-ar.md   (pictures in images/)
+Output:   the files named in DOCS below
 
     pip install python-docx
     python3 scripts/build_guides.py            # build everything
@@ -12,7 +12,8 @@ product name and {{CMD}} the command, everywhere in the sources.
 
 The sources use a small part of Markdown: headings, paragraphs, "-" and "1."
 lists, tables, ``` code, "> " notes, pictures, **bold** and `code`.
-Arabic runs right to left; Latin words, numbers and code run left to right.
+A source that starts with <div dir="rtl"> is Arabic: it runs right to left, and
+Latin words, numbers and code in it run left to right.
 """
 import pathlib
 import re
@@ -21,6 +22,8 @@ import sys
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.image.image import Image
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Emu, Pt, RGBColor
@@ -29,7 +32,9 @@ NAME = "DalilDNS"
 CMD = "dnsrel"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FOLDERS = ("how-to-use",)
+DOCS = {
+    "how-to-use": {"DalilDNS-guide-en.docx": "guide-en.md", "DalilDNS-guide-ar.docx": "guide-ar.md"},
+}
 FONT, MONO = "Arial", "Courier New"
 DARK, ACCENT, GREY = "17324D", "0B6E75", "5B6770"
 TEXT_WIDTH_CM = 16.5
@@ -39,7 +44,8 @@ TEXT_WIDTH_CM = 16.5
 TOKEN = r"[#~$@/\-.]*[A-Za-z0-9](?:[!-~–→]*[A-Za-z0-9/%+*_])?"
 LTR = re.compile(rf"{TOKEN}(?: (?:[=+&|/-] )?{TOKEN})*")
 LRM = "\u200e"
-INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
+RTL = True  # direction of the document being built
+INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\(https?://[^)]+\))")
 
 
 def el(tag, **attrs):
@@ -77,6 +83,10 @@ def add_run(p, text, rtl, bold=False, mono=False, color=None, size=None):
 
 def add_mixed(p, text, **fmt):
     """Split text into right-to-left Arabic and left-to-right Latin runs."""
+    if not RTL:
+        r = add_run(p, text, False, **fmt)
+        r.text = text  # no direction marks needed
+        return
     pos = 0
     for m in LTR.finditer(text):
         if m.start() > pos:
@@ -93,13 +103,15 @@ def add_inline(p, text, **fmt):
             add_mixed(p, part[2:-2], **{**fmt, "bold": True})
         elif part.startswith("`") and len(part) > 2:
             add_run(p, part[1:-1], False, mono=True)
+        elif m := re.fullmatch(r"\[(.+)\]\((https?://.+)\)", part):
+            link(p, m.group(1), url=m.group(2))
         elif part:
             add_mixed(p, part, **fmt)
 
 
 def bidi(p):
     ppr = p._p.get_or_add_pPr()
-    if ppr.find(qn("w:bidi")) is None:
+    if RTL and ppr.find(qn("w:bidi")) is None:
         # Schema order: bidi comes before spacing, ind, jc and rPr.
         b = el("w:bidi")
         later = [c for c in ppr if c.tag in {qn("w:" + t) for t in (
@@ -206,7 +218,8 @@ def table(doc, rows):
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
     pr = t._tbl.tblPr
-    pr.find(qn("w:tblStyle")).addnext(el("w:bidiVisual")) if pr.find(qn("w:tblStyle")) is not None else pr.insert(0, el("w:bidiVisual"))
+    if RTL:
+        pr.find(qn("w:tblStyle")).addnext(el("w:bidiVisual")) if pr.find(qn("w:tblStyle")) is not None else pr.insert(0, el("w:bidiVisual"))
     line = (4, "C9D3D9")
     look = pr.find(qn("w:tblLook"))
     b = borders("tblBorders", {k: line for k in ("top", "left", "bottom", "right", "insideH", "insideV")})
@@ -219,7 +232,7 @@ def table(doc, rows):
     anchor.addnext(mar) if anchor is lay else anchor.addprevious(mar)
     # Every column fits its longest word; the rest is shared by text length.
     plain = [[re.sub(r"[*`]", "", c) for c in r] for r in rows]
-    least = [max(max(len(w) * (0.25 if w.isupper() else 0.2) for r in plain for w in r[i].split() or [""]) + 0.45, 1.5)
+    least = [max(max(len(w) * (0.25 if w.isupper() or r is plain[0] else 0.2) for r in plain for w in r[i].split() or [""]) + 0.45, 1.5)
              for i in range(cols)]
     want = [min(max(len(r[i]) for r in plain) * 0.19 + 0.45, 11) for i in range(cols)]
     extra = [max(w - m, 0.05) for w, m in zip(want, least)]
@@ -241,6 +254,7 @@ def table(doc, rows):
             p.style = doc.styles["Cell"]
             if ri == 0:
                 shade(cell, DARK)
+                p.paragraph_format.keep_with_next = True  # the header never stays alone
                 add_mixed(p, re.sub(r"[*`]", "", c), bold=True, color="FFFFFF")
             else:
                 if ri % 2 == 0:
@@ -254,8 +268,9 @@ def box(doc, lines, fill, bar, code=False):
     t = doc.add_table(rows=1, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    if not code:
+    if RTL and not code:
         t._tbl.tblPr.insert(1, el("w:bidiVisual"))
+    t.rows[0]._tr.get_or_add_trPr().append(el("w:cantSplit"))
     cell = t.rows[0].cells[0]
     cell.width = Cm(TEXT_WIDTH_CM)
     t._tbl.tblGrid.find(qn("w:gridCol")).set(qn("w:w"), str(int(TEXT_WIDTH_CM * 567)))
@@ -286,8 +301,13 @@ def field(p, code):
             r._r.append(i)
 
 
-def link(p, text, anchor):
-    h = el("w:hyperlink", anchor=anchor, history=1)
+def link(p, text, anchor=None, url=None):
+    """A link to a heading of this document, or to a web page."""
+    h = el("w:hyperlink", history=1)
+    if anchor:
+        h.set(qn("w:anchor"), anchor)
+    else:
+        h.set(qn("r:id"), p.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
     tmp = p.add_run()
     before = len(p._p)
     add_mixed(p, text, color=ACCENT)
@@ -297,17 +317,39 @@ def link(p, text, anchor):
     p._p.append(h)
 
 
-def build(src, out):
-    text = src.read_text(encoding="utf-8").replace("{{NAME}}", NAME).replace("{{CMD}}", CMD)
-    lines = [ln for ln in text.splitlines() if not re.fullmatch(r"</?div[^>]*>", ln.strip())]
+def read(srcs):
+    """The lines of one guide, or of a book: its first file is the title page
+    text, and every later file becomes a chapter one heading level lower."""
+    lines, folder = [], srcs[0].parent
+    for n, src in enumerate(srcs):
+        text = src.read_text(encoding="utf-8").replace("{{NAME}}", NAME).replace("{{CMD}}", CMD)
+        code = False
+        for ln in text.splitlines():
+            code ^= ln.startswith("```")
+            if re.fullmatch(r"</?div[^>]*>", ln.strip()):
+                continue
+            if n and ln.strip() == "[[contents]]":
+                continue
+            if n and not code and ln.startswith("# "):
+                ln = f"# الباب {n}: {ln[2:]}"
+            lines.append("#" + ln if n and not code and re.match(r"#+ ", ln) else ln)
+    return lines, folder
+
+
+def build(srcs, out):
+    global RTL
+    RTL = '<div dir="rtl">' in srcs[0].read_text(encoding="utf-8")
+    lines, folder = read(srcs)
     title = next(ln[2:] for ln in lines if ln.startswith("# "))
+    book = len(srcs) > 1
 
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(2.25)
     sec.top_margin, sec.bottom_margin = Cm(2.2), Cm(2)
-    sec._sectPr.append(el("w:bidi"))
+    if RTL:
+        sec._sectPr.append(el("w:bidi"))
     doc.core_properties.title = re.sub(r"[*`]", "", title)
     doc.core_properties.author = NAME
     doc.core_properties.comments = ""
@@ -319,6 +361,7 @@ def build(src, out):
         doc.styles["Title"].element.pPr.remove(old)
     style(doc, "Heading 1", 17, DARK, True, 20, 7, keep=True)
     style(doc, "Heading 2", 13.5, ACCENT, True, 13, 4, keep=True)
+    style(doc, "Heading 3", 12, DARK, True, 9, 3, keep=True)
     style(doc, "Cell", 10.5, after=2, line=1.15)
     style(doc, "ListItem", 11.5, after=4, line=1.2)
     style(doc, "Caption", 9.5, GREY, False, 2, 12)
@@ -330,10 +373,10 @@ def build(src, out):
     hp = bidi(sec.header.paragraphs[0])
     add_mixed(hp, re.sub(r"[*`]", "", title), color=GREY, size=9)
     fp = bidi(sec.footer.paragraphs[0])
-    add_run(fp, "صفحة ", True, color=GREY, size=9)
+    add_run(fp, "صفحة " if RTL else "Page ", RTL, color=GREY, size=9)
     field(fp, "PAGE")
 
-    heads = [ln[3:] for ln in lines if ln.startswith("## ")]
+    heads = [ln.split(" ", 1) for ln in lines if ln.startswith("## ") or book and ln.startswith("### ")]
     hi, i, current = 0, 0, None
     while i < len(lines):
         ln = lines[i]
@@ -351,25 +394,40 @@ def build(src, out):
             box(doc, code, "F0F3F5", None, code=True)
         elif s.startswith("# "):
             add_inline(bidi(doc.add_paragraph(style="Title")), s[2:])
-        elif s.startswith("## "):
-            p = bidi(doc.add_paragraph(style="Heading 1"))
+        elif s.startswith("#### "):
+            add_mixed(bidi(doc.add_paragraph(style="Heading 3")), s[5:])
+        elif s.startswith("## ") or book and s.startswith("### "):
+            p = bidi(doc.add_paragraph(style="Heading 1" if s.startswith("## ") else "Heading 2"))
+            if book and s.startswith("## "):
+                p.paragraph_format.page_break_before = True
             hi += 1
             p._p.append(el("w:bookmarkStart", id=hi, name=f"h{hi}"))
-            add_mixed(p, s[3:])
+            add_mixed(p, s.split(" ", 1)[1])
             p._p.append(el("w:bookmarkEnd", id=hi))
         elif s.startswith("### "):
             add_mixed(bidi(doc.add_paragraph(style="Heading 2")), s[4:])
         elif s == "[[contents]]":
-            add_mixed(bidi(doc.add_paragraph(style="Heading 2")), "المحتويات (دوس على أي سطر)")
-            for n, h in enumerate(heads, 1):
-                link(bidi(doc.add_paragraph(style="Contents")), h, f"h{n}")
+            add_mixed(bidi(doc.add_paragraph(style="Heading 2")), "المحتويات (دوس على أي سطر)" if RTL else "Contents (click a line)")
+            for n, (level, h) in enumerate(heads, 1):
+                p = bidi(doc.add_paragraph(style="Contents"))
+                if level == "###":
+                    p.paragraph_format.left_indent = Cm(0.8)
+                    p.paragraph_format.space_after = Pt(1)
+                elif book:
+                    p.paragraph_format.space_before = Pt(7)
+                link(p, h, f"h{n}")
         elif s.startswith("!["):
             cap, pic = re.fullmatch(r"!\[(.*)\]\((.+)\)", s).groups()
             p = doc.add_paragraph()
             p.alignment = 1
             p.paragraph_format.keep_with_next = True
             p.paragraph_format.space_after = Pt(2)
-            shape = p.add_run().add_picture(str((src.parent / pic).resolve()), width=Cm(TEXT_WIDTH_CM))
+            file = str((folder / pic).resolve())
+            shape = p.add_run().add_picture(file, width=Cm(TEXT_WIDTH_CM))
+            natural = Emu(int(Image.from_file(file).px_width / 144 * 914400)) if re.search(r"/(en|ar)-", pic) else shape.width
+            if natural < shape.width:  # a small part of the page stays small
+                shape.height = Emu(int(shape.height * natural / shape.width))
+                shape.width = natural
             if shape.height > Cm(13.5):
                 shape.width = Emu(int(shape.width * Cm(13.5) / shape.height))
                 shape.height = Cm(13.5)
@@ -384,7 +442,7 @@ def build(src, out):
                 if not all(re.fullmatch(r":?-+:?", c) for c in cells):
                     rows.append(cells)
                 i += 1
-            assert len({len(r) for r in rows}) == 1, (src, rows[0])
+            assert len({len(r) for r in rows}) == 1, (out, rows[0])
             table(doc, rows)
             continue
         elif s.startswith("> "):
@@ -434,11 +492,10 @@ def fix_order(root):
 
 
 def main():
-    for folder in sys.argv[1:] or FOLDERS:
-        for src in sorted((ROOT / folder / "src").glob("*.md")):
-            out = ROOT / folder / (src.stem + ".docx")
-            build(src, out)
-            print(out.relative_to(ROOT))
+    for name in sys.argv[1:] or DOCS:
+        for out, pattern in DOCS[name].items():
+            build(sorted((ROOT / name / "src").glob(pattern)), ROOT / name / out)
+            print(f"{name}/{out}")
 
 
 if __name__ == "__main__":

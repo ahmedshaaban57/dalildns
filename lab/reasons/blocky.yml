@@ -1,0 +1,21 @@
+# Blocky 0.38.0 for lab/reasons-lab.sh (127.0.0.81): one denied name answered
+# with NXDOMAIN, reasons (EDE) turned on, one dead upstream.
+upstreams:
+  init: {strategy: fast}
+  groups:
+    default: [127.0.0.44]
+ede: {enable: true}
+conditional:
+  mapping:
+    dead.example: 127.0.0.45
+blocking:
+  blockType: nxDomain
+  denylists:
+    lab:
+      - |
+        ads.corp.example
+  clientGroupsBlock:
+    default: [lab]
+ports:
+  dns: 127.0.0.81:53
+log: {level: info}

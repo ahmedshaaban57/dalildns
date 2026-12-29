@@ -240,3 +240,15 @@ Normal suite on the same branch: `go test ./...` 162 top-level tests pass, 0 fai
 and subtests passed, 0 failed, 2 not run (public resolvers: this machine's DNS is
 intercepted; real `tc netem`: the kernel module is missing). dig and kdig agreed
 with every one of the 46 answers compared. The long fuzz runs were not repeated.
+
+## Re-run on 28 December 2026 (updated libraries, final version)
+
+`make hard` in the cloud container, 138 s: 28 top-level tests passed (81 with their
+subtests), 0 failed, 2 not run for the same reasons as above. dig and kdig agreed with
+every answer compared. Fuzzing, 50 s per target, 4.9 million runs, no failure:
+
+| Target | Runs |
+|---|---|
+| `FuzzFromMsg`, `FuzzReadJSONL`, `FuzzPolicyParse` (`-tags hard ./tests/hard/`) | 1.41 million, 865,000, 193,000 |
+| `FuzzParseHosts`, `FuzzSplitDoT` (`./internal/probe`) | 802,000, 944,000 |
+| `FuzzCheckRequest` (`./internal/gui`) | 684,000 |

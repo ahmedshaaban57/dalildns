@@ -21,10 +21,45 @@
     if (cls) e.className = cls;
     for (var i = 2; i < arguments.length; i++) {
       var c = arguments[i];
-      if (c !== null && c !== undefined) e.append(c);
+      if (c !== null && c !== undefined) e.append(typeof c === "string" ? pretty(c) : c);
     }
     return e;
   }
+  // Arabic site names travel in a coded form (xn--...). Show their letters, but
+  // only when the whole part is Arabic: mixed alphabets are used to fake names.
+  function decodeLabel(s) { // RFC 3492
+    var cut = s.lastIndexOf("-"), out = cut > 0 ? s.slice(0, cut).split("") : [], n = 128, i = 0, bias = 72, first = true;
+    for (var p = cut > 0 ? cut + 1 : 0; p < s.length;) {
+      var old = i, w = 1;
+      for (var k = 36; ; k += 36) {
+        var c = s.charCodeAt(p++), d = c >= 97 && c <= 122 ? c - 97 : c >= 48 && c <= 57 ? c - 22 : 99;
+        if (d > 35) return null; // also when the text ends too early
+        i += d * w;
+        var lim = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+        if (d < lim) break;
+        w *= 36 - lim;
+      }
+      var len = out.length + 1, delta = first ? Math.floor((i - old) / 700) : (i - old) >> 1;
+      first = false; delta += Math.floor(delta / len);
+      for (k = 0; delta > 455; k += 36) delta = Math.floor(delta / 35);
+      bias = k + Math.floor(36 * delta / (delta + 38));
+      n += Math.floor(i / len); i %= len;
+      if (n > 0x10ffff) return null;
+      out.splice(i++, 0, String.fromCodePoint(n));
+    }
+    return out.join("");
+  }
+  function pretty(text) {
+    return text.replace(/(?:[a-z0-9-]+\.)*xn--[a-z0-9-]+(?:\.[a-z0-9-]+)*/g, function (name) {
+      var shown = name.split(".").map(function (l) {
+        var u = /^xn--/.test(l) && decodeLabel(l.slice(4));
+        return u && /^[\p{Script=Arabic}\p{Nd}-]+$/u.test(u) ? u : l;
+      }).join(".");
+      try { if (new URL("//" + shown, location.href).hostname !== name) return name; } catch (e) { return name; }
+      return shown === name ? name : iso(shown);
+    });
+  }
+  function coded(n) { var b = document.createElement("bdi"); b.textContent = n; return b; }
   function icon(id) {
     var s = $("tpl-icon").content.firstElementChild.cloneNode(true);
     s.firstElementChild.setAttribute("href", "#i-" + id);
@@ -48,7 +83,7 @@
   // ---- servers as shown on screen ----
   var LOOK = { system: ["system", "sky"], router: ["router", "sun"], cloudflare: ["cloud", "leaf"], google: ["globe", "leaf"], doh: ["lock", "leaf"], "practice-home": ["router", "sun"], "practice-office": ["server", "sky"], "practice-cafe": ["cup", "leaf"] };
   function look(s) {
-    var l = LOOK[s.kind] || ["server", "sky"];
+    var l = LOOK[s.kind] || [/^(tls|https):/.test(s.addr || "") ? "lock" : "server", "sky"];
     return el("span", "bubble " + l[1], icon(l[0]));
   }
   function srvName(s) { return s.kind ? t("k_" + s.kind) : s.label; }
@@ -66,7 +101,7 @@
         var left = ul.querySelectorAll("button");
         (left[Math.min(i, left.length - 1)] || $("site")).focus();
       }, "bad");
-      x.setAttribute("aria-label", t("remove", { n: n }));
+      x.setAttribute("aria-label", t("remove", { n: pretty(n) }));
       ul.append(el("li", "chip", el("bdi", "", n), x));
     });
     if (!names.length) ul.append(el("li", "hint", t("noSites")));
@@ -92,6 +127,8 @@
     text.split(/[\s,;]+/).filter(Boolean).forEach(function (raw) {
       // Accept a pasted address: keep only the host name.
       var n = raw.toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[/?#].*$/, "").replace(/:\d+$/, "").replace(/\.$/, "");
+      // Arabic and other non-English names travel in their coded form (xn--...).
+      if (/[^\x00-\x7f]/.test(n)) try { n = new URL("//" + n, location.href).hostname; } catch (e) { /* refused below */ }
       if (!NAME.test(n) || n.length > 253) { bad = bad || raw; return; }
       good.push(n);
     });
@@ -114,11 +151,17 @@
   $("common").addEventListener("click", function () { names = popular.slice(); setError(null); drawChips(); });
   $("clear").addEventListener("click", function () { names = []; drawChips(); $("site").focus(); });
   // The same rule as normAddr in gui.go: an IPv4 or IPv6 address, with an optional port.
+  function portOK(p) { return p === undefined || p.length < 6 && +p > 0 && +p < 65536; }
   function validAddr(v) {
     if (/^https:/i.test(v)) { try { var u = new URL(v); return /^https:\/\//.test(v) && !!u.hostname && !u.username && !u.hash && !/[\s{}]/.test(v); } catch (e) { return false; } }
+    if (/^tls:/i.test(v)) {
+      var rest = v.slice(6), h = /^([a-z0-9.-]*[a-z][a-z0-9.-]*)(?::(\d+))?$/i.exec(rest); // a name has a letter
+      if (!/^tls:\/\/[^\/]+$/.test(v)) return false;
+      return h ? NAME.test(h[1].toLowerCase()) && portOK(h[2]) : validAddr(rest);
+    }
     var m = /^(\d+(?:\.\d+){3})(?::(\d+))?$/.exec(v), ip4 = !!m;
     if (!m) m = /^\[([^\[\]]+)\](?::(\d+))?$/.exec(v) || [v, v];
-    if (m[2] !== undefined && !(m[2].length < 6 && +m[2] > 0 && +m[2] < 65536)) return false;
+    if (!portOK(m[2])) return false;
     if (ip4) return m[1].split(".").every(function (p) { return /^(0|[1-9]\d{0,2})$/.test(p) && +p < 256; }) && m[1] !== "0.0.0.0";
     var ip = m[1].replace(/%[\w.-]+$/, "");
     if (!/^[0-9a-f:.]*:[0-9a-f:.]*$/i.test(ip)) return false;
@@ -199,7 +242,7 @@
       var per = job.total / job.rounds, full = job.asked >= job.round * per;
       // Leave room at the end: the missing-name question finishes last.
       pct = Math.round(95 * job.asked / job.total);
-      text = t(full ? "runNX" : "runAsk", { r: job.round, R: job.rounds });
+      text = t(job.progress === "finishing" ? "runWait" : full ? "runNX" : "runAsk", { r: job.round, R: job.rounds });
     }
     if ($("runtext").textContent !== text) $("runtext").textContent = text;
     $("fill").style.width = pct + "%";
@@ -209,7 +252,7 @@
   }
 
   // ---- the answers grid ----
-  var CELL = { answer: ["ok", "ok"], differs: ["warn", "differ"], nxdomain: ["mute", "none"], nodata: ["mute", "none"], timeout: ["bad", "clock"], servfail: ["bad", "bad"], refused: ["bad", "bad"], error: ["bad", "bad"] };
+  var CELL = { answer: ["ok", "ok"], differs: ["warn", "differ"], nxdomain: ["mute", "none"], nodata: ["mute", "none"], timeout: ["bad", "clock"], late: ["warn", "clock"], servfail: ["bad", "bad"], refused: ["bad", "bad"], error: ["bad", "bad"] };
   function disputed() {
     var d = {};
     ((job.report || {}).findings || []).forEach(function (f) {
@@ -237,7 +280,7 @@
           var cell = live ? el("div", "cell p-" + c[0]) : btn("cell p-" + c[0], null, function () { detail(n, s, r, st); });
           cell.append(icon(c[1]), main);
           if (r.state !== "timeout") cell.append(el("small", "", el("bdi", "", t("ms", { n: ms(r.latency_ms) }))));
-          if (!live) cell.setAttribute("aria-label", n + ", " + srvName(s) + ": " + t("cell_" + st) + " " + r.addresses.join(", "));
+          if (!live) cell.setAttribute("aria-label", pretty(n) + ", " + srvName(s) + ": " + t("cell_" + st) + ". " + cell.textContent);
           td.append(cell);
         }
         tr.append(td);
@@ -256,13 +299,15 @@
     var c = CELL[st] || CELL.error, dl = el("dl"), b = $("dlgbody");
     function row(k, v) { dl.append(el("dt", "", k), el("dd", "", v)); }
     if (r.addresses.length) { var dd = el("dd"); r.addresses.forEach(function (a) { dd.append(el("bdi", "", a)); }); dl.append(el("dt", "", t("dAddr")), dd); }
+    if (r.ipv6) { var d6 = el("dd"); r.ipv6.forEach(function (a) { d6.append(el("bdi", "", a)); }); dl.append(el("dt", "", t("dAddr6")), d6); }
+    if (r.reason) row(t("dReason"), el("bdi", "", r.reason));
     if (r.state !== "timeout") row(t("dTime"), el("bdi", "", t("ms", { n: ms(r.latency_ms) })));
     if (r.ttl !== undefined) row(t("dTTL"), t("secs", { n: r.ttl }));
     if (r.tries > 1) row(t("dTries"), String(r.tries));
     b.textContent = "";
     var h = el("h2", "", el("bdi", "", n)); h.id = "dlgh";
     var close = btn("", t("close"), function () { $("dlg").close(); });
-    b.append(h, el("p", "hint", srvName(s), " ", srvAddr(s)), el("p", "acts", el("span", "pill p-" + c[0], icon(c[1]), t("cell_" + st))), el("p", "", t("exp_" + st)), dl, close);
+    b.append(h, pretty(n) === n ? null : el("p", "hint", coded(n)), el("p", "hint", srvName(s), " ", srvAddr(s)), el("p", "acts", el("span", "pill p-" + c[0], icon(c[1]), t("cell_" + st))), el("p", "", t("exp_" + st)), dl, close);
     $("dlg").setAttribute("aria-labelledby", "dlgh");
     $("dlg").showModal();
   }
@@ -335,12 +380,13 @@
         bar.style.width = m ? Math.max(1.5, 100 * m / max) + "%" : "0"; bar.hidden = !m;
         var facts = el("ul", "facts"), nx = x.missing_name_check || "";
         function fact(ok, text) { facts.append(el("li", "f-" + ok, icon(ok === "ok" ? "ok" : ok === "bad" ? "bad" : "none"), text)); }
-        fact(got === x.observations ? "ok" : "bad", t("answered", { a: got, n: x.observations }));
+        if (v.late.indexOf(s.label) >= 0) fact("mute", t("answeredLate"));
+        else fact(got === x.observations ? "ok" : "bad", t("answered", { a: got, n: x.observations }));
         var miss = /^OK/.test(nx) ? ["ok", "missOK"] : !nx || /^not judged/.test(nx) ? ["mute", "missNone"] : ["bad", "missBad"];
         if (miss[0] === "bad" && v.notes.some(function (p) { return p.severity !== "OK" || !p.class ? p.servers.indexOf(s.label) >= 0 : false; })) miss = ["mute", "missNote"];
         fact(miss[0], t(miss[1]));
         cards.append(el("div", "srvcard", el("header", "", look(s), el("div", "", el("h3", "", srvName(s)), srvAddr(s))),
-          el("div", "lat", t("speed"), el("strong", "", m ? t("ms", { n: ms(m) }) : t("noTime"))), el("div", "meter", bar), facts));
+          el("div", "lat", t("speed"), el("strong", "", m ? t("ms", { n: ms(m) }) : t(v.late.indexOf(s.label) >= 0 ? "lateTime" : "noTime"))), el("div", "meter", bar), facts));
       });
       w.append(el("section", "block", el("h2", "", t("srvH")), cards, el("p", "hint more", t("fast"))));
       w.append(btn("", t("seeAll"), function () { open("all", true); }));

@@ -2,7 +2,7 @@
 # Fetch the pinned upstream artifacts used by the reference lab.
 #   CoreDNS 1.15.0 (Apache-2.0): official GitHub release, SHA-256 verified, into tools/bin.
 #   Unbound (BSD-3-Clause), tcpdump, tshark: OS package manager (apt), recorded by version.
-#   REA 7.1.0 (MIT): npm, pinned in tools/rea/package.json and package-lock.json.
+#   REA 7.2.0 (MIT): npm, pinned in tools/rea/package.json and package-lock.json.
 #   Comparison upstreams (run as separate programs, no code copied), into tools/upstream:
 #     blackbox_exporter 0.30.0 (Apache-2.0): GitHub release, SHA-256 verified.
 #     respdiff (GPL-3.0): git checkout pinned to commit 1ebb5cc0, Python venv with its requirements.
@@ -78,3 +78,17 @@ if ! command -v kresd >/dev/null || ! command -v named >/dev/null || [[ ! -x /li
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq knot-resolver bind9 systemd-resolved
 fi
 kresd --version; named -v; /lib/systemd/systemd-resolved --version | head -1
+
+# Hard tests (make hard) and VPN lab (make vpn-lab): dig, kdig and PowerDNS Recursor;
+# namespaces, firewall and WireGuard tools; WireGuard itself as a program, for
+# computers whose kernel has none.
+need=()
+for p in dig:bind9-dnsutils kdig:knot-dnsutils pdns_recursor:pdns-recursor ip:iproute2 nft:nftables ping:iputils-ping wg:wireguard-tools; do
+  command -v "${p%%:*}" >/dev/null || need+=("${p#*:}")
+done
+[[ ${#need[@]} -eq 0 ]] || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${need[@]}"
+dig -v 2>&1; kdig -V; pdns_recursor --version 2>&1 | head -1; wg --version
+WG="$ROOT/tools/bin/wireguard"
+[[ -x "$WG" ]] || GOBIN="$ROOT/tools/bin" go install golang.zx2c4.com/wireguard@v0.0.0-20261024220952-b3bc704ef0ee
+echo "wireguard (userspace): $WG"
+echo "Two more judges for make hard: tools/fetch_technitium.sh and tools/fetch_dnsviz.sh"

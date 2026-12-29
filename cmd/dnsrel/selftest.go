@@ -13,6 +13,7 @@ import (
 	"runtime/debug"
 	"time"
 
+	"dnsrel/internal/brand"
 	"dnsrel/internal/compare"
 	"dnsrel/internal/demo"
 	"dnsrel/internal/gui"
@@ -43,7 +44,7 @@ func cmdSelftest(ctx context.Context, args []string, w io.Writer) error {
 	exe, _ := os.Executable()
 	wd, _ := os.Getwd()
 	fmt.Fprintf(w, "dnsrel self-test, %s\n", time.Now().UTC().Format(time.RFC3339))
-	report("INFO", "system", "%s/%s, built with %s", runtime.GOOS, runtime.GOARCH, version)
+	report("INFO", "system", "%s/%s, %s %s, built with %s", runtime.GOOS, runtime.GOARCH, brand.Name, brand.Version, version)
 	report("INFO", "folder", "program %s, working folder %s", exe, wd)
 
 	// 1. The folder must be writable: the demo writes out\ and the live page history.jsonl.

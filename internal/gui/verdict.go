@@ -3,6 +3,7 @@ package gui
 import (
 	"fmt"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 
@@ -39,6 +40,9 @@ type Verdict struct {
 	Problems   []Problem `json:"problems"`
 	// Notes are remarks about things that are normal; they do not change Color.
 	Notes []Problem `json:"notes"`
+	// Late lists the servers that only seem silent: every question they left
+	// open was for a name that does not exist, and they are slow to say so.
+	Late []string `json:"late"`
 }
 
 // Entry explains one finding label in plain words.
@@ -56,11 +60,11 @@ func Glossary() map[compare.Class]Entry {
 		compare.ClassInconclusive:    {"One server did not give a usable answer, so the two could not be compared.", "Check that the server's address is right and reachable, then run the check again."},
 		compare.ClassStaleCache:      {"One server was probably still remembering an old address and then caught up.", "Usually nothing. If sites keep opening the wrong place, restart the router or flush this computer's DNS cache."},
 		compare.ClassTransient:       {"The servers disagreed for a moment and then agreed again.", "Nothing to do unless it keeps coming back."},
-		compare.ClassServingStale:    {"A server kept giving an old address after it should have fetched a new one.", "Restart that server (often your router) or switch to another DNS server."},
+		compare.ClassServingStale:    {"A server kept reusing a saved answer after it should have fetched a new one.", "Nothing while the answer is the same as the others'. If sites open the wrong place, restart that server (often your router) or switch to another DNS server."},
 		compare.ClassOptimisticCache: {"A server gave a remembered answer while fetching a fresh one. This is a normal speed-up.", "Nothing."},
 		compare.ClassDeclared:        {"The servers differ on purpose (for example, office and VPN show different addresses).", "Nothing."},
 		compare.ClassCDN:             {"Big sites give each DNS server the address of a copy of the site near it, so addresses differ. This is normal.", "Nothing."},
-		compare.ClassBlocked:         {"A server answers with a dead-end address on purpose, so the site cannot open. Ad blockers and filters work this way.", "Nothing, if you use an ad blocker or filter. If the site should open, allow it there."},
+		compare.ClassBlocked:         {"A server keeps you from a site on purpose: it gives a dead-end address, or says that the name is blocked. Ad blockers and filters work this way.", "Nothing, if you use an ad blocker or filter. If the site should open, allow it there."},
 		compare.ClassInternal:        {"A server inside your network or VPN gives this name an address that only works there. Companies set up their own names this way (split DNS).", "Nothing, if the name belongs to your work or home. Keep using that server while you are connected."},
 		compare.ClassOrderOnly:       {"Both servers gave the same addresses in a different order. This is harmless.", "Nothing."},
 		compare.ClassMatch:           {"Both servers gave the same answer.", "Nothing."},
@@ -71,6 +75,19 @@ func Glossary() map[compare.Class]Entry {
 		compare.ClassCNAMEOrderRisk:  {"A server sends its answer in an unusual order that some older programs cannot read.", "Use another DNS server, or update the router."},
 		compare.ClassEDNSDropped:     {"Something between you and a server drops modern DNS questions, so answers are slow until the old style is used.", "Update the router or firewall firmware and turn off any DNS filtering feature on it."},
 	}
+}
+
+// sameNow reports whether both servers gave the same addresses the last time.
+func sameNow(f compare.Finding) bool {
+	last := map[string]probe.Result{}
+	for _, o := range f.Evidence {
+		if usable(o) && !o.ObservedAt.Before(last[o.Vantage].ObservedAt) {
+			last[o.Vantage] = o
+		}
+	}
+	x, okA := last[f.VantageA]
+	y, okB := last[f.VantageB]
+	return okA && okB && slices.Equal(slices.Sorted(slices.Values(probe.Addresses(x.Answers))), slices.Sorted(slices.Values(probe.Addresses(y.Answers))))
 }
 
 type group struct {
@@ -88,13 +105,20 @@ type group struct {
 	// For MISSING_NAME_NO_ANSWER: tests without a reply, and with an error.
 	silent, replied int
 	delayMS         float64 // how long it takes when it does answer them
+	saved           bool    // SERVING_STALE, and the saved answer is the same as the other server's
 	vpn             bool    // server a looks like the DNS server of a VPN or company
+	lateMS          float64 // INCONCLUSIVE: it did answer, after this long
+	missing         bool    // and no server knows an address for the names
 	fake            bool    // the one server a gives an address that is not the site
 }
 
 // Summarize turns a report into the plain verdict. Servers supplies the
 // addresses, used to recognise two public resolvers.
 func Summarize(rep compare.Report, servers []Server) Verdict {
+	return summarize(rep, servers, extras{})
+}
+
+func summarize(rep compare.Report, servers []Server, e extras) Verdict {
 	addr, names, kind := map[string]string{}, map[string]string{}, map[string]string{}
 	for _, s := range servers {
 		addr[s.Label], names[s.Label], kind[s.Label] = s.Addr, labelAR(s), s.Kind
@@ -107,27 +131,24 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	}
 	// A server that answered nothing at all gets one problem; its
 	// per-name "no answer" findings would only repeat it.
-	silent := map[string]bool{}
+	silent, notInTime := map[string]bool{}, map[string]bool{}
 	var problems []Problem
 	for _, v := range rep.Vantages {
 		if v.Count > 0 && max(v.NoReply, v.Timeouts) >= v.Count {
-			silent[v.Name] = true
+			notInTime[v.Name], silent[v.Name] = true, v.AnsweredLater == 0
 		}
 	}
 	inside, outside := insideNames(rep), outsideServers(servers)
-	late := onlySlowWithMissing(rep, silent, inside, outside)
+	late := onlySlowWithMissing(rep, notInTime, inside, outside)
 	for v := range late {
 		delete(silent, v)
 	}
 	own, gaveErrors := ownNamesOnly(rep, servers), map[string]bool{}
-	vpnLike, slow := map[string]bool{}, map[string]bool{}
+	vpnLike, slow := map[string]bool{}, slowServers(rep)
 	for _, s := range servers {
 		vpnLike[s.Label] = insideServer(s)
 	}
-	for _, v := range rep.Vantages {
-		slow[v.Name] = v.MedianMS >= slowMS
-	}
-	w := wideProblems(rep, addr, silent, inside, ar)
+	w := wideProblems(rep, addr, silent, inside, slow, e, ar)
 	ownDNSWorks := false
 	for _, s := range servers {
 		ownDNSWorks = ownDNSWorks || s.Kind == "system" && !silent[s.Label]
@@ -135,7 +156,7 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	for _, v := range rep.Vantages {
 		switch {
 		case !silent[v.Name] || w.quiet:
-		case probe.IsDoH(addr[v.Name]):
+		case probe.IsEncrypted(addr[v.Name]):
 			problems = append(problems, Problem{
 				Text:     "The encrypted server " + v.Name + " could not be reached",
 				Advice:   "This network may block encrypted DNS, as some offices do. The other results stand, but the check cannot tell whether answers are changed on the way.",
@@ -162,6 +183,10 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 				p.AdviceAR = "الـ DNS بتاع الكمبيوتر نفسه شغال، فممكن ما يكونش فيه حاجة محتاجة تتصلّح. شبكات الشغل والـ VPN كتير بتمنع سيرفرات الـ DNS التانية طول ما إنت متصل. لو مفيش VPN، راجع عنوان السيرفر، ولو ده الراوتر اقفله وافتحه."
 				p.Severity = compare.SevLow
 			}
+			if ip, err := netip.ParseAddr(hostOf(addr[v.Name])); err == nil && ip.Is6() && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() {
+				p.Advice = "This is an IPv6 address. It works only if your internet connection has IPv6, and many do not. Add the server's IPv4 address instead."
+				p.AdviceAR = "ده عنوان IPv6، وبيشتغل بس لو النت عندك فيه IPv6، وناس كتير معندهاش. ضيف عنوان IPv4 بتاع السيرفر بداله."
+			}
 			problems = append(problems, p)
 		}
 	}
@@ -174,6 +199,22 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		for _, o := range f.Evidence {
 			if usable(o) {
 				answered[f.QName+" "+f.QType] = true
+			}
+		}
+	}
+	found := foundNames(rep)
+	invented := inventedNames(rep)
+	badMissing := map[string]bool{} // servers whose trouble with missing names is told by itself
+	for _, f := range rep.Findings {
+		if f.Class == compare.ClassMissingNoAnswer {
+			badMissing[f.VantageA] = true
+		}
+	}
+	slowReal := map[string]bool{} // servers that are slow with real names too
+	for _, f := range rep.Findings {
+		for _, o := range f.Evidence {
+			if o.LateOutcome == probe.OutcomeAnswer && o.Mode != probe.ModeNXProbe {
+				slowReal[o.Vantage] = true
 			}
 		}
 	}
@@ -192,19 +233,28 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		if f.Unconfirmed || unconfirmed[f.QName] && (f.Class == compare.ClassTransient || f.Class == compare.ClassStaleCache) {
 			continue // one problem per name, from wideProblems
 		}
+		if f.Class == compare.ClassMissingNoAnswer && slowReal[f.VantageA] && compare.MissingNameDelay(f) > 0 {
+			continue // "real websites are not affected" would be wrong
+		}
+		if invented[f.QName] && f.Class != compare.ClassInconclusive {
+			continue
+		}
 		if f.Class == compare.ClassInconclusive && (silent[f.VantageA] || silent[f.VantageB]) {
 			continue
 		}
 		a, b := f.VantageA, f.VantageB
-		failure, others, fake := "", 0, false
+		failure, others, fake, saved := "", 0, false, false
 		if f.Class == compare.ClassInconclusive {
 			a, failure = failedServer(f)
 			b = ""
 			if failure != "both" && inside[f.QName] && outside[a] {
 				continue // it need not know a name of the network; how it says so is judged apart
 			}
-			if failure == "silent" && late[a] {
-				continue // the note about missing names says why
+			if failure == "silent" && late[a] || failure != "both" && badMissing[a] && !found[f.QName] {
+				continue // the message about missing names says why
+			}
+			if f.LateMS > 0 && w.skip[f.QName] && !found[f.QName] {
+				continue // told as a name that no server found
 			}
 			if failure == "error" && own[a] {
 				gaveErrors[a] = true
@@ -223,6 +273,7 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			if len(f.Causes) > 1 {
 				b = f.Causes[1].Vantage
 			}
+			saved = sameNow(f)
 		} else if f.Inside != "" {
 			if sameFromInside(rep, f, addr) {
 				continue
@@ -233,13 +284,15 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 		} else if o, ok := odd[oddKey(f)]; ok {
 			a, b, others = o.server, "", o.others
 		}
-		key := fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%d\x00%t\x00%d", f.Class, a, b, failure, others, fake, f.Severity)
+		isLate, missing := f.LateMS > 0, f.LateMS > 0 && !found[f.QName]
+		key := fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%d\x00%t\x00%t\x00%d\x00%t\x00%t", f.Class, a, b, failure, others, fake, saved, f.Severity, isLate, missing)
 		g := idx[key]
 		if g == nil {
-			g = &group{class: f.Class, a: a, b: b, failure: failure, others: others, fake: fake, sev: f.Severity, allPub: true, nameSet: map[string]bool{}}
+			g = &group{class: f.Class, a: a, b: b, failure: failure, others: others, fake: fake, saved: saved, missing: missing, sev: f.Severity, allPub: true, nameSet: map[string]bool{}}
 			idx[key] = g
 			groups = append(groups, g)
 		}
+		g.lateMS = max(g.lateMS, f.LateMS)
 		if f.Class == compare.ClassMissingNoAnswer {
 			s, r := compare.MissingNameFailures(f)
 			g.silent, g.replied = g.silent+s, g.replied+r
@@ -257,9 +310,12 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 			}
 		}
 	}
-	notes := insideNote(rep, servers, inside, ar)
+	notes := append(insideNote(rep, servers, inside, ar), e.notes...)
+	problems = append(problems, e.problems...)
 	for _, g := range groups {
-		normal := false
+		// Saved: the address is right; only its copy is past its time. Missing:
+		// only a mistyped name waits.
+		normal := g.saved || g.missing && g.a != ""
 		if g.class == compare.ClassMissingNoAnswer {
 			if silent[g.a] {
 				continue // reported above as not answering
@@ -306,7 +362,12 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	}
 	sort.SliceStable(problems, func(i, j int) bool { return problems[i].Severity > problems[j].Severity })
 
-	v := Verdict{Problems: problems, Color: "green", Headline: "Your DNS is fine", HeadlineAR: headlineAR(problems), Notes: notes}
+	v := Verdict{Problems: problems, Color: "green", Headline: "Your DNS is fine", HeadlineAR: headlineAR(problems), Notes: notes, Late: []string{}}
+	for _, s := range servers {
+		if late[s.Label] {
+			v.Late = append(v.Late, s.Label)
+		}
+	}
 	if v.Problems == nil {
 		v.Problems = []Problem{}
 	}
@@ -325,18 +386,60 @@ func Summarize(rep compare.Report, servers []Server) Verdict {
 	return v
 }
 
-// onlySlowWithMissing returns the servers in silent that did say "not found"
-// after a longer wait and were asked nothing they should have known: no other
-// server found an address either, or only one inside a network of its own.
-func onlySlowWithMissing(rep compare.Report, silent, inside, outside map[string]bool) map[string]bool {
+// foundNames returns the names (QNAME) for which any server gave an address,
+// also when it came after a longer wait.
+func foundNames(rep compare.Report) map[string]bool {
 	found := map[string]bool{}
 	for _, f := range rep.Findings {
 		for _, o := range f.Evidence {
-			if o.Mode != probe.ModeNXProbe && o.Outcome == probe.OutcomeAnswer {
+			if o.Mode != probe.ModeNXProbe && (o.Outcome == probe.OutcomeAnswer || o.LateOutcome == probe.OutcomeAnswer) {
 				found[f.QName] = true
 			}
 		}
 	}
+	return found
+}
+
+// inventedNames returns the names (QNAME) that only have an address because a
+// server gives its address for missing names to them too. That is told once,
+// about the server.
+func inventedNames(rep compare.Report) map[string]bool {
+	page := map[string]bool{} // server and the address it gives to made-up names
+	for _, f := range rep.Findings {
+		for _, o := range f.Evidence {
+			if f.Class == compare.ClassNXRewriting && o.Mode == probe.ModeNXProbe {
+				for _, ad := range probe.Addresses(o.Answers) {
+					page[o.Vantage+" "+ad] = true
+				}
+			}
+		}
+	}
+	invented, real := map[string]bool{}, map[string]bool{}
+	for _, f := range rep.Findings {
+		for _, o := range f.Evidence {
+			if o.Mode == probe.ModeNXProbe {
+				continue
+			}
+			for _, ad := range probe.Addresses(o.Answers) {
+				if page[o.Vantage+" "+ad] {
+					invented[f.QName] = true
+				} else {
+					real[f.QName] = true
+				}
+			}
+		}
+	}
+	for n := range real {
+		delete(invented, n)
+	}
+	return invented
+}
+
+// onlySlowWithMissing returns the servers in silent that did say "not found"
+// after a longer wait and were asked nothing they should have known: no other
+// server found an address either, or only one inside a network of its own.
+func onlySlowWithMissing(rep compare.Report, silent, inside, outside map[string]bool) map[string]bool {
+	found := foundNames(rep)
 	out := map[string]bool{}
 	for _, f := range rep.Findings {
 		if f.Class != compare.ClassMissingNoAnswer || !silent[f.VantageA] || compare.MissingNameDelay(f) == 0 {
@@ -412,7 +515,7 @@ func oddOnesOut(rep compare.Report, addr map[string]string) map[string]oddOne {
 			continue
 		}
 		for _, s := range []string{fs[0].VantageA, fs[0].VantageB} {
-			inAll := !probe.IsDoH(addr[s])
+			inAll := !probe.IsEncrypted(addr[s])
 			for _, f := range fs {
 				inAll = inAll && (f.VantageA == s || f.VantageB == s)
 			}
@@ -482,7 +585,7 @@ func publicAddr(s string) bool {
 }
 
 func publicServer(addr string) bool {
-	if probe.IsDoH(addr) {
+	if probe.IsEncrypted(addr) {
 		return true
 	}
 	if ap, err := netip.ParseAddrPort(addr); err == nil {
@@ -535,6 +638,14 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		text = a + " did not answer " + n
 		advice = "This server may block the name, or could not reach the website's own DNS. Run the check again. If it stays, use another DNS server."
 		switch g.failure {
+		case "silent":
+			if g.lateMS > 0 {
+				text = fmt.Sprintf("%s is slow to answer %s (about %.1f seconds)", a, n, g.lateMS/1000)
+				advice = "It does answer, but programs may give up before that. Run the check again. If it stays slow, use another DNS server."
+			} else if g.sev == compare.SevLow { // it did answer when asked again
+				text = a + " did not always answer " + n
+				advice = "Some questions got lost, as happens on weak Wi-Fi or a busy line. The answers that came are right. Move closer to the router and run the check again."
+			}
 		case "error":
 			text = a + " replied with an error for " + n
 			if g.vpn {
@@ -572,6 +683,10 @@ func describe(g *group, addr map[string]string) (text, advice string) {
 		text = fmt.Sprintf("%s sends its answer for %s in an order some programs cannot read", a, n)
 	case compare.ClassServingStale:
 		text = fmt.Sprintf("%s keeps giving an old address for %s", a, n)
+		if g.saved {
+			return fmt.Sprintf("%s reuses a saved answer for %s", a, n),
+				"It is the same answer the other servers give, so nothing is wrong now. If the site moves one day, this server may keep the old place for a while. Restart it only if sites stop opening."
+		}
 	case compare.ClassStaleCache:
 		text = fmt.Sprintf("%s and %s briefly disagreed about %s because one remembered an old address", a, b, n)
 	case compare.ClassTransient:

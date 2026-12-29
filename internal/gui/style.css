@@ -69,7 +69,7 @@ main{padding-block:2rem 3rem}
 .progress{height:.8rem;background:var(--tint);border-radius:99px;overflow:hidden;margin:1.25rem 0}
 #fill{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .4s}
 #live{margin-bottom:1.25rem}
-footer{color:var(--soft);font-size:.9rem;padding-block:0 2rem}
+footer{color:var(--soft);font-size:.9rem;padding-block:0 2rem}.ver{font-size:.8rem;margin-top:.4rem;font-variant-numeric:tabular-nums}
 .verdict{display:flex;gap:1.25rem;align-items:center;border-radius:20px;padding:1.5rem;border:2px solid}
 .green{background:var(--ok-b);border-color:var(--ok-l)}.yellow{background:var(--warn-b);border-color:var(--warn-l)}.red{background:var(--bad-b);border-color:var(--bad-l)}
 .green .sign,.green .tag{color:var(--ok-i)}.yellow .sign,.yellow .tag{color:var(--warn-i)}.red .sign,.red .tag{color:var(--bad-i)}
@@ -100,7 +100,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:.55rem 
 .grid th[scope=row]{font-weight:600;unicode-bidi:isolate}.grid thead th{font-size:.92rem;vertical-align:bottom}.grid thead .addr{display:block;font-size:.85rem;text-align:start}html[dir=rtl] .grid thead .addr{text-align:right}
 .grid td{padding:.3rem .35rem}
 .cell{width:100%;min-width:9.5rem;min-height:2.6rem;display:flex;align-items:center;gap:.5rem;border-radius:9px;padding:.35rem .65rem;font-weight:500;font-size:.92rem;border:1.5px solid transparent;text-align:start}
-.cell bdi{font-variant-numeric:tabular-nums;white-space:nowrap}.cell small{margin-inline-start:auto;opacity:.85;white-space:nowrap}
+.cell bdi{font-variant-numeric:tabular-nums;white-space:nowrap}.cell small{margin-inline-start:auto;white-space:nowrap}
 .cell.p-ok:hover{border-color:var(--ok-i)}.cell.p-warn:hover{border-color:var(--warn-i)}.cell.p-bad:hover{border-color:var(--bad-i)}.cell.p-mute:hover{border-color:var(--mute-i)}
 .cell.wait{background:var(--mute-b);color:var(--mute-i);animation:pulse 1.3s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}

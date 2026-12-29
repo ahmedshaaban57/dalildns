@@ -2,6 +2,7 @@ package probe
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
@@ -54,6 +55,9 @@ type Prober struct {
 	OnResult func(Result)
 	// HTTP is used for DNS over HTTPS resolvers; nil means a shared client.
 	HTTP *http.Client
+	// TLS is used for DNS over TLS resolvers; nil means the computer's own list
+	// of trusted authorities.
+	TLS *tls.Config
 	// NoPlainRetry turns off the extra plain-DNS query after a timeout.
 	NoPlainRetry bool
 	// SkipNX leaves this prober out of the missing-name check.
@@ -109,18 +113,21 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 		res.Mode = ModeSnoop
 	}
 
-	doh := IsDoH(p.Resolver)
+	encrypted := IsEncrypted(p.Resolver)
 	c := &dns.Client{Net: "udp", Timeout: timeout}
 	ask := func(m *dns.Msg) (*dns.Msg, error) {
-		if doh {
+		if IsDoH(p.Resolver) {
 			return exchangeHTTPS(ctx, p.HTTP, timeout, m, p.Resolver)
+		}
+		if encrypted {
+			return exchangeTLS(ctx, p.TLS, timeout, m, p.Resolver)
 		}
 		return exchange(ctx, c, m, p.Resolver)
 	}
-	if doh && p.Source != "" {
+	if encrypted && p.Source != "" {
 		res.ObservedAt = clock.Now()
 		res.Outcome = OutcomeError
-		res.Error = "a source address cannot be used with DNS over HTTPS"
+		res.Error = "a source address cannot be used with encrypted DNS"
 		return res
 	}
 	if p.Source != "" {
@@ -135,8 +142,10 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 	}
 	res.ObservedAt = clock.Now()
 	res.Transport = "udp"
-	if doh {
+	if IsDoH(p.Resolver) {
 		res.Transport = "https"
+	} else if encrypted {
+		res.Transport = "tls"
 	}
 	res.TimeoutMS = int(timeout / time.Millisecond)
 	tries := p.Tries
@@ -155,7 +164,7 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 			break
 		}
 	}
-	if err != nil && isTimeout(err) && ctx.Err() == nil && p.UDPSize >= 0 && !doh && !p.NoPlainRetry {
+	if err != nil && isTimeout(err) && ctx.Err() == nil && p.UDPSize >= 0 && !encrypted && !p.NoPlainRetry {
 		// Every EDNS try timed out. Some old routers and firewalls drop
 		// queries that carry an OPT record: ask once more in plain DNS.
 		plain := m.Copy()
@@ -166,7 +175,7 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 			res.EDNSFallback = true
 		}
 	}
-	if err == nil && in != nil && in.Truncated && !doh {
+	if err == nil && in != nil && in.Truncated && !encrypted {
 		// Retry over TCP so large answers are not silently cut short.
 		res.UDPTruncated = true
 		n := len(in.Answer)
@@ -183,6 +192,24 @@ func (p Prober) query(ctx context.Context, qname, qtype string) Result {
 		}
 	}
 	res.LatencyMS = float64(time.Since(start).Microseconds()) / 1000.0
+	if res.EDNSFallback && err == nil && ctx.Err() == nil {
+		// Lost packets look the same as dropped EDNS. Ask the EDNS question
+		// again: any reply proves that nothing drops such questions.
+		again := new(dns.Msg)
+		again.SetQuestion(res.QName, t)
+		again.RecursionDesired = !p.NoRecurse
+		size := uint16(1232)
+		if p.UDPSize > 0 {
+			size = uint16(p.UDPSize)
+		}
+		again.SetEdns0(size, false)
+		cu := &dns.Client{Net: "udp", Timeout: timeout}
+		if p.Source != "" {
+			cu.Dialer = &net.Dialer{Timeout: timeout, LocalAddr: &net.UDPAddr{IP: net.ParseIP(p.Source)}}
+		}
+		in2, err2 := exchange(ctx, cu, again, p.Resolver)
+		res.EDNSAnswered = err2 == nil && in2 != nil
+	}
 	if err != nil {
 		if isTimeout(err) {
 			res.Outcome = OutcomeTimeout
@@ -224,6 +251,7 @@ func FromMsg(base Result, in *dns.Msg) Result {
 	base.RCode = dns.RcodeToString[in.Rcode]
 	ra := in.RecursionAvailable
 	base.RA = &ra
+	base.EDE = edeFrom(in)
 	for _, f := range []struct {
 		on   bool
 		name string

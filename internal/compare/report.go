@@ -245,7 +245,7 @@ func ReadingGuide(r Report) []string {
 		out = append(out, "DNSSEC_FAILURE_LIKELY (HIGH) = one DNS server refused to answer (SERVFAIL) but answered when asked to skip the DNSSEC signature check. Either the domain's DNSSEC is broken, or something on the path tampers with answers.")
 	}
 	if n := classCount(r, ClassBlocked); n > 0 {
-		out = append(out, "BLOCKED_NAME = one DNS server answers with a dead-end address such as 0.0.0.0. Ad blockers and filters do that on purpose.")
+		out = append(out, "BLOCKED_NAME = one DNS server answers with a dead-end address such as 0.0.0.0, or says in its reply that it blocks the name. Ad blockers and filters do that on purpose.")
 	}
 	if n := classCount(r, ClassInternal); n > 0 {
 		out = append(out, "INTERNAL_NAME = a DNS server inside the network or VPN gives a name an address that only works there (split DNS). Normal for company names. MEDIUM when the name also has a public address and nothing proves the inside one.")

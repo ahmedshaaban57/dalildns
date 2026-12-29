@@ -48,7 +48,9 @@ func TestEDNSDroppedIsAPerVantageFindingAndPairwiseStaysClean(t *testing.T) {
 
 func TestEDNSDroppedOncePerVantageAcrossNames(t *testing.T) {
 	a, b := fellBack("router", "a.corp.example.", 0), fellBack("router", "b.corp.example.", 1)
-	rep := Run([]probe.Result{a, b, obs("router", 2, A, "10.0.0.1/60"), obs("office", 0, A, "10.0.0.1/60")}, nil)
+	dead := obs("router", 2, A, "10.0.0.1/60")
+	dead.Outcome, dead.Answers = probe.OutcomeTimeout, nil
+	rep := Run([]probe.Result{a, b, dead, obs("office", 0, A, "10.0.0.1/60")}, nil)
 	if rep.Counts[ClassEDNSDropped] != 1 {
 		t.Fatalf("%v", rep.Counts)
 	}
@@ -81,5 +83,41 @@ func TestEDNSDroppedRendering(t *testing.T) {
 	}
 	if g := strings.Join(ReadingGuide(rep), " "); !strings.Contains(g, "EDNS_DROPPED (LOW)") {
 		t.Error("guide")
+	}
+}
+
+// One EDNS reply from a server proves that nothing drops such questions on the
+// way to it, whether it came when asked again or for another name.
+func TestLostPacketsAreNoEDNSFinding(t *testing.T) {
+	again := fellBack("router", "a.corp.example.", 0)
+	again.EDNSAnswered = true
+	other := obs("router", 2, A, "10.0.0.1/60")
+	other.RCode = "NOERROR"
+	encrypted := other
+	encrypted.Resolver = "tls://192.0.2.1"
+	silent := other
+	silent.RCode, silent.Outcome = "", probe.OutcomeTimeout
+	office := obs("office", 0, A, "10.0.0.1/60")
+	office.RCode = "NOERROR"
+	lost := fellBack("router", "b.corp.example.", 1)
+	second := fellBack("vpn", "b.corp.example.", 1) // its path does drop them
+	for name, c := range map[string]struct {
+		obs  []probe.Result
+		want int
+	}{
+		"asked again":            {[]probe.Result{again, office}, 0},
+		"one of two asked again": {[]probe.Result{again, lost, office}, 0},
+		"another name answered":  {[]probe.Result{lost, other, office}, 0},
+		"only another server":    {[]probe.Result{lost, office}, 1},
+		"a silence is no reply":  {[]probe.Result{lost, silent, office}, 1},
+		"two servers, one lossy": {[]probe.Result{again, second, office}, 1},
+		"encrypted says nothing": {[]probe.Result{lost, encrypted, office}, 1},
+	} {
+		if rep := Run(c.obs, nil); rep.Counts[ClassEDNSDropped] != c.want {
+			t.Errorf("%s: %v", name, rep.Counts)
+		}
+	}
+	if s := evidenceOutcome(again); !strings.Contains(s, "packets were lost)") {
+		t.Error(s)
 	}
 }

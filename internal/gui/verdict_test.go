@@ -178,3 +178,31 @@ func TestOldAnswerNamesTheRightServer(t *testing.T) {
 		t.Errorf("servers %v", v.Problems[0].Servers)
 	}
 }
+
+// A server that reuses a saved answer is no problem while that answer is right.
+func TestSavedAnswerThatIsRightIsANote(t *testing.T) {
+	R, C := two[0].Label, two[1].Label
+	res := func(v string, sec int64, addrs ...string) probe.Result {
+		r := probe.Result{Vantage: v, QName: "a.com.", QType: "A", Outcome: probe.OutcomeAnswer, ObservedAt: time.Unix(sec, 0)}
+		for _, a := range addrs {
+			r.Answers = append(r.Answers, probe.Record{Name: "a.com.", Type: "A", Data: a})
+		}
+		return r
+	}
+	for name, c := range map[string]struct {
+		last  string
+		color string
+		notes int
+	}{"same": {"1.1.1.1", "green", 1}, "moved": {"3.3.3.3", "yellow", 0}} {
+		f := fnd(compare.ClassServingStale, compare.SevLow, "a.com.", C, R)
+		f.Causes = []compare.Cause{{Vantage: R}}
+		f.Evidence = []probe.Result{res(R, 1, "1.1.1.1", "2.2.2.2"), res(C, 1, "2.2.2.2", "1.1.1.1"), res(R, 9, "1.1.1.1", "2.2.2.2"), res(C, 9, "2.2.2.2", c.last)}
+		v := Summarize(compare.Report{Vantages: []compare.VantageInfo{{Name: R, Count: 4}, {Name: C, Count: 4}}, Findings: []compare.Finding{f}}, two)
+		if v.Color != c.color || len(v.Notes) != c.notes {
+			t.Errorf("%s: %+v", name, v)
+		}
+		if c.notes == 1 && (!strings.Contains(v.Notes[0].Text, "reuses a saved answer") || !strings.Contains(v.Notes[0].TextAR, "محفوظ")) {
+			t.Errorf("%s: %+v", name, v.Notes[0])
+		}
+	}
+}

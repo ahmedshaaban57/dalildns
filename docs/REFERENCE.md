@@ -18,13 +18,13 @@ these classes:
 - **SERVING_STALE**: the locations agree, but a resolver is serving answers past expiry: either it cannot reach its upstream, or it uses optimistic caching. The report says how to tell which. Not reported for Cloudflare, Google, Quad9 and OpenDNS: each has many caches behind one address, so their TTLs prove nothing.
 - **OPTIMISTIC_CACHE** (INFO): a resolver answered with an expired copy and a fresh answer followed a moment later, so its upstream is fine (AdGuard Home `cache_optimistic`, Pi-hole's default cache optimizer).
 - **OUTCOME_DIFFERENCE**: for example NODATA (NOERROR with an empty answer) at one location and NXDOMAIN at the other.
-- **INCONCLUSIVE**: no usable answer on one or both sides (a timeout, or SERVFAIL on both). A timeout is never treated as a negative answer, and the finding says how long dnsrel waited ("no reply after 2 tries of 2s each over UDP"). `-tries N` (default 2; 1 = a single attempt) sets the UDP attempts per query on `probe`, `check`, `serve` and `agent`; an answer that needed try 2 is recorded as "answered on try 2", a packet-loss hint, and is still an answer.
+- **INCONCLUSIVE**: no usable answer on one or both sides (a timeout, or SERVFAIL on both). `check` and the page ask a name without a reply once more with three times the wait, up to 8 names for each server and round; a late reply that agrees with the other side makes the finding LOW and says that the server is slow (`late_ms`). A timeout is never treated as a negative answer, and the finding says how long dnsrel waited ("no reply after 2 tries of 2s each over UDP"). `-tries N` (default 2; 1 = a single attempt) sets the UDP attempts per query on `probe`, `check`, `serve` and `agent`; an answer that needed try 2 is recorded as "answered on try 2", a packet-loss hint, and is still an answer.
 - **DNSSEC_FAILURE_LIKELY** (HIGH): one location got SERVFAIL, the other an answer, and re-asking with the CD (checking disabled) bit made the SERVFAIL go away: that server refuses data whose DNSSEC signatures do not check out. Either the domain's DNSSEC is broken, or something on the path tampers with answers. SERVFAIL without that signature is an OUTCOME_DIFFERENCE that says SERVFAIL means "the server tried and failed", never "name does not exist" and never a timeout. `-cd-retry=false` turns the extra query off.
-- **INTERMITTENT_DIFFERENCE**: re-asking right after a disagreement reproduced it only some of the time (for example a resolver pool with one bad member). A difference reproduced 0 times becomes RESOLVED_TRANSIENT_DIFFERENCE. `check` and `serve` re-ask 3 times by default (`-recheck N`, `0` turns it off).
+- **INTERMITTENT_DIFFERENCE**: re-asking right after a disagreement reproduced it only some of the time (for example a resolver pool with one bad member). A difference reproduced 0 times becomes RESOLVED_TRANSIENT_DIFFERENCE. A missing reply is not a difference: when every reply that came agrees, the result is MATCH, or INCONCLUSIVE at LOW when some re-asks were lost too. When the question itself was lost and most re-asks differ, the re-asks are compared instead. `check` and `serve` re-ask 3 times by default (`-recheck N`, `0` turns it off).
 - **CNAME_ORDER_RISK**: same data, but a resolver puts a CNAME after the records it points to, so glibc `getaddrinfo` gets no address (the 1.1.1.1 failure of 8 Jan 2026).
 - **NXDOMAIN_REWRITING** (HIGH): one resolver returned an address for a random name that cannot exist (an ISP or router "DNS assist" / error redirect). Found by the missing-name check: `check`, `serve` and `agent` ask every resolver for `dnsrel-nx-<random>.<zone>` once per round (`-nx-probe=false` turns it off; `-nx-zone` picks the zone, default `com`, where ISP rewriting happens, so the resolver may look that name up on the real internet; labs pass their own zone; `probe` has `-nx-probe`, off by default). It is about one location, so the finding names a single vantage.
 - **MISSING_NAME_NO_ANSWER** (MEDIUM): a resolver answers real names but mostly gives no usable reply for names that do not exist, so apps wait for the full timeout (no reply, or one that takes seconds) or see a DNS failure instead of "not found" (an error reply such as SERVFAIL). The finding says which: after a timeout one more made-up name is asked with three times the wait, so a slow server is told from a silent one (`late_ms`). Each vantage's line in the report shows `missing-name check: OK` when it answers NXDOMAIN correctly.
-- **EDNS_DROPPED** (LOW): a location only got answers when dnsrel left out EDNS (a modern DNS extension): after every UDP try with EDNS timed out, one plain-DNS query was answered. An old router or firewall on the path drops EDNS queries; modern apps may time out. The plain answer is compared like any other answer; the finding is about the one vantage and its cost is one extra query only when a query would otherwise have timed out (so a dead server now takes one extra timeout).
+- **EDNS_DROPPED** (LOW): a location only got answers when dnsrel left out EDNS (a modern DNS extension): after every UDP try with EDNS timed out, one plain-DNS query was answered. An old router or firewall on the path drops EDNS queries; modern apps may time out. The EDNS question is then asked once more: a reply (`edns_answered`), or an EDNS reply to any other question from that location, means that packets were lost, and nothing is reported. The plain answer is compared like any other answer; the finding is about the one vantage and its cost is one or two extra queries only when a query would otherwise have timed out.
 - **SPLIT_HORIZON_POLICY_VIOLATION** and **MATCH** cover the remaining cases.
 
 With many vantages one bad resolver shows up in many pairwise findings. Each
@@ -47,7 +47,7 @@ This starts two simulated caching resolvers ("office" and "vpn") on
 and prints the report. It also writes `out/observations.jsonl`, `out/report.txt`
 and `out/report.json`. A sample is in [sample/demo-report.txt](sample/demo-report.txt).
 
-Requirements: Go 1.24 or newer. Modules come from proxy.golang.org on first build.
+Requirements: Go 1.26 or newer. Modules come from proxy.golang.org on first build.
 
 **On Windows, without Go:** `scripts/build-windows.sh` makes
 `dist/dnsrel-windows.zip` with `dnsrel.exe`, `START_DNSREL.bat` (opens the
@@ -73,9 +73,11 @@ dnsrel agent   -vantage vpn -resolver system -names names.txt -push https://coll
 dnsrel simulate -fixture fixtures/demo.yaml   # keep the simulators running, for dig
 ```
 
-A resolver can also be an encrypted one, written as a DNS over HTTPS address:
-`-vantage enc=https://1.1.1.1/dns-query`. It cannot be combined with `@SOURCE`,
-and the HTTPS proxy of the environment is used when there is one.
+A resolver can also be an encrypted one: DNS over HTTPS, written as
+`-vantage enc=https://1.1.1.1/dns-query`, or DNS over TLS, written as
+`-vantage enc=tls://9.9.9.9` (port 853, or `tls://9.9.9.9:8853`). The certificate must
+be valid for that address or name. Neither can be combined with `@SOURCE`; there is no
+fallback to plain DNS. DNS over HTTPS uses the HTTPS proxy of the environment when there is one.
 
 Per-vantage probe settings go in the policy file:
 
@@ -161,7 +163,7 @@ Example Prometheus alert:
 ## Reference lab (real upstream resolvers) and REA
 
 ```sh
-scripts/fetch-upstream.sh   # CoreDNS 1.15.0 (sha256-verified), unbound/tcpdump/tshark (apt), REA 7.1.0 (npm ci)
+scripts/fetch-upstream.sh   # CoreDNS 1.15.0 (sha256-verified), unbound/tcpdump/tshark (apt), REA 7.2.0 (npm ci)
 make lab                    # ~80 s: CoreDNS split-horizon authority + CoreDNS and Unbound caches, captured
 make rea-verify             # REA: tools/list + search_guidance (read-only)
 make rea-analyze            # REA analyses the committed capture and binaries -> docs/evidence/rea/findings.json

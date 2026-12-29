@@ -22,6 +22,7 @@ Only the newest version gets fixes.
   website), and looks only at the certificate. It requests no page and sends nothing else. If every address
   shows a certificate for another name, it asks them once more and compares them
   with the certificate of 1.1.1.1.
+- It reads the hosts file of the computer, reports only lines about the websites you check, and never changes it.
 - It changes no settings and needs no administrator rights.
 - `dnsrel serve` and `dnsrel agent` are for networks: read the sections on
   tokens and TLS in [docs/REFERENCE.md](docs/REFERENCE.md) before opening them

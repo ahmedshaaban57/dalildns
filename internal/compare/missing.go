@@ -77,6 +77,11 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 			f.Causes = []Cause{{Vantage: v, Issue: "rewrites names that do not exist"}}
 			fs = append(fs, f)
 		case len(failed) > 0 && 2*len(failed) > judged && (answeredNormal > 0 || slowestLate(failed) > 0):
+			if slowestLate(failed) == 0 { // an ordinary missing name may prove what the tests could not
+				if late := saidNotFoundLate(normal[v]); slowestLate(append(late, failed...)) > 0 {
+					rs, failed, judged = append(rs, late...), append(failed, late...), judged+len(late)
+				}
+			}
 			f := missingFinding(v, name, ClassMissingNoAnswer, rs)
 			silent, replied := splitFailures(failed)
 			how, impact, meaning, issue := missingWords(silent, replied)
@@ -101,12 +106,12 @@ func missingNames(nx []probe.Result, normal map[string][]probe.Result) (fs []Fin
 			status[v] = fmt.Sprintf("%s for missing names (%d of %d tests failed)", label, len(failed), judged)
 			f.Summary = fmt.Sprintf("%s answers real names but %s (%s; %d of %d tests failed: %s). %s", v, how, why, len(failed), judged, failureBreakdown(failed), impact)
 			if ms > 0 {
-				status[v] = fmt.Sprintf("%s for missing names (%d of %d tests needed a longer wait)", label, len(failed), judged)
-				f.Summary = fmt.Sprintf("%s answers real names but %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, len(failed), judged, impact)
+				status[v] = fmt.Sprintf("%s for missing names (%d of %d tests needed a longer wait)", label, lateCount(failed), judged)
+				f.Summary = fmt.Sprintf("%s answers real names but %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, lateCount(failed), judged, impact)
 			}
 			reach := fmt.Sprintf("%s's resolver answered %d of its %d ordinary queries, so it is reachable and working for names that exist.", v, answeredNormal, len(normal[v]))
 			if answeredNormal == 0 {
-				f.Summary = fmt.Sprintf("%s %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, len(failed), judged, impact)
+				f.Summary = fmt.Sprintf("%s %s. In %d of %d tests the answer came only after a longer wait than usual. %s", v, how, lateCount(failed), judged, impact)
 				reach = fmt.Sprintf("%s's resolver answered none of its %d ordinary queries in time. That is expected when those names do not exist for it either.", v, len(normal[v]))
 			}
 			f.Interpretation = []string{reach, meaning}
@@ -163,12 +168,13 @@ func slowNotFound(o probe.Result) float64 {
 	return o.LatencyMS
 }
 
-// slowestLate is the longest slowNotFound of the failed tests; 0 unless all of
-// them were answered in the end.
+// slowestLate is the longest slowNotFound of the failed tests. One late "not
+// found" proves that the server does answer, so tests without any reply were
+// lost questions. It is 0 without a late reply, or when an error came back.
 func slowestLate(failed []probe.Result) (ms float64) {
 	for _, o := range failed {
 		late := slowNotFound(o)
-		if late == 0 {
+		if late == 0 && o.Outcome != probe.OutcomeTimeout {
 			return 0
 		}
 		ms = max(ms, late)
@@ -176,8 +182,28 @@ func slowestLate(failed []probe.Result) (ms float64) {
 	return ms
 }
 
+func lateCount(rs []probe.Result) (n int) {
+	for _, o := range rs {
+		if slowNotFound(o) > 0 {
+			n++
+		}
+	}
+	return n
+}
+
 // MissingNameDelay is slowestLate for a MISSING_NAME_NO_ANSWER finding.
 func MissingNameDelay(f Finding) float64 { return slowestLate(failedMissing(f)) }
+
+// saidNotFoundLate returns the ordinary observations that show a server saying
+// "not found" only after a long wait.
+func saidNotFoundLate(normal []probe.Result) (out []probe.Result) {
+	for _, o := range normal {
+		if o.LateMS > 0 && (o.LateOutcome == probe.OutcomeNXDomain || o.LateOutcome == probe.OutcomeNoData) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
 
 // MissingNameFailures is splitFailures for a MISSING_NAME_NO_ANSWER finding.
 func MissingNameFailures(f Finding) (silent, replied int) {

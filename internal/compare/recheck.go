@@ -68,6 +68,10 @@ func (r rechecks) add(o probe.Result) {
 //   - some reproduced: INTERMITTENT_DIFFERENCE, with the answers seen;
 //   - none reproduced: RESOLVED_TRANSIENT_DIFFERENCE (a one-off).
 //
+// Silence is not a different answer. When the only trouble was a missing reply
+// and every reply that came agrees, the class is MATCH (no re-ask was lost) or
+// stays INCONCLUSIVE, but LOW (some were).
+//
 // It returns true when the class changed.
 func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 	switch f.Class {
@@ -88,6 +92,10 @@ func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 	}
 	want := comparePair(a, b)
 	n, k := 0, 0
+	onlySilence := want == PairNoAnswer && silentPair(a, b)
+	for _, p := range f.Pairs {
+		onlySilence = onlySilence && p.Kind != PairDiffData && p.Kind != PairDiffOutcom
+	}
 	seen := map[string]map[string]int{}
 	note := func(o probe.Result) {
 		if seen[o.Vantage] == nil {
@@ -105,9 +113,11 @@ func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 		n++
 		note(x)
 		note(y)
-		if comparePair(x, y) == want {
+		kind := comparePair(x, y)
+		if kind == want {
 			k++
 		}
+		onlySilence = onlySilence && (kind == PairSame || kind == PairOrderOnly || kind == PairNoAnswer && silentPair(x, y))
 	}
 	if n == 0 {
 		return false
@@ -127,6 +137,16 @@ func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 	switch {
 	case k == n:
 		return false
+	case onlySilence && k == 0:
+		f.Class = ClassMatch
+		f.Severity = severityOf(f.Class)
+		f.Summary = fmt.Sprintf("Both locations gave the same answer. One question got no reply, but all %d immediate re-asks were answered, so that packet was lost.", n)
+		f.Interpretation, f.NextSteps, f.Causes = []string{line}, nil, nil
+	case onlySilence:
+		f.Severity = SevLow
+		f.Summary = fmt.Sprintf("Not every question got a reply: %d of %d immediate re-asks went unanswered as well. Every reply that came is the same.", k, n)
+		f.Interpretation = []string{line, "Lost packets (weak Wi-Fi, a busy line) or a server that is too busy look like this. It says nothing against the answers."}
+		return false
 	case k > 0:
 		f.Class = ClassIntermittent
 		f.Severity = severityOf(f.Class)
@@ -141,6 +161,56 @@ func applyRechecks(f *Finding, rc rechecks, window time.Duration) bool {
 		f.NextSteps = append(f.NextSteps, "Keep watching; if it recurs in later rounds it will be reported again.")
 	}
 	return true
+}
+
+// fillLost judges a finding again from its re-asks when the question they
+// followed was only lost, and most of them show a real difference. Without it
+// "the difference" to look for in the re-asks would be the silence, and two
+// servers that disagree every time would be told as "agreed after all".
+func (c *context) fillLost(f *Finding, rc rechecks) bool {
+	byV := rc[f.QName+"|"+f.QType]
+	if byV == nil {
+		return false
+	}
+	a, b, ra, rb, _, ok := rechecksByRound(f, byV)
+	if !ok {
+		a, b, ra, rb, _, ok = rechecksByTime(f, byV, c.window)
+	}
+	if !ok || comparePair(a, b) != PairNoAnswer || !silentPair(a, b) {
+		return false
+	}
+	var as, bs []probe.Result
+	differ := 0
+	for i := 1; i <= len(ra)+len(rb); i++ {
+		x, okX := ra[i]
+		y, okY := rb[i]
+		if !okX || !okY || !usable(x) || !usable(y) {
+			continue
+		}
+		if k := comparePair(x, y); k != PairSame && k != PairOrderOnly {
+			differ++
+		}
+		x.Mode, y.Mode = "", "" // stand in for the lost question
+		x.Round, y.Round = -i, -i
+		as, bs = append(as, x), append(bs, y)
+	}
+	if 2*differ <= len(as) {
+		return false
+	}
+	g, ok := c.compare(f.QName, f.QType, f.VantageA, f.VantageB, as, bs)
+	if !ok {
+		return false
+	}
+	g.Evidence = f.Evidence
+	g.Interpretation = append(g.Interpretation, fmt.Sprintf("Recheck: one question got no reply, so the re-asks were compared instead; %d of %d of them show this difference.", differ, len(as)))
+	*f = g
+	return true
+}
+
+// silentPair reports whether each side that gave no usable answer was silent,
+// as opposed to replying with an error.
+func silentPair(a, b probe.Result) bool {
+	return (usable(a) || a.Outcome == probe.OutcomeTimeout) && (usable(b) || b.Outcome == probe.OutcomeTimeout)
 }
 
 func byRecheck(rs []probe.Result) map[int]probe.Result {

@@ -161,6 +161,12 @@ func TestUnconfirmedDifferenceIsLow(t *testing.T) {
 		"nothing settled, flapping":   {flapping, map[string]probe.SiteCheck{}, SevLow, true},
 		"one address proved itself":   {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK}, SevMedium, false},
 		"one address is not the site": {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK, "52.9.9.9": probe.SiteBad}, SevHigh, false},
+		"one did not reply in time":   {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK, "52.9.9.9": probe.SiteNoReply}, SevLow, true},
+		"flapping, one no reply":      {flapping, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK, "54.1.1.2": probe.SiteNoReply}, SevLow, true},
+		"one refused to prove itself": {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK, "52.9.9.9": probe.SiteUnknown}, SevMedium, false},
+		"no reply and not the site":   {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteNoReply, "52.9.9.9": probe.SiteBad}, SevHigh, false},
+		"nobody replied in time":      {differ, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteNoReply, "52.9.9.9": probe.SiteNoReply}, SevLow, true},
+		"private and no reply":        {private, map[string]probe.SiteCheck{"54.1.1.1": probe.SiteOK, "10.0.0.1": probe.SiteNoReply}, SevHigh, false},
 		"a private address":           {private, map[string]probe.SiteCheck{}, SevHigh, false},
 		"command line, no check":      {differ, nil, SevHigh, false},
 	} {

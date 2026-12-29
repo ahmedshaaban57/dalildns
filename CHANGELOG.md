@@ -1,5 +1,40 @@
 # Changelog
 
+## v1.0.0 (December 2026)
+
+Found by a last full review: running it next to other DNS tools on the same planted faults, planting bugs in the code on purpose, random input, and using every button of the page.
+
+### Added
+- The hosts file of the computer is checked: a line that sends a website somewhere else, blocks it, or fixes its address is named, and an address that is not the real site is red.
+- IPv6 addresses are checked too. The page warns only with proof: another site's certificate, no answer, or a wrong "does not exist".
+- DNS over TLS: a server can be written as `tls://9.9.9.9`, on the page and on the command line.
+- When a server says why it gives no address (Extended DNS Errors, such as "Blocked"), the page and the reports show it.
+- The version is shown at the bottom of the page.
+- Website names in Arabic and other scripts are accepted.
+- `make messages-test`: 25 kinds of made-up servers, with 4 lists of names, on a good line and on one that loses 8% of packets. Every message of the page is compared with the expected list.
+- `make page-test`: a real browser uses every button, tab and message in both languages. `scripts/mutate.py`: plants bugs and shows which ones no test notices. Fuzz tests for the page's input, the hosts file and server addresses.
+- A complete guide in English and in Arabic.
+
+### Changed
+- A server that reuses a saved answer which is still right is a green note, no longer "keeps giving an old address".
+- Libraries updated: miekg/dns 1.1.74, golang.org/x/sys 0.51, golang.org/x/net 0.65, and go.yaml.in/yaml in place of gopkg.in/yaml, which is no longer maintained. Building needs Go 1.26 or newer.
+- Small grey text in the table of answers is easier to read.
+
+### Fixed
+- Lost packets (weak Wi-Fi) are no longer called "something drops modern DNS questions". The question is asked again, and one reply to such a question is enough to rule that out.
+- A router that needs seconds to say "not found" is no longer said to "not answer" a mistyped name, and one lost question no longer makes it "doesn't answer names that don't exist". Names without a reply are asked once more with a longer wait (up to 8 for each server and round): a server that then answers is called slow, or not mentioned when only a mistyped name waits.
+- One lost packet and its retry no longer count as a slow server. A server is called slow when it answers slowly, or when most questions had to be repeated.
+- A server that drops modern (EDNS) questions is told once, as that. The page no longer adds "slow answers" or a nameless "no address for *" to it.
+- A server that is slow with every name is called slow, not silent. One that answers other questions but not the only name you typed is no longer said to "not answer at all".
+- A server that gives missing names the address of an ads page is told once, not again for every mistyped name.
+- When the first question was lost and the repeated ones all disagree, the difference is reported. It used to say "briefly disagreed and then agreed".
+- A lost reply is no longer called "briefly disagreed" or "keep giving different answers" when every reply that came is the same.
+- A server is no longer blamed for a different address when the address only did not reply in time to be checked. It gets a second, longer try, and then the page says "could not confirm".
+- Arabic website names are shown in Arabic letters, not as `xn--...`. Names that mix alphabets stay coded, because they can imitate another site.
+- A server added as `tls://` is shown as encrypted. The advice for a silent IPv6 server says that it needs IPv6 internet.
+- `tls://0.0.0.0` and other addresses that cannot be a server are refused.
+- An empty reason sent by Unbound is no longer shown.
+
 ## v0.9.0-rc5 (28 December 2026, pre-release)
 
 Found by running the page against a simulated company VPN (`lab/vpn-lab.sh`) and on a Windows laptop.

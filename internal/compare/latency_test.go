@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"dnsrel/internal/policy"
 	"dnsrel/internal/probe"
 )
 
@@ -45,5 +46,39 @@ func TestVantageLatency(t *testing.T) {
 	}
 	if m, x := latencyStats(nil); m != 0 || x != 0 {
 		t.Fatal("empty latency should be 0")
+	}
+}
+
+// One lost packet and its 2 s retry are not a slow server; a server that needs
+// a second try most of the time is.
+func TestWaitingForLostPacketsIsNoSpeed(t *testing.T) {
+	quick := func(o *probe.Result) { o.LatencyMS = 20 }
+	retried := func(o *probe.Result) { o.Tries, o.TimeoutMS, o.LatencyMS = 2, 2000, 2020 }
+	plain := func(o *probe.Result) { o.Tries, o.TimeoutMS, o.LatencyMS, o.EDNSFallback = 2, 2000, 4020, true }
+	slow := func(o *probe.Result) { o.LatencyMS = 900 }
+	type kind = func(*probe.Result)
+	for name, c := range map[string]struct {
+		kinds  []kind
+		median float64
+	}{
+		"one of two":        {[]kind{quick, retried}, 20},
+		"both of two":       {[]kind{retried, retried}, 20},
+		"plain DNS of two":  {[]kind{quick, plain}, 20},
+		"half of four":      {[]kind{quick, quick, retried, retried}, 20},
+		"three of four":     {[]kind{quick, retried, retried, retried}, 2020},
+		"all without EDNS":  {[]kind{plain, plain, plain, plain}, 4020},
+		"really slow":       {[]kind{slow, slow}, 900},
+		"slow and one lost": {[]kind{slow, slow, retried}, 900},
+	} {
+		var rs []probe.Result
+		for i, k := range c.kinds {
+			o := roundObs("r", i+1, time.Duration(i)*time.Second, "10.0.0.1")
+			k(&o)
+			rs = append(rs, o)
+		}
+		rep := Run(rs, policy.Empty())
+		if got := rep.Vantages[0].MedianMS; got != c.median {
+			t.Errorf("%s: median %v, want %v", name, got, c.median)
+		}
 	}
 }

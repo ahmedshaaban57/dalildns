@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -36,9 +38,11 @@ func (z zone) reply(q *dns.Msg) *dns.Msg {
 	return m
 }
 
-func plainServer(t *testing.T, h dns.HandlerFunc) string {
+func plainServer(t *testing.T, h dns.HandlerFunc) string { return serverOn(t, "127.0.0.1", h) }
+
+func serverOn(t *testing.T, ip string, h dns.HandlerFunc) string {
 	t.Helper()
-	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	pc, err := net.ListenPacket("udp", ip+":0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,6 +92,27 @@ func check(t *testing.T, a *App, names []string, servers ...string) Verdict {
 	for _, s := range servers {
 		l, ad, _ := strings.Cut(s, "=")
 		req.Servers = append(req.Servers, Server{Label: l, Addr: ad, Kind: "custom"})
+	}
+	b, _ := json.Marshal(req)
+	id := startJob(t, a, string(b))
+	waitJob(t, a, id, func(j jobView) bool { return j.State == "done" })
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.jobs[id].Verdict
+}
+
+// checkKinds is check with more rounds; the server called "router" is the router.
+func checkKinds(t *testing.T, a *App, names []string, rounds int, servers map[string]string) Verdict {
+	t.Helper()
+	req := CheckRequest{Names: names, Rounds: rounds}
+	for _, l := range []string{"router", "pub", "vpn", "other"} {
+		if ad := servers[l]; ad != "" {
+			kind := "custom"
+			if l == "router" {
+				kind = l
+			}
+			req.Servers = append(req.Servers, Server{Label: l, Addr: ad, Kind: kind})
+		}
 	}
 	b, _ := json.Marshal(req)
 	id := startJob(t, a, string(b))
@@ -199,6 +224,7 @@ func TestCertificatesSettleDifferentAddresses(t *testing.T) {
 	}
 	wantVerdict(t, run(probe.SiteOK), "green", 0, "")
 	wantVerdict(t, run(probe.SiteUnknown), "yellow", 1, "a and b give different addresses for netflix.com")
+	wantVerdict(t, run(probe.SiteNoReply), "yellow", 1, "Could not confirm the addresses of netflix.com")
 	wantVerdict(t, run(probe.SiteBad), "red", 1, "b sends you to an address that is not the real netflix.com")
 }
 
@@ -355,8 +381,71 @@ func TestSlowMissingNamesAlone(t *testing.T) {
 	quiet := plainServer(t, func(dns.ResponseWriter, *dns.Msg) {})
 	wantVerdict(t, check(t, quickApp(), []string{"gogle-typo.com"}, "a="+good.plain(t), "b="+quiet), "yellow", 2, "b did not answer at all")
 	v = check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "b="+slowZone(good, true))
-	wantVerdict(t, v, "yellow", 1, "b did not answer at all")
+	wantVerdict(t, v, "yellow", 1, "b is slow to answer google.com (about 0.3 seconds)")
 	if len(v.Notes) != 0 {
 		t.Errorf("notes %+v", v.Notes)
+	}
+}
+
+// Weak Wi-Fi: a server that loses packets but answers everything in the end is
+// not accused of anything (Windows laptop test of 1.0.0).
+func TestPacketLossAccusesNobody(t *testing.T) {
+	names := []string{"google.com", "amazon.com", "github.com", "apple.com", "wikipedia.org"}
+	z := zone{}
+	for _, n := range names {
+		z[n+"."] = "8.8.4.4"
+	}
+	lossy := func(lose func(name string, n int) bool) string {
+		var mu sync.Mutex
+		seen := map[string]int{}
+		return plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
+			mu.Lock()
+			seen[q.Question[0].Name]++
+			lost := lose(q.Question[0].Name, seen[q.Question[0].Name])
+			mu.Unlock()
+			if !lost {
+				w.WriteMsg(z.reply(q))
+			}
+		})
+	}
+	run := func(ns []string, addr string) Verdict {
+		a := quickApp()
+		a.Tries = 2
+		return check(t, a, ns, "good="+z.plain(t), "lossy="+addr)
+	}
+	twice := func(name string, n int) bool { return name == "amazon.com." && n <= 2 }
+	wantVerdict(t, run(names, lossy(twice)), "green", 0, "")
+	wantVerdict(t, run([]string{"amazon.com"}, lossy(twice)), "green", 0, "")
+	burst := func(name string, n int) bool { return name == "amazon.com." && n <= 4 }
+	wantVerdict(t, run(names, lossy(burst)), "green", 0, "")
+	for seed := range int64(6) {
+		rnd := rand.New(rand.NewSource(seed))
+		v := run(names, lossy(func(string, int) bool { return rnd.Intn(100) < 15 }))
+		if has(v.Problems, "modern DNS questions") != nil || has(v.Problems, "disagreed") != nil || has(v.Problems, "keep giving different") != nil {
+			t.Errorf("seed %d: %+v", seed, v.Problems)
+		}
+	}
+	// A path that really drops them is still found.
+	old := plainServer(t, func(w dns.ResponseWriter, q *dns.Msg) {
+		if q.IsEdns0() == nil {
+			w.WriteMsg(z.reply(q))
+		}
+	})
+	if v := run(names, old); has(v.Problems, "something drops modern DNS questions") == nil {
+		t.Errorf("missed a path that drops EDNS: %+v", v.Problems)
+	}
+}
+
+// An IPv6 server is useless without IPv6 internet; the advice says so.
+func TestSilentIPv6ServerAdvice(t *testing.T) {
+	good := zone{"google.com.": "8.8.4.4"}
+	v := check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "six=[2001:db8::1]:53")
+	p := has(v.Problems, "six did not answer at all")
+	if p == nil || !strings.Contains(p.Advice, "IPv6") || !strings.Contains(p.AdviceAR, "IPv6") {
+		t.Errorf("%+v", v.Problems)
+	}
+	v = check(t, quickApp(), []string{"google.com"}, "a="+good.plain(t), "four="+deadServer(t))
+	if p := has(v.Problems, "four did not answer at all"); p == nil || strings.Contains(p.Advice, "IPv6") {
+		t.Errorf("%+v", v.Problems)
 	}
 }

@@ -26,6 +26,8 @@ func noReplyText(o probe.Result) string {
 	via := "UDP"
 	if probe.IsDoH(o.Resolver) {
 		via = "HTTPS"
+	} else if probe.IsDoT(o.Resolver) {
+		via = "TLS"
 	}
 	if n := triesMade(o); n > 1 {
 		return fmt.Sprintf("no reply after %d tries of %s each over %s", n, per, via)

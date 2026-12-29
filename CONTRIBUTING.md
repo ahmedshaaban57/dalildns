@@ -10,7 +10,7 @@ asked about and the addresses of your DNS servers: remove anything private first
 
 ## Change the code
 
-You need Go 1.24 or newer. Nothing else is needed for the normal tests.
+You need Go 1.26 or newer. Nothing else is needed for the normal tests.
 
 ```
 go run ./cmd/dnsrel gui     # start the page
@@ -18,6 +18,12 @@ go test ./...               # normal tests, about 15 seconds
 gofmt -l .                  # must print nothing
 go vet ./...
 ```
+
+`make page-test` opens the page in a real browser and uses every button, tab and
+message in both languages, on a computer and a phone screen (needs Node with Playwright).
+`make vpn-lab` runs the page on a simulated laptop with a company VPN (Linux, root).
+`python3 scripts/mutate.py internal/compare report.go 20` plants 20 bugs, one at a
+time, in a copy of the code, and shows which ones the tests miss.
 
 `make hard` runs the real-resolver suite (Linux, root; see
 [tests/hard/HARD_TESTS_REPORT.md](tests/hard/HARD_TESTS_REPORT.md) for what it needs).

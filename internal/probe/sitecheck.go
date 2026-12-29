@@ -15,9 +15,10 @@ import (
 type SiteCheck string
 
 const (
-	SiteUnknown SiteCheck = ""    // could not tell: no reply, no HTTPS, expired certificate
-	SiteOK      SiteCheck = "ok"  // the address proved it is the site
-	SiteBad     SiteCheck = "bad" // the address answered with somebody else's certificate
+	SiteUnknown SiteCheck = ""         // could not tell: no HTTPS, expired certificate
+	SiteOK      SiteCheck = "ok"       // the address proved it is the site
+	SiteBad     SiteCheck = "bad"      // the address answered with somebody else's certificate
+	SiteNoReply SiteCheck = "no reply" // time ran out: a slow connection or a silent address
 )
 
 // CheckSite makes a TLS connection to addr (host:port), asks for name and looks
@@ -38,7 +39,20 @@ func CheckSite(ctx context.Context, name, addr string, timeout time.Duration, ro
 	if errors.As(err, &host) || errors.As(err, &auth) {
 		return SiteBad
 	}
+	if isTimeout(err) || ctx.Err() != nil {
+		return SiteNoReply
+	}
 	return SiteUnknown
+}
+
+// CheckSitePatiently is CheckSite with a second, longer attempt when time ran
+// out: one lost packet can cost a slow connection more than a second.
+func CheckSitePatiently(ctx context.Context, name, addr string, timeout time.Duration, roots *x509.CertPool) SiteCheck {
+	r := CheckSite(ctx, name, addr, timeout, roots)
+	if r == SiteNoReply && ctx.Err() == nil {
+		r = CheckSite(ctx, name, addr, 2*timeout, roots)
+	}
+	return r
 }
 
 // SiteOwner makes the same connection and returns the names in the certificate

@@ -13,7 +13,8 @@ import time
 
 IP, DELAY = sys.argv[1], float(sys.argv[2])
 ADDRS = {"www.corp.example": ("151.101.1.140", "2a04:4e42::396"),
-         "ads.corp.example": ("151.101.65.140", "2a04:4e42:200::396")}
+         "ads.corp.example": ("151.101.65.140", "2a04:4e42:200::396"),
+         "v4.corp.example": ("151.101.1.141", None)}
 SOA = (b"\x02ns\xc0\x0c" + b"\x05admin\xc0\x0c" + struct.pack(">IIIII", 1, 3600, 600, 86400, 60))
 
 
@@ -26,7 +27,7 @@ def reply(q):
     qtype = struct.unpack(">H", q[i + 1:i + 3])[0]
     name, rr = ".".join(labels), {1: 0, 28: 1}
     flags = 0x8180
-    if name in ADDRS and qtype in rr:
+    if name in ADDRS and qtype in rr and ADDRS[name][rr[qtype]]:
         fam = socket.AF_INET if qtype == 1 else socket.AF_INET6
         data = socket.inet_pton(fam, ADDRS[name][rr[qtype]])
         return struct.pack(">HHHHHH", *struct.unpack(">H", q[:2]), flags, 1, 1, 0, 0) + q[12:end] + \

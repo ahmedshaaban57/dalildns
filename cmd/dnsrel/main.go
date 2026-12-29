@@ -20,6 +20,7 @@ import (
 
 	"dnsrel/internal/agent"
 	"dnsrel/internal/alert"
+	"dnsrel/internal/brand"
 	"dnsrel/internal/compare"
 	"dnsrel/internal/demo"
 	"dnsrel/internal/gui"
@@ -93,7 +94,7 @@ func main() {
 	case "gateway":
 		err = cmdGateway(args[2:], os.Stdout, probe.SystemGateways)
 	case "version", "-version", "--version":
-		fmt.Println("dnsrel", buildVersion())
+		fmt.Println("dnsrel", brand.Version, buildVersion())
 		return
 	case "-h", "--help", "help":
 		fmt.Print(usage)

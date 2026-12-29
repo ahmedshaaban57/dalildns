@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
+	"crypto/tls"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
@@ -73,6 +74,10 @@ type App struct {
 	SiteOwner func(ctx context.Context, name, addr string) string
 	// HTTP is used for encrypted DNS; nil means the default client.
 	HTTP *http.Client
+	// TLS is used for DNS over TLS; nil means the default settings.
+	TLS *tls.Config
+	// Hosts looks names up in this computer's hosts file.
+	Hosts func(names []string) (map[string][]string, error)
 
 	Ctx   context.Context
 	token string
@@ -92,12 +97,13 @@ func New(ctx context.Context) *App {
 		RecheckGap: 200 * time.Millisecond, NXZone: "com",
 		Resolvers: probe.SystemResolvers, Gateways: probe.SystemGateways,
 		CheckSite: func(ctx context.Context, name, addr string) probe.SiteCheck {
-			return probe.CheckSite(ctx, name, addr, siteTimeout, nil)
+			return probe.CheckSitePatiently(ctx, name, addr, siteTimeout, nil)
 		},
 		SiteOwner: func(ctx context.Context, name, addr string) string {
 			return probe.SiteOwner(ctx, name, addr, siteTimeout, nil)
 		},
-		Ctx: ctx, token: hex.EncodeToString(b), jobs: map[string]*job{},
+		Hosts: probe.HostsEntries,
+		Ctx:   ctx, token: hex.EncodeToString(b), jobs: map[string]*job{},
 	}
 	var y strings.Builder
 	y.WriteString("cdn:\n")
@@ -158,7 +164,7 @@ func (a *App) handlePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var buf bytes.Buffer
-	if err := pageTmpl.Execute(&buf, map[string]any{"Token": a.token, "Name": brand.Name, "NameAR": brand.NameAR}); err != nil {
+	if err := pageTmpl.Execute(&buf, map[string]any{"Token": a.token, "Name": brand.Name, "NameAR": brand.NameAR, "Version": brand.Version}); err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
@@ -200,7 +206,7 @@ func (a *App) setup() Setup {
 	add := func(id, label, addr, kind string, def bool) {
 		s.Servers = append(s.Servers, SetupServer{ID: id, Label: label, Addr: addr, Kind: kind})
 		key := shortAddr(addr)
-		if probe.IsDoH(addr) {
+		if probe.IsEncrypted(addr) {
 			key = addr // the same machine over HTTPS is another way in
 		}
 		if def && !ticked[key] {
@@ -260,11 +266,11 @@ type inputError struct{ Key, Value, Msg string }
 func (e *inputError) Error() string { return e.Msg }
 
 // normAddr checks an IP with optional port and returns host:port. An https://
-// address (encrypted DNS) is kept as it is.
+// or tls:// address (encrypted DNS) is kept as it is.
 func normAddr(s string) (string, error) {
 	s = strings.TrimSpace(s)
-	if probe.IsDoH(s) {
-		if err := probe.CheckDoH(s); err != nil {
+	if probe.IsEncrypted(s) {
+		if err := probe.CheckEncrypted(s); err != nil {
 			return "", &inputError{"eAddr", s, err.Error()}
 		}
 		return s, nil
@@ -369,10 +375,15 @@ type Row struct {
 	TTL       *uint32  `json:"ttl,omitempty"`
 	Tries     int      `json:"tries,omitempty"`
 	LatencyMS float64  `json:"latency_ms"`
+	IPv6      []string `json:"ipv6,omitempty"`   // the server's IPv6 addresses for the name
+	Reason    string   `json:"reason,omitempty"` // the server's own reason for its reply
 }
 
 func newRow(name string, o probe.Result) Row {
-	r := Row{Name: name, Server: o.Vantage, Result: resultText(o), State: string(o.Outcome), Addresses: probe.Addresses(o.Answers), Tries: o.Tries, LatencyMS: o.LatencyMS}
+	r := Row{Name: name, Server: o.Vantage, Result: resultText(o), State: string(o.Outcome), Addresses: probe.Addresses(o.Answers), Tries: o.Tries, LatencyMS: o.LatencyMS, Reason: o.EDEText()}
+	if o.LateMS > 0 && o.Outcome == probe.OutcomeTimeout {
+		r.State, r.Result, r.LatencyMS = "late", "answered late", o.LateMS
+	}
 	if r.Addresses == nil {
 		r.Addresses = []string{}
 	}
@@ -453,7 +464,7 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 	}
 	var probers []probe.Prober
 	for _, s := range req.Servers {
-		probers = append(probers, probe.Prober{Vantage: s.Label, Resolver: s.Addr, Timeout: o.timeout, Tries: o.tries, CDRetry: true, HTTP: a.HTTP})
+		probers = append(probers, probe.Prober{Vantage: s.Label, Resolver: s.Addr, Timeout: o.timeout, Tries: o.tries, CDRetry: true, HTTP: a.HTTP, TLS: a.TLS})
 	}
 	var queries []sim.Query
 	for _, n := range req.Names {
@@ -481,6 +492,7 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 			return
 		}
 	}
+	a.set(j, func() { j.Progress = "finishing" })
 	var opt compare.Options
 	if !j.Practice {
 		opt.Sites = a.checkSites(ctx, obs)
@@ -492,21 +504,52 @@ func (a *App) run(ctx context.Context, j *job, req CheckRequest, o runOptions) {
 	}
 	rep := compare.RunWith(obs, a.cdn, opt)
 	rep.Intro = []string{o.intro}
-	v := Summarize(rep, req.Servers)
+	e := extras{explained: map[string]bool{}, v6only: map[string]bool{}, invented: inventedNames(rep)}
 	rows := buildRows(obs, req)
+	if !j.Practice {
+		p := &prover{a: a, memo: map[string]probe.SiteCheck{}}
+		a.checkHosts(ctx, req.Names, obs, p, &e)
+		needsPlain := onlyPlain(obs)
+		for i := range probers {
+			if needsPlain[probers[i].Vantage] {
+				probers[i].UDPSize = -1 // it would ignore the IPv6 questions for their EDNS
+			}
+		}
+		six := askIPv6(ctx, probers, req.Names, obs)
+		a.checkIPv6(ctx, probers, req.Servers, six, newest(obs), answered(obs), insideNames(rep), p, &e)
+		for i, r := range rows {
+			rows[i].IPv6 = probe.Addresses(six[r.Server][probe.CanonicalName(r.Name)].Answers)
+		}
+		if ctx.Err() != nil {
+			a.set(j, func() { j.State, j.Error = "failed", "Stopped." })
+			return
+		}
+	}
+	rep.Warnings = append(rep.Warnings, e.lines...)
+	v := summarize(rep, req.Servers, e)
 	a.set(j, func() { j.Report, j.Verdict, j.Rows, j.State, j.Progress = rep, v, rows, "done", "done" })
+}
+
+// onlyPlain returns the servers that answered a question only without EDNS.
+func onlyPlain(obs []probe.Result) map[string]bool {
+	out := map[string]bool{}
+	for _, o := range obs {
+		out[o.Vantage] = out[o.Vantage] || o.EDNSFallback && !o.EDNSAnswered
+	}
+	return out
 }
 
 // skipKnownSlow stops the missing-name check for a server that already said "not
 // found" only after a longer wait than one try: asking again would make every
 // round several seconds longer and show nothing new. The extra try in plain DNS is
-// left out too.
+// left out too, unless this server needed it before.
 func skipKnownSlow(probers []probe.Prober, obs []probe.Result) {
+	needsPlain := onlyPlain(obs)
 	for i := range probers {
 		for _, o := range obs {
 			if o.Mode == probe.ModeNXProbe && o.Vantage == probers[i].Vantage && o.LateMS > probers[i].Timeout.Seconds()*1000 {
 				probers[i].SkipNX = true
-				probers[i].NoPlainRetry = true // that late answer was to an EDNS question
+				probers[i].NoPlainRetry = !needsPlain[o.Vantage]
 			}
 		}
 	}
@@ -534,23 +577,30 @@ func (a *App) onResult(ctx context.Context, j *job, seen map[string]bool, r prob
 
 func (a *App) set(j *job, f func()) { a.mu.Lock(); f(); a.mu.Unlock() }
 
-// buildRows keeps each server's newest ordinary answer per name.
-func buildRows(obs []probe.Result, req CheckRequest) []Row {
-	type k struct{ n, s string }
-	last := map[k]probe.Result{}
+// newest is each server's newest ordinary answer per canonical name.
+func newest(obs []probe.Result) map[string]map[string]probe.Result {
+	out := map[string]map[string]probe.Result{}
 	for _, o := range obs {
 		if o.Mode != "" {
 			continue
 		}
-		key := k{strings.TrimSuffix(strings.ToLower(o.QName), "."), o.Vantage}
-		if p, ok := last[key]; !ok || !o.ObservedAt.Before(p.ObservedAt) {
-			last[key] = o
+		if out[o.Vantage] == nil {
+			out[o.Vantage] = map[string]probe.Result{}
+		}
+		if p, ok := out[o.Vantage][o.QName]; !ok || !o.ObservedAt.Before(p.ObservedAt) {
+			out[o.Vantage][o.QName] = o
 		}
 	}
+	return out
+}
+
+// buildRows keeps each server's newest ordinary answer per name.
+func buildRows(obs []probe.Result, req CheckRequest) []Row {
+	last := newest(obs)
 	rows := []Row{}
 	for _, n := range req.Names {
 		for _, s := range req.Servers {
-			o, ok := last[k{n, s.Label}]
+			o, ok := last[s.Label][probe.CanonicalName(n)]
 			if !ok {
 				continue
 			}

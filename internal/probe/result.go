@@ -123,9 +123,9 @@ type Result struct {
 	// used). Tries 2 with an answer means the first query or its reply was
 	// lost: "answered on try 2", a loss hint.
 	Tries int `json:"tries,omitempty"`
-	// LateOutcome and LateMS are set on a missing-name check (ModeNXProbe)
-	// that timed out when one more question, with a longer wait, did get a
-	// reply: the server is slow with such names, not silent.
+	// LateOutcome and LateMS are set on an observation that timed out when
+	// one more question, with a longer wait, did get a reply: the server is
+	// slow with this name (or, for ModeNXProbe, with missing names), not silent.
 	LateOutcome Outcome `json:"late_outcome,omitempty"`
 	LateMS      float64 `json:"late_ms,omitempty"`
 	// TimeoutMS is the wait per UDP attempt, in milliseconds.
@@ -133,8 +133,13 @@ type Result struct {
 	// EDNSFallback is true when the query with EDNS got no reply after all
 	// tries and a second query without EDNS (plain DNS) was answered; the
 	// answer recorded is that plain-DNS answer. Something on the path drops
-	// EDNS queries.
+	// EDNS queries, or packets were lost: see EDNSAnswered.
 	EDNSFallback bool `json:"edns_fallback,omitempty"`
+	// EDNSAnswered is true when, after such a fallback, the EDNS question was
+	// asked again and got a reply. Then the earlier silence was packet loss.
+	EDNSAnswered bool `json:"edns_answered,omitempty"`
+	// EDE holds the reasons the server gave for its reply (RFC 8914).
+	EDE []EDE `json:"ede,omitempty"`
 	// Round optionally groups observations that were taken together.
 	Round int `json:"round,omitempty"`
 }

@@ -62,8 +62,14 @@ func evidenceOutcome(o probe.Result) string {
 	if o.CDRetryOutcome != "" {
 		s += " (CD=1 retry: " + string(o.CDRetryOutcome) + ")"
 	}
+	if t := o.EDEText(); t != "" {
+		s += " (server's reason: " + t + ")"
+	}
 	if o.EDNSFallback {
 		s += " (EDNS query unanswered; plain DNS answered)"
+		if o.EDNSAnswered {
+			s = strings.TrimSuffix(s, ")") + "; EDNS answered when asked again, so packets were lost)"
+		}
 	}
 	switch {
 	case answeredLate(o):

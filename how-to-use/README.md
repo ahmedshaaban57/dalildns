@@ -1,14 +1,10 @@
-<div dir="rtl">
+# How to use DalilDNS
 
-# إزاي تستخدمه
+- [The complete guide in English](DalilDNS-guide-en.docx) (Word)
+- [الدليل الكامل بالعربي](DalilDNS-guide-ar.docx) (Word)
 
-1. [البرنامج بيعمل إيه وبيشتغل إزاي](01-what-it-does.docx): خمس دقايق قراية.
-2. [تشغّله وتستخدمه خطوة بخطوة](02-use-it-step-by-step.docx): بالصور، من فك الضغط لحد التقرير.
+Both start from zero: installing, every button, what each result means, common errors, with pictures.
+To read them without Word: [English](src/guide-en.md), [عربي](src/guide-ar.md).
 
-عايز تقرا من غير Word؟ نفس الكلام في فولدر [src](src).
-
-</div>
-
----
-
-English: what the program does and how to use it, in Egyptian Arabic, with screenshots. Built from `src/*.md` by `python3 scripts/build_guides.py`.
+The Word files are built from `src/` by `python3 scripts/build_guides.py` (needs `python-docx`); edit the sources,
+not the Word files. The pictures come from `scripts/shoot_page.js`.

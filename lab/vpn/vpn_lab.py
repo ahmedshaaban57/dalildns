@@ -103,7 +103,7 @@ def unbound(name, ip, column, doh):
              f'  directory: "{WORK}"', f'  pidfile: "{WORK}/{name}.pid"', "  use-syslog: no", '  local-zone: "." static',
              '  local-data: ". 60 IN SOA a.lab. b.lab. 1 3600 600 86400 60"']
     if doh:
-        lines += [f"  interface: {ip}@443", "  https-port: 443", f'  tls-service-key: "{WORK}/1.1.1.1.key"', f'  tls-service-pem: "{WORK}/1.1.1.1.pem"']
+        lines += [f"  interface: {ip}@853", "  tls-port: 853", f"  interface: {ip}@443", "  https-port: 443", f'  tls-service-key: "{WORK}/1.1.1.1.key"', f'  tls-service-pem: "{WORK}/1.1.1.1.pem"']
     lines += [f'  local-data: "{n}. 300 IN A {pair[column]}"' for n, pair in SITES.items()]
     (WORK / f"{name}.conf").write_text("\n".join(lines) + "\nremote-control:\n  control-enable: no\n")
     start(name, INET, "unbound", "-d", "-c", WORK / f"{name}.conf")
@@ -163,6 +163,12 @@ def resolv(*servers):
         f.writelines(f"nameserver {s}\n" for s in servers)
 
 
+def hosts(*lines):
+    """The laptop's own hosts file."""
+    with open(ETC / "hosts", "w") as f:
+        f.writelines(line + "\n" for line in ("127.0.0.1 localhost", *lines))
+
+
 def vpn(full=False, dns=(COMPANY_DNS, ROUTER)):
     sh(f"ip link set {TUN[PC]} up; ip route add 10.20.0.0/16 dev {TUN[PC]}", PC)
     if full:  # the routes OpenVPN's "redirect-gateway def1" and many clients set
@@ -182,6 +188,7 @@ def reset():
         sh("nft delete table ip lab", ns, check=False)
     sh(f"ip link set {TUN[PC]} down; ip route del 81.10.0.2", PC, check=False)
     resolv(ROUTER)
+    hosts()
     company_dns()
     dnsmasq("router", HOME, ROUTER, "1.1.1.1")
 
@@ -210,6 +217,11 @@ def leftover():
 def evil_router(address="192.168.1.66"):
     """192.168.1.66 answers with another site's certificate, 192.168.1.67 not at all."""
     dnsmasq("router", HOME, ROUTER, "1.1.1.1", f"--address=/bank-site.com/{address}")
+
+
+def ipv6(address):
+    """The router gives a bank the right IPv4 address and this IPv6 address."""
+    dnsmasq("router", HOME, ROUTER, "1.1.1.1", f"--host-record=bank-site.com,45.60.1.1,{address}")
 
 
 def slow_missing(delay="3"):
@@ -247,8 +259,10 @@ def dead_company_dns():
 TYPO = ["gogle-typo-12345.com"]
 ACME = ["intranet.acme.example", "portal.acme.example"]
 TAILSCALE = [{"label": "Tailscale", "addr": TAILNET_DNS, "kind": "custom"}]
+OVER_TLS = [{"label": "Over TLS", "addr": "tls://1.1.1.1", "kind": "custom"}]
 ADDED = {"tailnet": TAILSCALE, "tailnet-public": TAILSCALE, "tailnet-slow-router": TAILSCALE,
-         "slow-tailnet-only": TAILSCALE, "silent-tailnet-only": TAILSCALE}  # servers typed in by hand
+         "slow-tailnet-only": TAILSCALE, "silent-tailnet-only": TAILSCALE,
+         "tls": OVER_TLS, "tls-changed": OVER_TLS}  # servers typed in by hand
 SCENARIOS = {
     "home-slow-missing": ("No VPN: the router needs 3 s to say \"not found\"", PUBLIC, "green", slow_missing),
     "vpn-slow-missing": ("The same with the VPN on, company names too", PUBLIC + ACME, "green", lambda: (slow_missing(), vpn())),
@@ -257,6 +271,8 @@ SCENARIOS = {
     "tailnet-slow-router": ("The same, and the router is slow with \"not found\"", PUBLIC + ["laptop.tailnet.example"], "green", lambda: (tailnet(), slow_missing())),
     "slow-tailnet-only": ("The same, only the Tailscale-like name", ["laptop.tailnet.example"], "green", lambda: (tailnet(), provider_dns(), slow_missing())),
     "slow-company-only": ("VPN on, slow router, only a company name", ACME[:1], "green", lambda: (slow_missing(), vpn())),
+    "slow-mixed": ("No VPN, slow router, real sites and a mistyped name", PUBLIC + TYPO, "yellow", slow_missing),
+    "slow-mixed-vpn": ("The same with the VPN on, company names too", PUBLIC + ACME + TYPO, "yellow", lambda: (slow_missing(), vpn())),
     "slow-typo": ("No VPN, slow router, only a mistyped name", TYPO, "yellow", lambda: (provider_dns(), slow_missing())),
     "silent-public": ("No VPN: the router never answers, everyday sites", PUBLIC, "yellow", lambda: (provider_dns(), silent_router())),
     "silent-typo": ("The same, only a mistyped name", TYPO, "yellow", lambda: (provider_dns(), silent_router())),
@@ -286,13 +302,26 @@ SCENARIOS = {
     "evil-router-vpn": ("The same with the VPN on", ["bank-site.com"], "red", lambda: (evil_router(), vpn())),
     "evil-company": ("Company DNS sends a bank to a private address", ["bank-site.com"], "red", lambda: (vpn(), company_dns("--address=/bank-site.com/10.20.0.99"))),
     "changed": ("No VPN: all DNS is changed on the way", ["bank-site.com", "github.com"], "red", evil_internet),
+    "tls": ("No VPN, a DNS over TLS server added by hand", PUBLIC, "green", lambda: None),
+    "tls-changed": ("The same, and all plain DNS is changed on the way", ["bank-site.com", "github.com"], "red", evil_internet),
+    "hosts-fake": ("The hosts file sends a bank to another site", ["bank-site.com"], "red", lambda: hosts("192.168.1.66 bank-site.com")),
+    "hosts-silent": ("The hosts file sends a bank where nothing answers", ["bank-site.com"], "yellow", lambda: hosts("192.168.1.67 bank-site.com")),
+    "hosts-same": ("The hosts file has the real address", PUBLIC, "green", lambda: hosts("140.82.1.1 github.com")),
+    "hosts-copy": ("The hosts file has another real address of the site", ["news-site.com"], "green", lambda: hosts("151.101.2.1 news-site.com")),
+    "hosts-block": ("The hosts file blocks a site", PUBLIC, "yellow", lambda: hosts("0.0.0.0 facebook.com")),
+    "ipv6-unproven": ("The router adds an IPv6 address that this computer cannot reach", ["bank-site.com"], "green", lambda: ipv6("2001:470:1::67")),
 }
 
 # Where the colour alone does not tell right from wrong: what the verdict must say, and must not.
 SILENT, SLOW = "did not answer at all", "is slow with names that don't exist"
+NOT_FOUND = "No server found an address for gogle-typo-12345.com"
 WORDS = {
-    "slow-tailnet-only": (SLOW, SILENT), "slow-company-only": (SLOW, SILENT), "slow-typo": (SLOW, SILENT),
+    "slow-tailnet-only": (SLOW, SILENT), "slow-company-only": (SLOW, SILENT), "slow-mixed": (NOT_FOUND, "did not answer"), "slow-mixed-vpn": (NOT_FOUND, "did not answer"),
+    "slow-typo": (SLOW, SILENT),
     "silent-public": (SILENT, SLOW), "silent-typo": (SILENT, SLOW), "silent-tailnet-only": (SILENT, SLOW),
+    "tls-changed": ("changed on the way", None), "hosts-fake": ("hosts file", "changed on the way"), "hosts-silent": ("hosts file", "not the real"),
+    "hosts-same": ("fixed address for github.com", None), "hosts-copy": ("fixed address for news-site.com", None),
+    "hosts-block": ("blocks facebook.com", None),
 }
 
 
@@ -331,6 +360,8 @@ def run(key):
             start("tcpdump-" + name, CORP, "tcpdump", "-i", dev, "-U", "-n", "-Z", "root", "-w", OUT / f"{key}-{name}.pcap", "udp")
     start("gui", PC, DNSREL, "gui", "-open=false", env=env)
     time.sleep(0.5)
+    if os.environ.get("PAGE"):  # another program that uses the page on this network, for example to take pictures
+        subprocess.run(["ip", "netns", "exec", PC, "sh", "-c", os.environ["PAGE"]], check=True)
     p = subprocess.Popen(["ip", "netns", "exec", PC, "python3", "-I", "-c", ASK, json.dumps(names), json.dumps(ADDED.get(key, []))], stdout=subprocess.PIPE, text=True, env=env)
     p.stdout.readline()
     if during:
@@ -356,9 +387,11 @@ def cleanup():
 def one_copy(keys):
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(parents=True)
+    cleanup()  # what a stopped run left behind
     ETC.mkdir(parents=True)
     try:
         resolv(ROUTER)
+        hosts()
         certificates()
         network()
         services()

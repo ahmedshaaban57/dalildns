@@ -37,7 +37,22 @@ func (w *wide) add(sev compare.Severity, servers []string, text, advice, textAR,
 	w.problems = append(w.problems, Problem{Servers: servers, Text: text, Advice: advice, TextAR: textAR, AdviceAR: adviceAR, Severity: sev})
 }
 
-func wideProblems(rep compare.Report, addr map[string]string, silent, inside map[string]bool, ar func(string) string) wide {
+// slowServers returns the servers that usually answer late, except where that
+// has a reason which is a problem of its own: dropped EDNS questions.
+func slowServers(rep compare.Report) map[string]bool {
+	slow := map[string]bool{}
+	for _, v := range rep.Vantages {
+		slow[v.Name] = v.MedianMS >= slowMS
+	}
+	for _, f := range rep.Findings {
+		if f.Class == compare.ClassEDNSDropped {
+			delete(slow, f.VantageA)
+		}
+	}
+	return slow
+}
+
+func wideProblems(rep compare.Report, addr map[string]string, silent, inside, slow map[string]bool, e extras, ar func(string) string) wide {
 	w := wide{skip: map[string]bool{}}
 
 	// No server, or no ordinary server, answered anything.
@@ -47,7 +62,7 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 		if v.Count == 0 {
 			continue
 		}
-		if probe.IsDoH(addr[v.Name]) {
+		if probe.IsEncrypted(addr[v.Name]) {
 			doh = append(doh, v.Name)
 			continue
 		}
@@ -75,17 +90,17 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 
 	// Slow servers. The encrypted one is not what programs use, and its first
 	// answer includes setting up the connection.
-	var slow, slowARs []string
+	var slowNames, slowARs []string
 	worst := 0.0
 	for _, v := range rep.Vantages {
-		if v.MedianMS >= slowMS && !probe.IsDoH(addr[v.Name]) {
-			slow, slowARs = append(slow, v.Name), append(slowARs, ar(v.Name))
+		if slow[v.Name] && !probe.IsEncrypted(addr[v.Name]) {
+			slowNames, slowARs = append(slowNames, v.Name), append(slowARs, ar(v.Name))
 			worst = max(worst, v.MedianMS)
 		}
 	}
-	if len(slow) > 0 {
-		w.add(compare.SevLow, slow,
-			fmt.Sprintf("Slow answers (about %.1f seconds) from %s", worst/1000, strings.Join(slow, " and ")),
+	if len(slowNames) > 0 {
+		w.add(compare.SevLow, slowNames,
+			fmt.Sprintf("Slow answers (about %.1f seconds) from %s", worst/1000, strings.Join(slowNames, " and ")),
 			"Websites start opening late. Use a faster server from the list below, or restart the router if every server is slow. If the slow one belongs to your work VPN, tell your IT department instead: other servers do not know the names inside your company.",
 			fmt.Sprintf("الرد بطيء (حوالي %.1f ثانية) من %s", worst/1000, strings.Join(slowARs, " و")),
 			"المواقع بتبدأ تفتح متأخر. استخدم سيرفر أسرع من اللي تحت، ولو كلهم بطاء اقفل الراوتر وافتحه. ولو البطيء تبع VPN الشغل، بلّغ الـ IT بدل ما تغيّره، لأن السيرفرات التانية ما تعرفش أسماء الشركة الداخلية.")
@@ -95,7 +110,13 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 	last := map[string]map[string]probe.Result{}
 	fake := map[string]map[string]bool{} // name -> server whose address is not the site
 	for _, f := range rep.Findings {
+		if f.QName == "*" {
+			continue // about a server, with examples of several names
+		}
 		for _, o := range f.Evidence {
+			if o.Mode == "" && (o.LateOutcome == probe.OutcomeNXDomain || o.LateOutcome == probe.OutcomeNoData) {
+				o.Outcome = o.LateOutcome // it said "not found", only late
+			}
 			if o.Mode != "" || !usable(o) {
 				continue
 			}
@@ -118,7 +139,7 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	var lost, unknown, noAddress, changed []string
+	var lost, unknown, noAddress, v6only, changed []string
 	for _, n := range names {
 		short := strings.TrimSuffix(n, ".")
 		found, exists := false, true // exists: every server that replied knows the name
@@ -127,6 +148,9 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 			found = found || o.Outcome == probe.OutcomeAnswer
 		}
 		switch {
+		case !found && e.explained[n] && !isKnownSite(short): // the hosts file of this computer has it
+		case !found && e.v6only[n]:
+			v6only = append(v6only, short)
 		case !found && isKnownSite(short):
 			lost = append(lost, short)
 		case !found && exists:
@@ -153,6 +177,12 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 			"Check the spelling. If it is right, the website may be closed, or the name only works inside an office or VPN.",
 			"مفيش ولا سيرفر لقى عنوان لـ "+namesTextAR(unknown),
 			"راجع كتابة الاسم. لو صح، ممكن الموقع يكون اتقفل، أو الاسم شغال جوه شغل أو VPN بس.")
+	}
+	if len(v6only) > 0 {
+		w.add(compare.SevLow, nil, "Only an IPv6 address exists for "+namesText(v6only),
+			"Your DNS is right. The site opens only if your internet connection has IPv6, and many do not.",
+			"مفيش غير عنوان IPv6 لـ "+namesTextAR(v6only),
+			"الـ DNS عندك رده صح. الموقع هيفتح بس لو النت عندك فيه IPv6، وناس كتير معندهاش.")
 	}
 	if n := len(noAddress); n > 0 {
 		text, textAR := " exists but has no website address", " موجود، بس مالوش عنوان موقع"
@@ -181,9 +211,9 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 	if len(unconfirmed) > 0 {
 		sort.Strings(unconfirmed)
 		w.add(compare.SevLow, nil, "Could not confirm the addresses of "+namesText(unconfirmed),
-			"The servers gave different addresses, which is normal for big sites, but none of the addresses could prove which website it belongs to. If the site opens for you, ignore this. It may also be blocked on your network.",
+			"The servers gave different addresses, which is normal for big sites, but not every address could prove in time that it belongs to the site. If the site opens for you, ignore this. It may also be blocked on your network.",
 			"ماقدرناش نتأكد من عناوين "+namesTextAR(unconfirmed),
-			"السيرفرات ردّت بعناوين مختلفة، وده طبيعي في المواقع الكبيرة، بس مفيش ولا عنوان قدر يثبت هو بتاع أنهي موقع. لو الموقع بيفتح معاك، تجاهل ده. وممكن يكون محجوب على الشبكة عندك.")
+			"السيرفرات ردّت بعناوين مختلفة، وده طبيعي في المواقع الكبيرة، بس مش كل العناوين قدرت تثبت في الوقت المتاح إنها بتاعة الموقع. لو الموقع بيفتح معاك، تجاهل ده. وممكن يكون محجوب على الشبكة عندك.")
 	}
 	return w
 }
@@ -195,7 +225,7 @@ func wideProblems(rep compare.Report, addr map[string]string, silent, inside map
 func changedOnTheWay(last map[string]probe.Result, fake map[string]bool, addr map[string]string) bool {
 	truth, public, n := false, false, 0
 	for v, o := range last {
-		if !probe.IsDoH(addr[v]) {
+		if !probe.IsEncrypted(addr[v]) {
 			continue
 		}
 		if o.Outcome != probe.OutcomeAnswer || fake[v] || !publicAnswer(o) {
@@ -204,7 +234,7 @@ func changedOnTheWay(last map[string]probe.Result, fake map[string]bool, addr ma
 		truth = true
 	}
 	for v, o := range last {
-		if probe.IsDoH(addr[v]) {
+		if probe.IsEncrypted(addr[v]) {
 			continue
 		}
 		if o.Outcome == probe.OutcomeAnswer && publicAnswer(o) && !fake[v] {

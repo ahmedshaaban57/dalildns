@@ -1,0 +1,40 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+WHAT THIS MEANS (plain English)
+  - This report compares what each location's DNS server answered for the same
+    names at the same times. DNS is the service that turns a name such as
+    git.corp.example into an address.
+  - Severity: HIGH = people at one location probably reach the wrong server or
+    none; MEDIUM = worth checking; LOW and INFO = minor or explained; OK = the
+    locations agree, or differ in a way the policy file says is intended.
+  - This run: 1 finding(s), none HIGH or MEDIUM. Nothing needs attention.
+==============================================================================
+Observations: 4, from 2026-12-28 21:09:32 to 2026-12-28 21:09:32 (UTC)
+Vantage points:
+  - bind-tls (not described in policy)
+             resolver tls://127.0.0.85, 1 observations, 0 timeouts, answers in 62.9ms median (slowest 62.9ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - unbound-tls (not described in policy)
+             resolver tls://127.0.0.84, 1 observations, 0 timeouts, answers in 62.8ms median (slowest 62.8ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+
+SUMMARY
+  #  SEVERITY  FINDING  NAME               TYPE  VANTAGES
+  1  OK        MATCH    www.corp.example.  A     bind-tls vs unbound-tls
+
+------------------------------------------------------------------------------
+1. [OK] MATCH  www.corp.example. A  (bind-tls vs unbound-tls)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE      RESOLVER          RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:32  bind-tls     tls://127.0.0.85  NOERROR  answer   151.101.1.140 (29)  62.9ms
+  2026-12-28 21:09:32  unbound-tls  tls://127.0.0.84  NOERROR  answer   151.101.1.140 (29)  62.8ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

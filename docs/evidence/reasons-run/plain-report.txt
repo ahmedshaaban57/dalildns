@@ -1,0 +1,1409 @@
+==============================================================================
+DNS RESOLUTION COMPARISON REPORT
+Question: why does the same internal hostname resolve differently from these locations?
+==============================================================================
+WHAT THIS MEANS (plain English)
+  - This report compares what each location's DNS server answered for the same
+    names at the same times. DNS is the service that turns a name such as
+    git.corp.example into an address.
+  - Severity: HIGH = people at one location probably reach the wrong server or
+    none; MEDIUM = worth checking; LOW and INFO = minor or explained; OK = the
+    locations agree, or differ in a way the policy file says is intended.
+  - SERVFAIL (server failure) = the server tried and failed (upstream
+    unreachable, broken delegation, DNSSEC). It is not 'name does not exist'
+    and not a timeout.
+  - BLOCKED_NAME = one DNS server answers with a dead-end address such as
+    0.0.0.0. Ad blockers and filters do that on purpose.
+  - This run: 90 finding(s), 0 HIGH and 19 MEDIUM. Each one below says what
+    differs, the evidence (every query used) and what to do next.
+==============================================================================
+Observations: 78, from 2026-12-28 21:09:01 to 2026-12-28 21:09:01 (UTC)
+Vantage points:
+  - adguard  (not described in policy)
+             resolver 127.0.0.82:53, 6 observations, 0 timeouts, answers in 3.6ms median (slowest 5.4ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - bind     (not described in policy)
+             resolver 127.0.0.85:53, 6 observations, 0 timeouts, answers in 3.4ms median (slowest 4.4ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - blocky   (not described in policy)
+             resolver 127.0.0.81:53, 6 observations, 0 timeouts, answers in 3.4ms median (slowest 4.3ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - direct   (not described in policy)
+             resolver 127.0.0.44:53, 6 observations, 0 timeouts, answers in 2.1ms median (slowest 3.5ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - dnsmasq  (not described in policy)
+             resolver 127.0.0.80:53, 6 observations, 1 timeouts, answers in 2.6ms median (slowest 3.3ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+  - unbound  (not described in policy)
+             resolver 127.0.0.84:53, 6 observations, 1 timeouts, answers in 2.8ms median (slowest 3.7ms)
+             missing-name check: OK (1 of 1 tests got NXDOMAIN/NODATA)
+Zone versions (latest SOA serial per vantage):
+  - ads.corp.example.: adguard 100500, blocky 1 (DIFFER)
+  - corp.example.: adguard 1, bind 1, blocky 1, direct 1, dnsmasq 1, unbound 1 (same)
+  - dead.example.: direct 1 (same)
+
+SUMMARY
+  #   SEVERITY  FINDING             NAME               TYPE  VANTAGES
+  1   MEDIUM    OUTCOME_DIFFERENCE  ads.corp.example.  A     adguard vs direct
+  2   MEDIUM    OUTCOME_DIFFERENCE  ads.corp.example.  A     bind vs direct
+  3   MEDIUM    OUTCOME_DIFFERENCE  ads.corp.example.  A     direct vs dnsmasq
+  4   MEDIUM    OUTCOME_DIFFERENCE  ads.corp.example.  A     direct vs unbound
+  5   MEDIUM    INCONCLUSIVE        www.dead.example.  A     adguard vs bind
+  6   MEDIUM    INCONCLUSIVE        www.dead.example.  A     adguard vs blocky
+  7   MEDIUM    OUTCOME_DIFFERENCE  www.dead.example.  A     adguard vs direct
+  8   MEDIUM    INCONCLUSIVE        www.dead.example.  A     adguard vs dnsmasq
+  9   MEDIUM    INCONCLUSIVE        www.dead.example.  A     adguard vs unbound
+  10  MEDIUM    INCONCLUSIVE        www.dead.example.  A     bind vs blocky
+  11  MEDIUM    OUTCOME_DIFFERENCE  www.dead.example.  A     bind vs direct
+  12  MEDIUM    INCONCLUSIVE        www.dead.example.  A     bind vs dnsmasq
+  13  MEDIUM    INCONCLUSIVE        www.dead.example.  A     bind vs unbound
+  14  MEDIUM    OUTCOME_DIFFERENCE  www.dead.example.  A     blocky vs direct
+  15  MEDIUM    INCONCLUSIVE        www.dead.example.  A     blocky vs dnsmasq
+  16  MEDIUM    INCONCLUSIVE        www.dead.example.  A     blocky vs unbound
+  17  MEDIUM    INCONCLUSIVE        www.dead.example.  A     direct vs dnsmasq
+  18  MEDIUM    INCONCLUSIVE        www.dead.example.  A     direct vs unbound
+  19  MEDIUM    INCONCLUSIVE        www.dead.example.  A     dnsmasq vs unbound
+  20  LOW       BLOCKED_NAME        ads.corp.example.  A     blocky vs direct
+  21  OK        MATCH               ads.corp.example.  A     adguard vs bind
+  22  OK        MATCH               ads.corp.example.  A     adguard vs blocky
+  23  OK        MATCH               ads.corp.example.  A     adguard vs dnsmasq
+  24  OK        MATCH               ads.corp.example.  A     adguard vs unbound
+  25  OK        MATCH               ads.corp.example.  A     bind vs blocky
+  26  OK        MATCH               ads.corp.example.  A     bind vs dnsmasq
+  27  OK        MATCH               ads.corp.example.  A     bind vs unbound
+  28  OK        MATCH               ads.corp.example.  A     blocky vs dnsmasq
+  29  OK        MATCH               ads.corp.example.  A     blocky vs unbound
+  30  OK        MATCH               ads.corp.example.  A     dnsmasq vs unbound
+  31  OK        MATCH               v4.corp.example.   A     adguard vs bind
+  32  OK        MATCH               v4.corp.example.   A     adguard vs blocky
+  33  OK        MATCH               v4.corp.example.   A     adguard vs direct
+  34  OK        MATCH               v4.corp.example.   A     adguard vs dnsmasq
+  35  OK        MATCH               v4.corp.example.   A     adguard vs unbound
+  36  OK        MATCH               v4.corp.example.   A     bind vs blocky
+  37  OK        MATCH               v4.corp.example.   A     bind vs direct
+  38  OK        MATCH               v4.corp.example.   A     bind vs dnsmasq
+  39  OK        MATCH               v4.corp.example.   A     bind vs unbound
+  40  OK        MATCH               v4.corp.example.   A     blocky vs direct
+  41  OK        MATCH               v4.corp.example.   A     blocky vs dnsmasq
+  42  OK        MATCH               v4.corp.example.   A     blocky vs unbound
+  43  OK        MATCH               v4.corp.example.   A     direct vs dnsmasq
+  44  OK        MATCH               v4.corp.example.   A     direct vs unbound
+  45  OK        MATCH               v4.corp.example.   A     dnsmasq vs unbound
+  46  OK        MATCH               v4.corp.example.   AAAA  adguard vs bind
+  47  OK        MATCH               v4.corp.example.   AAAA  adguard vs blocky
+  48  OK        MATCH               v4.corp.example.   AAAA  adguard vs direct
+  49  OK        MATCH               v4.corp.example.   AAAA  adguard vs dnsmasq
+  50  OK        MATCH               v4.corp.example.   AAAA  adguard vs unbound
+  51  OK        MATCH               v4.corp.example.   AAAA  bind vs blocky
+  52  OK        MATCH               v4.corp.example.   AAAA  bind vs direct
+  53  OK        MATCH               v4.corp.example.   AAAA  bind vs dnsmasq
+  54  OK        MATCH               v4.corp.example.   AAAA  bind vs unbound
+  55  OK        MATCH               v4.corp.example.   AAAA  blocky vs direct
+  56  OK        MATCH               v4.corp.example.   AAAA  blocky vs dnsmasq
+  57  OK        MATCH               v4.corp.example.   AAAA  blocky vs unbound
+  58  OK        MATCH               v4.corp.example.   AAAA  direct vs dnsmasq
+  59  OK        MATCH               v4.corp.example.   AAAA  direct vs unbound
+  60  OK        MATCH               v4.corp.example.   AAAA  dnsmasq vs unbound
+  61  OK        MATCH               www.corp.example.  A     adguard vs bind
+  62  OK        MATCH               www.corp.example.  A     adguard vs blocky
+  63  OK        MATCH               www.corp.example.  A     adguard vs direct
+  64  OK        MATCH               www.corp.example.  A     adguard vs dnsmasq
+  65  OK        MATCH               www.corp.example.  A     adguard vs unbound
+  66  OK        MATCH               www.corp.example.  A     bind vs blocky
+  67  OK        MATCH               www.corp.example.  A     bind vs direct
+  68  OK        MATCH               www.corp.example.  A     bind vs dnsmasq
+  69  OK        MATCH               www.corp.example.  A     bind vs unbound
+  70  OK        MATCH               www.corp.example.  A     blocky vs direct
+  71  OK        MATCH               www.corp.example.  A     blocky vs dnsmasq
+  72  OK        MATCH               www.corp.example.  A     blocky vs unbound
+  73  OK        MATCH               www.corp.example.  A     direct vs dnsmasq
+  74  OK        MATCH               www.corp.example.  A     direct vs unbound
+  75  OK        MATCH               www.corp.example.  A     dnsmasq vs unbound
+  76  OK        MATCH               www.corp.example.  AAAA  adguard vs bind
+  77  OK        MATCH               www.corp.example.  AAAA  adguard vs blocky
+  78  OK        MATCH               www.corp.example.  AAAA  adguard vs direct
+  79  OK        MATCH               www.corp.example.  AAAA  adguard vs dnsmasq
+  80  OK        MATCH               www.corp.example.  AAAA  adguard vs unbound
+  81  OK        MATCH               www.corp.example.  AAAA  bind vs blocky
+  82  OK        MATCH               www.corp.example.  AAAA  bind vs direct
+  83  OK        MATCH               www.corp.example.  AAAA  bind vs dnsmasq
+  84  OK        MATCH               www.corp.example.  AAAA  bind vs unbound
+  85  OK        MATCH               www.corp.example.  AAAA  blocky vs direct
+  86  OK        MATCH               www.corp.example.  AAAA  blocky vs dnsmasq
+  87  OK        MATCH               www.corp.example.  AAAA  blocky vs unbound
+  88  OK        MATCH               www.corp.example.  AAAA  direct vs dnsmasq
+  89  OK        MATCH               www.corp.example.  AAAA  direct vs unbound
+  90  OK        MATCH               www.corp.example.  AAAA  dnsmasq vs unbound
+
+BY LOCATION (the resolver at this location causes these findings; numbers as above)
+  LOW blocky: blocks names (its reply says so). Names: ads.corp.example A.
+  Findings 20.
+
+------------------------------------------------------------------------------
+1. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+adguard gets NXDOMAIN but direct gets 151.101.65.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)                            LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)                      2.0ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NXDOMAIN  nxdomain  - [SOA ads.corp.example. serial 100500]  1.3ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Some filters block a name this way: they say that it does not exist
+    (measured with a BIND 9.18 response policy zone).
+  - adguard's negative answer came with SOA ads.corp.example. serial 100500
+    (negative-cache TTL 86400s).
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: NXDOMAIN ×4
+    | direct: 151.101.65.140 ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+2. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+bind gets NXDOMAIN but direct gets 151.101.65.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)  2.0ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                    1.0ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Some filters block a name this way: they say that it does not exist
+    (measured with a BIND 9.18 response policy zone).
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: NXDOMAIN ×4 |
+    direct: 151.101.65.140 ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+3. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+direct gets 151.101.65.140 but dnsmasq gets NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)  2.0ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NXDOMAIN  nxdomain  -                    0.4ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Some filters block a name this way: they say that it does not exist
+    (measured with a BIND 9.18 response policy zone).
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): direct:
+    151.101.65.140 ×4 | dnsmasq: NXDOMAIN ×4.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+4. [MEDIUM] OUTCOME_DIFFERENCE  ads.corp.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+direct gets 151.101.65.140 but unbound gets NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   answer    151.101.65.140 (60)  2.0ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NXDOMAIN  nxdomain  -                    1.0ms
+
+Interpretation:
+  - One resolver knows the name and the other says it does not exist: the name
+    is missing from one resolver's view of the zone.
+  - Some filters block a name this way: they say that it does not exist
+    (measured with a BIND 9.18 response policy zone).
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): direct:
+    151.101.65.140 ×4 | unbound: NXDOMAIN ×4.
+  - Header flags differ (direct: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+Next steps:
+  - Compare the zone (or view) each resolver serves for this name; check for a
+    missing record or a missing conditional forwarder.
+  - Negative answers are cached for the SOA minimum; re-probe after that
+    interval before concluding the difference is permanent.
+
+------------------------------------------------------------------------------
+5. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+No usable answer from adguard (SERVFAIL (server failure) via 127.0.0.82:53),
+so the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.6ms
+
+Interpretation:
+  - adguard's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: SERVFAIL
+    (server failure) ×4 | bind: SERVFAIL (server failure) ×4.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+6. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+No usable answer from adguard (SERVFAIL (server failure) via 127.0.0.82:53),
+so the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.5ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.3ms
+
+Interpretation:
+  - adguard's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: SERVFAIL
+    (server failure) ×4 | blocky: SERVFAIL (server failure) ×4.
+  - Header flags differ (adguard: qr rd ra; blocky: qr rd). Not treated as a
+    resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+7. [MEDIUM] OUTCOME_DIFFERENCE  www.dead.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+adguard gets SERVFAIL (server failure) but direct gets NOERROR with an empty
+answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   nodata                           - [SOA dead.example. serial 1]  2.2ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  SERVFAIL  servfail (CD=1 retry: servfail)  -                               0.3ms
+
+Interpretation:
+  - SERVFAIL means the server tried and failed (upstream unreachable, broken
+    delegation, DNSSEC); it is not 'name does not exist' and not a timeout.
+  - Re-sending with CD=1 (checking disabled) gave SERVFAIL (server failure)
+    too, so this is not a DNSSEC validation failure: look at the server's
+    upstream and the zone's delegation.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: SERVFAIL
+    (server failure) ×4 | direct: NOERROR with an empty answer (NODATA) ×4.
+
+Next steps:
+  - On adguard's resolver, look at its log for the reason (upstream timeout,
+    lame delegation, validation error) and test the zone's name servers
+    directly.
+  - Re-probe: a SERVFAIL that comes and goes points to an unreachable
+    upstream, a constant one to configuration or DNSSEC.
+
+------------------------------------------------------------------------------
+8. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+No usable answer from adguard (SERVFAIL (server failure) via 127.0.0.82:53),
+so the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  -         timeout (after 2 tries)          -              >15009ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.3ms
+
+Interpretation:
+  - adguard's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: SERVFAIL
+    (server failure) ×4 | dnsmasq: no response (timeout) ×4.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+9. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+No usable answer from adguard (SERVFAIL (server failure) via 127.0.0.82:53),
+so the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  -         timeout (after 2 tries)          -              >15008ms
+
+Interpretation:
+  - adguard's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): adguard: SERVFAIL
+    (server failure) ×4 | unbound: SERVFAIL (server failure) ×3; no response
+    (timeout) ×1.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+10. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+No usable answer from bind (SERVFAIL (server failure) via 127.0.0.85:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.5ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.6ms
+
+Interpretation:
+  - bind's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: SERVFAIL
+    (server failure) ×4 | blocky: SERVFAIL (server failure) ×4.
+  - Header flags differ (bind: qr rd ra; blocky: qr rd). Not treated as a
+    resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+11. [MEDIUM] OUTCOME_DIFFERENCE  www.dead.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+bind gets SERVFAIL (server failure) but direct gets NOERROR with an empty
+answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   nodata                           - [SOA dead.example. serial 1]  2.2ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  SERVFAIL  servfail (CD=1 retry: servfail)  -                               0.6ms
+
+Interpretation:
+  - SERVFAIL means the server tried and failed (upstream unreachable, broken
+    delegation, DNSSEC); it is not 'name does not exist' and not a timeout.
+  - Re-sending with CD=1 (checking disabled) gave SERVFAIL (server failure)
+    too, so this is not a DNSSEC validation failure: look at the server's
+    upstream and the zone's delegation.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: SERVFAIL
+    (server failure) ×4 | direct: NOERROR with an empty answer (NODATA) ×4.
+
+Next steps:
+  - On bind's resolver, look at its log for the reason (upstream timeout, lame
+    delegation, validation error) and test the zone's name servers directly.
+  - Re-probe: a SERVFAIL that comes and goes points to an unreachable
+    upstream, a constant one to configuration or DNSSEC.
+
+------------------------------------------------------------------------------
+12. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+No usable answer from bind (SERVFAIL (server failure) via 127.0.0.85:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  -         timeout (after 2 tries)          -              >15009ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.6ms
+
+Interpretation:
+  - bind's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: SERVFAIL
+    (server failure) ×4 | dnsmasq: no response (timeout) ×4.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+13. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+No usable answer from bind (SERVFAIL (server failure) via 127.0.0.85:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  -         timeout (after 2 tries)          -              >15008ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.6ms
+
+Interpretation:
+  - bind's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): bind: SERVFAIL
+    (server failure) ×4 | unbound: SERVFAIL (server failure) ×3; no response
+    (timeout) ×1.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+14. [MEDIUM] OUTCOME_DIFFERENCE  www.dead.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+blocky gets SERVFAIL (server failure) but direct gets NOERROR with an empty
+answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   nodata                           - [SOA dead.example. serial 1]  2.2ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  SERVFAIL  servfail (CD=1 retry: servfail)  -                               0.5ms
+
+Interpretation:
+  - SERVFAIL means the server tried and failed (upstream unreachable, broken
+    delegation, DNSSEC); it is not 'name does not exist' and not a timeout.
+  - Re-sending with CD=1 (checking disabled) gave SERVFAIL (server failure)
+    too, so this is not a DNSSEC validation failure: look at the server's
+    upstream and the zone's delegation.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): blocky: SERVFAIL
+    (server failure) ×4 | direct: NOERROR with an empty answer (NODATA) ×4.
+  - Header flags differ (blocky: qr rd; direct: qr rd ra). Not treated as a
+    resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+Next steps:
+  - On blocky's resolver, look at its log for the reason (upstream timeout,
+    lame delegation, validation error) and test the zone's name servers
+    directly.
+  - Re-probe: a SERVFAIL that comes and goes points to an unreachable
+    upstream, a constant one to configuration or DNSSEC.
+
+------------------------------------------------------------------------------
+15. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+No usable answer from blocky (SERVFAIL (server failure) via 127.0.0.81:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  -         timeout (after 2 tries)          -              >15009ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.5ms
+
+Interpretation:
+  - blocky's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): blocky: SERVFAIL
+    (server failure) ×4 | dnsmasq: no response (timeout) ×4.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+16. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+No usable answer from blocky (SERVFAIL (server failure) via 127.0.0.81:53), so
+the two locations cannot be compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                          ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  SERVFAIL  servfail (CD=1 retry: servfail)  -              0.5ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  -         timeout (after 2 tries)          -              >15008ms
+
+Interpretation:
+  - blocky's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): blocky: SERVFAIL
+    (server failure) ×4 | unbound: SERVFAIL (server failure) ×3; no response
+    (timeout) ×1.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+17. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+No usable answer from dnsmasq (no response (timeout) via 127.0.0.80:53; no
+reply after 2 tries of 5s each over UDP), so the two locations cannot be
+compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME                  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata                   - [SOA dead.example. serial 1]  2.2ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  -        timeout (after 2 tries)  -                               >15009ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - direct answered NOERROR with an empty answer (NODATA) at the same time.
+  - dnsmasq's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): direct: NOERROR with
+    an empty answer (NODATA) ×4 | dnsmasq: no response (timeout) ×4.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+18. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+No usable answer from unbound (no response (timeout) via 127.0.0.84:53; no
+reply after 2 tries of 5s each over UDP), so the two locations cannot be
+compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME                  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata                   - [SOA dead.example. serial 1]  2.2ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  -        timeout (after 2 tries)  -                               >15008ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - direct answered NOERROR with an empty answer (NODATA) at the same time.
+  - unbound's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): direct: NOERROR with
+    an empty answer (NODATA) ×4 | unbound: SERVFAIL (server failure) ×3; no
+    response (timeout) ×1.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+19. [MEDIUM] INCONCLUSIVE  www.dead.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+No usable answer from dnsmasq (no response (timeout) via 127.0.0.80:53; no
+reply after 2 tries of 5s each over UDP), so the two locations cannot be
+compared for this name.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE  OUTCOME                  ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  -      timeout (after 2 tries)  -              >15009ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  -      timeout (after 2 tries)  -              >15008ms
+
+Interpretation:
+  - A timeout is not a negative answer. NXDOMAIN or an empty NOERROR would be
+    statements about the name; a timeout says nothing about the name at all.
+  - dnsmasq's resolver answered 5 of its 6 queries, so it is reachable; the
+    failure is specific to some names. That usually means the resolver
+    forwards this name (or its sub-zone) to a server it cannot reach.
+  - Re-asked 3 times right after the round-1 disagreement: the difference was
+    reproduced 3/3. Answers seen (first query + re-asks): dnsmasq: no response
+    (timeout) ×4 | unbound: SERVFAIL (server failure) ×3; no response
+    (timeout) ×1.
+
+Next steps:
+  - Re-probe with a longer timeout and over TCP to rule out packet loss.
+  - On the resolver, check where this name is forwarded and whether that
+    upstream is reachable from the resolver.
+
+------------------------------------------------------------------------------
+20. [LOW] BLOCKED_NAME  ads.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+blocky blocks ads.corp.example on purpose: its reply says so (Blocked (EDE
+15): "BLOCKED (lab: ads.corp.example)").
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                                                                          ANSWERS (ttl)                       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NXDOMAIN  nxdomain (server's reason: Blocked (EDE 15): "BLOCKED (lab: ads.corp.example)")  - [SOA ads.corp.example. serial 1]  1.3ms
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR   answer                                                                           151.101.65.140 (60)                 2.0ms
+
+Interpretation:
+  - blocky returned NXDOMAIN; direct returned 151.101.65.140.
+  - The reason comes from the server itself (Extended DNS Errors, RFC 8914):
+    15 is Blocked, 16 Censored and 17 Filtered. So this is a rule, not a fault
+    and not a missing name.
+
+Next steps:
+  - If the name should not be blocked, remove it from the block list of blocky
+    or ask whoever runs it.
+
+------------------------------------------------------------------------------
+21. [OK] MATCH  ads.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)                            LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NXDOMAIN  nxdomain  - [SOA ads.corp.example. serial 100500]  1.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -                                        1.0ms
+
+------------------------------------------------------------------------------
+22. [OK] MATCH  ads.corp.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                                                                          ANSWERS (ttl)                            LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NXDOMAIN  nxdomain (server's reason: Blocked (EDE 15): "BLOCKED (lab: ads.corp.example)")  - [SOA ads.corp.example. serial 1]       1.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NXDOMAIN  nxdomain                                                                         - [SOA ads.corp.example. serial 100500]  1.3ms
+
+Interpretation:
+  - blocky gave a reason with its reply: Blocked (EDE 15): "BLOCKED (lab:
+    ads.corp.example)".
+
+------------------------------------------------------------------------------
+23. [OK] MATCH  ads.corp.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)                            LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NXDOMAIN  nxdomain  -                                        0.4ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NXDOMAIN  nxdomain  - [SOA ads.corp.example. serial 100500]  1.3ms
+
+------------------------------------------------------------------------------
+24. [OK] MATCH  ads.corp.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)                            LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NXDOMAIN  nxdomain  - [SOA ads.corp.example. serial 100500]  1.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NXDOMAIN  nxdomain  -                                        1.0ms
+
+Interpretation:
+  - Header flags differ (adguard: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+25. [OK] MATCH  ads.corp.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                                                                          ANSWERS (ttl)                       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NXDOMAIN  nxdomain (server's reason: Blocked (EDE 15): "BLOCKED (lab: ads.corp.example)")  - [SOA ads.corp.example. serial 1]  1.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NXDOMAIN  nxdomain                                                                         -                                   1.0ms
+
+Interpretation:
+  - blocky gave a reason with its reply: Blocked (EDE 15): "BLOCKED (lab:
+    ads.corp.example)".
+
+------------------------------------------------------------------------------
+26. [OK] MATCH  ads.corp.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NXDOMAIN  nxdomain  -              0.4ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.0ms
+
+------------------------------------------------------------------------------
+27. [OK] MATCH  ads.corp.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NXDOMAIN  nxdomain  -              1.0ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NXDOMAIN  nxdomain  -              1.0ms
+
+Interpretation:
+  - Header flags differ (bind: qr rd ra; unbound: qr aa rd ra). Not treated as
+    a resolution difference: flags such as AA (passed through by a forwarding
+    resolver) and RA vary by implementation without changing the answer
+    clients receive.
+
+------------------------------------------------------------------------------
+28. [OK] MATCH  ads.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                                                                          ANSWERS (ttl)                       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NXDOMAIN  nxdomain (server's reason: Blocked (EDE 15): "BLOCKED (lab: ads.corp.example)")  - [SOA ads.corp.example. serial 1]  1.3ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NXDOMAIN  nxdomain                                                                         -                                   0.4ms
+
+Interpretation:
+  - blocky gave a reason with its reply: Blocked (EDE 15): "BLOCKED (lab:
+    ads.corp.example)".
+
+------------------------------------------------------------------------------
+29. [OK] MATCH  ads.corp.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME                                                                          ANSWERS (ttl)                       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NXDOMAIN  nxdomain (server's reason: Blocked (EDE 15): "BLOCKED (lab: ads.corp.example)")  - [SOA ads.corp.example. serial 1]  1.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NXDOMAIN  nxdomain                                                                         -                                   1.0ms
+
+Interpretation:
+  - blocky gave a reason with its reply: Blocked (EDE 15): "BLOCKED (lab:
+    ads.corp.example)".
+  - Header flags differ (blocky: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+30. [OK] MATCH  ads.corp.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return NXDOMAIN.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE     OUTCOME   ANSWERS (ttl)  LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NXDOMAIN  nxdomain  -              0.4ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NXDOMAIN  nxdomain  -              1.0ms
+
+Interpretation:
+  - Header flags differ (dnsmasq: qr rd ra; unbound: qr aa rd ra). Not treated
+    as a resolution difference: flags such as AA (passed through by a
+    forwarding resolver) and RA vary by implementation without changing the
+    answer clients receive.
+
+------------------------------------------------------------------------------
+31. [OK] MATCH  v4.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.141 (60)  3.6ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+32. [OK] MATCH  v4.corp.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.141 (60)  4.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.141 (60)  3.6ms
+
+------------------------------------------------------------------------------
+33. [OK] MATCH  v4.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.141 (60)  3.5ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.141 (60)  3.6ms
+
+------------------------------------------------------------------------------
+34. [OK] MATCH  v4.corp.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.141 (60)  3.0ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.141 (60)  3.6ms
+
+------------------------------------------------------------------------------
+35. [OK] MATCH  v4.corp.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.141 (60)  3.6ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+36. [OK] MATCH  v4.corp.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.141 (60)  4.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+37. [OK] MATCH  v4.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.141 (60)  3.5ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+38. [OK] MATCH  v4.corp.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.141 (60)  3.0ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+39. [OK] MATCH  v4.corp.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+40. [OK] MATCH  v4.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.141 (60)  3.5ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.141 (60)  4.3ms
+
+------------------------------------------------------------------------------
+41. [OK] MATCH  v4.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.141 (60)  3.0ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.141 (60)  4.3ms
+
+------------------------------------------------------------------------------
+42. [OK] MATCH  v4.corp.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.141 (60)  4.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+43. [OK] MATCH  v4.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.141 (60)  3.5ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.141 (60)  3.0ms
+
+------------------------------------------------------------------------------
+44. [OK] MATCH  v4.corp.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.141 (60)  3.5ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+45. [OK] MATCH  v4.corp.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.141.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.141 (60)  3.0ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.141 (60)  3.7ms
+
+------------------------------------------------------------------------------
+46. [OK] MATCH  v4.corp.example. AAAA  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.8ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.6ms
+
+------------------------------------------------------------------------------
+47. [OK] MATCH  v4.corp.example. AAAA  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.1ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.8ms
+
+------------------------------------------------------------------------------
+48. [OK] MATCH  v4.corp.example. AAAA  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.8ms
+
+------------------------------------------------------------------------------
+49. [OK] MATCH  v4.corp.example. AAAA  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.8ms
+
+------------------------------------------------------------------------------
+50. [OK] MATCH  v4.corp.example. AAAA  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.8ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.7ms
+
+------------------------------------------------------------------------------
+51. [OK] MATCH  v4.corp.example. AAAA  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.1ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.6ms
+
+------------------------------------------------------------------------------
+52. [OK] MATCH  v4.corp.example. AAAA  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.6ms
+
+------------------------------------------------------------------------------
+53. [OK] MATCH  v4.corp.example. AAAA  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.6ms
+
+------------------------------------------------------------------------------
+54. [OK] MATCH  v4.corp.example. AAAA  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.7ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.6ms
+
+------------------------------------------------------------------------------
+55. [OK] MATCH  v4.corp.example. AAAA  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.1ms
+
+------------------------------------------------------------------------------
+56. [OK] MATCH  v4.corp.example. AAAA  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.1ms
+
+------------------------------------------------------------------------------
+57. [OK] MATCH  v4.corp.example. AAAA  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.1ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.7ms
+
+------------------------------------------------------------------------------
+58. [OK] MATCH  v4.corp.example. AAAA  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+
+------------------------------------------------------------------------------
+59. [OK] MATCH  v4.corp.example. AAAA  (direct vs unbound)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.7ms
+
+------------------------------------------------------------------------------
+60. [OK] MATCH  v4.corp.example. AAAA  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return NOERROR with an empty answer (NODATA).
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)                   LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  nodata   - [SOA corp.example. serial 1]  3.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  nodata   - [SOA corp.example. serial 1]  2.7ms
+
+------------------------------------------------------------------------------
+61. [OK] MATCH  www.corp.example. A  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  4.4ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  4.8ms
+
+------------------------------------------------------------------------------
+62. [OK] MATCH  www.corp.example. A  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  4.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  4.8ms
+
+------------------------------------------------------------------------------
+63. [OK] MATCH  www.corp.example. A  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  1.3ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  4.8ms
+
+------------------------------------------------------------------------------
+64. [OK] MATCH  www.corp.example. A  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  4.8ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  2.4ms
+
+------------------------------------------------------------------------------
+65. [OK] MATCH  www.corp.example. A  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  3.1ms
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   151.101.1.140 (60)  4.8ms
+
+------------------------------------------------------------------------------
+66. [OK] MATCH  www.corp.example. A  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  4.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  4.4ms
+
+------------------------------------------------------------------------------
+67. [OK] MATCH  www.corp.example. A  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  1.3ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  4.4ms
+
+------------------------------------------------------------------------------
+68. [OK] MATCH  www.corp.example. A  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  4.4ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  2.4ms
+
+------------------------------------------------------------------------------
+69. [OK] MATCH  www.corp.example. A  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  3.1ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   151.101.1.140 (60)  4.4ms
+
+------------------------------------------------------------------------------
+70. [OK] MATCH  www.corp.example. A  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  1.3ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  4.3ms
+
+------------------------------------------------------------------------------
+71. [OK] MATCH  www.corp.example. A  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  4.3ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  2.4ms
+
+------------------------------------------------------------------------------
+72. [OK] MATCH  www.corp.example. A  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  3.1ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   151.101.1.140 (60)  4.3ms
+
+------------------------------------------------------------------------------
+73. [OK] MATCH  www.corp.example. A  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  1.3ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  2.4ms
+
+------------------------------------------------------------------------------
+74. [OK] MATCH  www.corp.example. A  (direct vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   151.101.1.140 (60)  1.3ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  3.1ms
+
+------------------------------------------------------------------------------
+75. [OK] MATCH  www.corp.example. A  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return 151.101.1.140.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)       LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   151.101.1.140 (60)  3.1ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   151.101.1.140 (60)  2.4ms
+
+------------------------------------------------------------------------------
+76. [OK] MATCH  www.corp.example. AAAA  (adguard vs bind)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   2a04:4e42::396 (60)  5.4ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+77. [OK] MATCH  www.corp.example. AAAA  (adguard vs blocky)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   2a04:4e42::396 (60)  5.4ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+78. [OK] MATCH  www.corp.example. AAAA  (adguard vs direct)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   2a04:4e42::396 (60)  5.4ms
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42::396 (60)  1.8ms
+
+------------------------------------------------------------------------------
+79. [OK] MATCH  www.corp.example. AAAA  (adguard vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   2a04:4e42::396 (60)  5.4ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   2a04:4e42::396 (60)  2.6ms
+
+------------------------------------------------------------------------------
+80. [OK] MATCH  www.corp.example. AAAA  (adguard vs unbound)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  adguard  127.0.0.82:53  NOERROR  answer   2a04:4e42::396 (60)  5.4ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   2a04:4e42::396 (60)  2.8ms
+
+------------------------------------------------------------------------------
+81. [OK] MATCH  www.corp.example. AAAA  (bind vs blocky)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+82. [OK] MATCH  www.corp.example. AAAA  (bind vs direct)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42::396 (60)  1.8ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+83. [OK] MATCH  www.corp.example. AAAA  (bind vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   2a04:4e42::396 (60)  2.6ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+84. [OK] MATCH  www.corp.example. AAAA  (bind vs unbound)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   2a04:4e42::396 (60)  2.8ms
+  2026-12-28 21:09:01  bind     127.0.0.85:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+85. [OK] MATCH  www.corp.example. AAAA  (blocky vs direct)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42::396 (60)  1.8ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+86. [OK] MATCH  www.corp.example. AAAA  (blocky vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   2a04:4e42::396 (60)  2.6ms
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+
+------------------------------------------------------------------------------
+87. [OK] MATCH  www.corp.example. AAAA  (blocky vs unbound)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  blocky   127.0.0.81:53  NOERROR  answer   2a04:4e42::396 (60)  3.4ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   2a04:4e42::396 (60)  2.8ms
+
+------------------------------------------------------------------------------
+88. [OK] MATCH  www.corp.example. AAAA  (direct vs dnsmasq)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42::396 (60)  1.8ms
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   2a04:4e42::396 (60)  2.6ms
+
+------------------------------------------------------------------------------
+89. [OK] MATCH  www.corp.example. AAAA  (direct vs unbound)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  direct   127.0.0.44:53  NOERROR  answer   2a04:4e42::396 (60)  1.8ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   2a04:4e42::396 (60)  2.8ms
+
+------------------------------------------------------------------------------
+90. [OK] MATCH  www.corp.example. AAAA  (dnsmasq vs unbound)
+------------------------------------------------------------------------------
+Both locations return 2a04:4e42::396.
+
+Evidence (every observation used, oldest first; answers in the order received):
+  TIME (UTC)           VANTAGE  RESOLVER       RCODE    OUTCOME  ANSWERS (ttl)        LATENCY
+  2026-12-28 21:09:01  dnsmasq  127.0.0.80:53  NOERROR  answer   2a04:4e42::396 (60)  2.6ms
+  2026-12-28 21:09:01  unbound  127.0.0.84:53  NOERROR  answer   2a04:4e42::396 (60)  2.8ms
+
+==============================================================================
+Notes: answers are compared after sorting and de-duplicating records and ignoring
+TTLs. NODATA (NOERROR, empty), NXDOMAIN and timeout are kept distinct throughout.
+==============================================================================

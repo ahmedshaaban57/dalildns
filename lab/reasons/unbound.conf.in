@@ -1,0 +1,26 @@
+# Unbound for lab/reasons-lab.sh (127.0.0.84): DNS and DNS over TLS, one name
+# blocked with "does not exist", reasons (EDE) turned on, one dead upstream.
+server:
+  interface: 127.0.0.84@53
+  interface: 127.0.0.84@853
+  tls-port: 853
+  ede: yes
+  tls-service-key: "@WORK@/key.pem"
+  tls-service-pem: "@WORK@/cert.pem"
+  access-control: 127.0.0.0/8 allow
+  do-not-query-localhost: no
+  module-config: "iterator"
+  username: ""
+  chroot: ""
+  directory: "@WORK@"
+  pidfile: "@WORK@/unbound.pid"
+  use-syslog: no
+  local-zone: "ads.corp.example." always_nxdomain
+forward-zone:
+  name: "dead.example."
+  forward-addr: 127.0.0.45
+forward-zone:
+  name: "."
+  forward-addr: 127.0.0.44
+remote-control:
+  control-enable: no

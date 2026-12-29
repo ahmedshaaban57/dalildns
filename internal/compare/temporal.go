@@ -154,7 +154,7 @@ func newNameSet(names ...string) map[string]bool {
 	return s
 }
 
-// manyCaches reports whether a resolver (host:port or a DoH URL) is a known
+// manyCaches reports whether a resolver (host:port or an encrypted address) is a known
 // public service. Two answers from it may come from two caches, so their TTLs
 // say nothing about one stored copy. Seen on a laptop: 1.1.1.1 gave brave.com
 // TTL 0 twice, 6 s apart, because the site's own server gives TTLs that jump
@@ -163,6 +163,9 @@ func newNameSet(names ...string) map[string]bool {
 func manyCaches(resolver string) bool {
 	if u, err := url.Parse(resolver); err == nil && u.Scheme == "https" {
 		return publicServices[strings.ToLower(u.Hostname())]
+	}
+	if h, _, err := probe.SplitDoT(resolver); err == nil && probe.IsDoT(resolver) {
+		return publicServices[strings.ToLower(h)]
 	}
 	host, _, err := net.SplitHostPort(resolver)
 	return err == nil && publicServices[strings.ToLower(host)]

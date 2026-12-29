@@ -1,4 +1,8 @@
-# Competitor study (Phase 2, Part A)
+# Competitor study
+
+> **Read [section 8](#8-update-28-december-2026) first.** It is the newest comparison. Sections 1 to 7 are
+> the first study, of 20 December; what they call missing in dnsrel (retries, encrypted DNS, Extended DNS Errors,
+> the missing-name check, DNSSEC hints) has been built since.
 
 Date: 2026-12-20.
 This study reads other tools to find ideas and gaps. It copies no code and no long text. All "ideas" are our own re-implementations in plain words.
@@ -163,3 +167,46 @@ An oracle here means: a tool that is not ours, run against the same local test s
 - The respdiff entry relies on the earlier REA study; the code was re-read, the tool was not re-run.
 - The `dnseval` early-break loss problem comes from reading `dnsdiag/dns.py`; we ran dnseval only against steady servers (always silent, always NX, always TC), which cannot show it.
 - GitLab `gitlab.nic.cz/knot/resolver-benchmarking` was not tried.
+
+## 8. Update, 28 December 2026
+
+### 8.1 Same faults, different tools (run)
+
+`lab/planted_faults.py` starts two DNS servers on this machine. The first is right; the second has one
+fault per name. Each tool was run against both.
+
+| Fault on the second server | dig 9.18, q, dnslookup (one server per run) | doggo (both at once) | dnseval, DNSDiag 2.10.1 | dnsrel |
+|---|---|---|---|---|
+| Wrong address | Shown; you compare by eye | Both addresses, side by side | Not visible: NOERROR for both | UNEXPECTED_DIFFERENCE, HIGH |
+| Existing name "does not exist" | NXDOMAIN | The server is missing from the table, exit code 0 | NXDOMAIN | OUTCOME_DIFFERENCE, MEDIUM |
+| Name blocked with 0.0.0.0 | Shown | Shown | Not visible | BLOCKED_NAME, LOW |
+| No reply | Timeout | Error message, exit code 2 | No Response, 100% lost | INCONCLUSIVE, MEDIUM, never "does not exist" |
+| SERVFAIL | Shown (dig) | The server is missing from the table, exit code 0 | SERVFAIL | OUTCOME_DIFFERENCE, MEDIUM |
+| Wrong answer for IPv6 only | Shown if you ask for AAAA | The server is missing from the table | NXDOMAIN | OUTCOME_DIFFERENCE, MEDIUM |
+| Invents addresses for missing names | If you think of asking | If you think of asking | If you think of asking | NXDOMAIN_REWRITING, HIGH, without being asked |
+
+### 8.2 Where dnsrel stands
+
+"Run" means that we ran it ourselves, in this study or in the earlier ones; "read" means its own documentation only.
+
+| Product | How we know it | dnsrel against it |
+|---|---|---|
+| dig, kdig | run | Better at comparing and explaining, equal at reading a reply (they are our judges), behind in options for one query |
+| doggo, q, dnslookup | run | Better at the verdict; behind in transports (they speak DNS over QUIC) |
+| DNSDiag | run | Better at comparing answers; behind in latency statistics and tracing |
+| DNSViz | run in the hard tests | Far behind in DNSSEC, on purpose |
+| respdiff, blackbox_exporter | run (F7, F8, F12) | Better at intermittent differences, cut-off answers and explanations; behind in volume and in monitoring other services |
+| [Digger](https://github.com/tobagin/digger) 2.10 (GNOME) | read | The closest one: it shows several resolvers side by side. Its page mentions no verdict |
+| Zonemaster | read | Not competing: it tests how a domain is set up |
+| [OONI Probe](https://ooni.org/nettest/web-connectivity/) | read | Similar idea (compare with a control), other purpose: measuring censorship and publishing it |
+| [GRC DNS Benchmark](https://www.grc.com/dns/benchmark.htm) 2 (paid, Windows) | read | Not competing in speed measurements |
+| [ThousandEyes](https://www.thousandeyes.com/solutions/dns-monitoring), Catchpoint, Datadog (paid) | read | Behind: they measure from many places in the world, all the time, with support. dnsrel is free and sees your own network without an account |
+| [DNS Spy](https://dnsspy.io), Site24x7, PRTG, Uptrends, Better Stack (paid) | read | Different: they watch your domain; dnsrel looks at what your computer is told |
+
+No tool that we ran judges old cached answers, separates normal differences of big sites from wrong ones by
+certificate, or says what to do in plain words.
+
+### 8.3 Left out on purpose
+
+Speed benchmarks, DNS over QUIC, WHOIS, block lists, zone checks and monitoring from other countries. Each is a
+product of its own, and none is needed to answer "why do I get a different answer?".

@@ -31,6 +31,75 @@ var Parallel = 16
 // then, for names where any two vantages disagree or any answer has TTL 0
 // (compare.LooksExpired), re-asks all vantages n times, started gap apart. Re-asks carry Mode=recheck and the same round.
 func Round(ctx context.Context, probers []probe.Prober, queries []sim.Query, round, n int, gap time.Duration) []probe.Result {
+	return ask(ctx, probers, queries, round, n, gap, false)
+}
+
+// latePerServer bounds how many unanswered names one server is asked again with
+// a longer wait in one round.
+const latePerServer = 8
+
+// askLate asks the names that a server left unanswered once more, with a longer
+// wait. A quick reply means that the first questions were lost, so it takes the
+// place of the timeout; a slow one is noted on it (LateMS). A server that
+// answered nothing is asked for one name first, so that silence costs little.
+func askLate(ctx context.Context, probers []probe.Prober, queries []sim.Query, byName [][]probe.Result) *sync.WaitGroup {
+	var wg sync.WaitGroup
+	for pi, pr := range probers {
+		var open []int
+		alive := false
+		for qi := range queries {
+			alive = alive || byName[qi][pi].RCode != ""
+			if byName[qi][pi].Outcome == probe.OutcomeTimeout {
+				open = append(open, qi)
+			}
+		}
+		if len(open) == 0 || ctx.Err() != nil {
+			continue
+		}
+		open = open[:min(len(open), latePerServer)]
+		again := func(qi int) bool {
+			first := &byName[qi][pi]
+			late := pr.QueryPatiently(ctx, queries[qi].Name, queries[qi].Type)
+			switch {
+			case late.RCode == "":
+				return false
+			case late.LatencyMS > float64(first.TimeoutMS):
+				first.LateOutcome, first.LateMS = late.Outcome, late.LatencyMS
+			default:
+				*first = afterLoss(*first, late)
+			}
+			return true
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if !alive {
+				if !again(open[0]) {
+					return
+				}
+				open = open[1:]
+			}
+			var inner sync.WaitGroup
+			for _, qi := range open {
+				inner.Add(1)
+				go func() { defer inner.Done(); again(qi) }()
+			}
+			inner.Wait()
+		}()
+	}
+	return &wg
+}
+
+// afterLoss is reply, told as the answer to a further try of first.
+func afterLoss(first, reply probe.Result) probe.Result {
+	reply.Round, reply.TimeoutMS = first.Round, first.TimeoutMS
+	lost := max(first.Tries, 1)
+	reply.Tries = lost + 1
+	reply.LatencyMS += float64(lost * first.TimeoutMS)
+	return reply
+}
+
+func ask(ctx context.Context, probers []probe.Prober, queries []sim.Query, round, n int, gap time.Duration, late bool) []probe.Result {
 	byName := make([][]probe.Result, len(queries))
 	for qi := range queries {
 		byName[qi] = make([]probe.Result, len(probers))
@@ -50,19 +119,20 @@ func Round(ctx context.Context, probers []probe.Prober, queries []sim.Query, rou
 		}
 	}
 	wg.Wait()
-	var out []probe.Result
+	reask := make([]bool, len(queries))
 	for qi := range queries {
-		out = append(out, byName[qi]...)
+		reask[qi] = n > 0 && (compare.Disagree(byName[qi]) || compare.LooksExpired(byName[qi]))
 	}
-	if n <= 0 {
-		return out
+	var lates *sync.WaitGroup
+	if late {
+		lates = askLate(ctx, probers, queries, byName) // at the same time as the re-asks
 	}
 
 	// re[qi][i-1][pi] holds re-ask i of query qi from prober pi.
 	re := make([][][]probe.Result, len(queries))
 	var outer sync.WaitGroup
 	for qi, q := range queries {
-		if !compare.Disagree(byName[qi]) && !compare.LooksExpired(byName[qi]) {
+		if !reask[qi] {
 			continue
 		}
 		re[qi] = make([][]probe.Result, n)
@@ -95,6 +165,13 @@ func Round(ctx context.Context, probers []probe.Prober, queries []sim.Query, rou
 		}()
 	}
 	outer.Wait()
+	if lates != nil {
+		lates.Wait()
+	}
+	var out []probe.Result
+	for qi := range queries {
+		out = append(out, byName[qi]...)
+	}
 	for qi := range queries {
 		for _, attempt := range re[qi] {
 			for _, r := range attempt {
@@ -179,15 +256,12 @@ func NXRound(ctx context.Context, probers []probe.Prober, zone string, round int
 }
 
 // askLonger tells a slow server from a silent one: after a timeout it asks for
-// another fresh name once and waits three times as long. (One home router needed 3 s
-// to say "not found" while every try waited 2 s.)
+// another fresh name with a longer wait (probe.QueryPatiently).
 func askLonger(ctx context.Context, pr probe.Prober, zone string, first probe.Result) probe.Result {
-	if pr.Timeout == 0 {
-		pr.Timeout = 2 * time.Second
+	late := pr.QueryPatiently(ctx, probe.NXName(zone), "A")
+	if late.RCode != "" && late.LatencyMS <= float64(first.TimeoutMS) {
+		return afterLoss(first, late)
 	}
-	pr.Timeout *= 3
-	pr.Tries, pr.NoPlainRetry = 1, true
-	late := pr.Query(ctx, probe.NXName(zone), "A")
 	switch late.Outcome {
 	case probe.OutcomeNXDomain, probe.OutcomeNoData:
 		first.LateOutcome, first.LateMS = late.Outcome, late.LatencyMS
@@ -197,11 +271,11 @@ func askLonger(ctx context.Context, pr probe.Prober, zone string, first probe.Re
 	return first
 }
 
-// RoundNX is Round plus the missing-name check, run at the same time so it
+// RoundNX is Round plus a longer wait for unanswered names and the missing-name check, run at the same time so it
 // adds no waiting to the round unless a server times out on it. nxZone "" turns the check off.
 func RoundNX(ctx context.Context, probers []probe.Prober, queries []sim.Query, round, n int, gap time.Duration, nxZone string) []probe.Result {
 	if nxZone == "" {
-		return Round(ctx, probers, queries, round, n, gap)
+		return ask(ctx, probers, queries, round, n, gap, true)
 	}
 	var nx []probe.Result
 	done := make(chan struct{})
@@ -209,7 +283,7 @@ func RoundNX(ctx context.Context, probers []probe.Prober, queries []sim.Query, r
 		defer close(done)
 		nx = NXRound(ctx, probers, nxZone, round)
 	}()
-	out := Round(ctx, probers, queries, round, n, gap)
+	out := ask(ctx, probers, queries, round, n, gap, true)
 	<-done
 	return append(out, nx...)
 }

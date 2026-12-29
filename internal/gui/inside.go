@@ -36,7 +36,7 @@ func markGateways(servers []Server, gateways []probe.Gateway) {
 func outsideServers(servers []Server) map[string]bool {
 	out := map[string]bool{}
 	for _, s := range servers {
-		if probe.IsDoH(s.Addr) || compare.PublicUnicast(hostOf(s.Addr)) || s.isGateway() {
+		if probe.IsEncrypted(s.Addr) || compare.PublicUnicast(hostOf(s.Addr)) || s.isGateway() {
 			out[s.Label] = true
 		}
 	}
@@ -46,7 +46,7 @@ func outsideServers(servers []Server) map[string]bool {
 // insideServer reports whether s is a private server that is not the router,
 // such as the DNS server of a VPN or a company.
 func insideServer(s Server) bool {
-	return !s.isGateway() && !probe.IsDoH(s.Addr) && compare.PrivateUnicast(hostOf(s.Addr))
+	return !s.isGateway() && !probe.IsEncrypted(s.Addr) && compare.PrivateUnicast(hostOf(s.Addr))
 }
 
 // ownNamesOnly returns the servers whose errors for other names are normal: VPN

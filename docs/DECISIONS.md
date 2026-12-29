@@ -21,6 +21,10 @@ Choices made while building, why, and how to undo each one. Most were made on
 | D20 | compare | A low TTL that stays the same counts as stale serving only after the last copy with more time left could have expired. | 8.8.8.8 returned TTL 300, 16, 16 within 22 s: several caches behind one address, wrongly called stale. | `heldCopyCouldHaveExpired` in `internal/compare/temporal.go`. |
 | D21 | GitHub | The workflows start by hand only. | The owner does not want automatic CI runs. Tests run locally (`scripts/verify.sh`, `make hard`). | Add `push:` and `pull_request:` back in `.github/workflows/ci.yml`. |
 | D22 | licence | MIT, copyright Ahmed Shaaban. | The owner chose it on 22 Dec 2026: short, widely known, and it keeps the author's name. Every library in the program allows it. | `LICENSE`; the Windows zip carries it as `LICENSE.txt`. |
+| D23 | review | Added: hosts file, IPv6, DNS over TLS, the server's own reason. Left out: DNS over QUIC, speed benchmark, WHOIS, block lists, zone checks, reading NRPT. | The first group answers "why do I get a different answer?". The second belongs to other products, and good ones exist. | `internal/gui/extra.go`, `internal/probe/dot.go`, `ede.go`. |
+| D24 | review | IPv6 problems are shown only with proof. | Many homes have no IPv6; a wrong warning is worse than none. | `checkIPv6` in `internal/gui/extra.go`. |
+| D25 | review | The programs in the labs (CoreDNS, Blocky, Pi-hole, ...) stay at their recorded versions. | The evidence in `docs/evidence` belongs to those versions. They are never part of the program. | `scripts/fetch-upstream.sh`. |
+| D27 | review | Silence proves nothing by itself: a lost reply is never told as a difference, dropped EDNS or a wrong address. | The Windows test ran on Wi-Fi that lost 10 to 13% of packets and two healthy servers were blamed. The next one had a router that needs 3 s to say "not found". | `silentPair` in `internal/compare/recheck.go`, `fillLost` there, `askLate` in `internal/recheck/recheck.go`, `TestEveryMessageForEveryFault` in `internal/gui`, `ednsReplied` in `edns.go`, `SiteNoReply` in `internal/probe/sitecheck.go`. |
 
 ## Test tools
 

@@ -110,8 +110,13 @@ type Finding struct {
 	// certificate (Options.Sites).
 	NotTheSite []string `json:"not_the_site,omitempty"`
 	// Unconfirmed is set when servers gave different public addresses and
-	// Options.Sites holds no proof for or against any address of the name.
+	// Options.Sites holds no proof for or against any address of the name, or
+	// the address of one of the two did not reply in time to be checked.
 	Unconfirmed bool `json:"unconfirmed,omitempty"`
+	// LateMS is set on an INCONCLUSIVE finding when the side without an answer
+	// did reply after a longer wait, and says the same as the other side about
+	// whether the name exists: it is slow with this name, not silent.
+	LateMS float64 `json:"late_ms,omitempty"`
 	// Inside is the vantage that gave the inside address of an INTERNAL_NAME.
 	Inside string `json:"inside,omitempty"`
 	// runsApart is set when the pairs come from separate runs: the longest
@@ -208,6 +213,9 @@ type VantageInfo struct {
 	// NoReply counts every query without a reply: the timeouts plus the ones
 	// that failed at once, such as "connection refused".
 	NoReply int `json:"no_reply"`
+	// AnsweredLater counts replies to re-asks, to questions with a longer wait
+	// and to the missing-name check. A server with any is not silent, whatever NoReply says.
+	AnsweredLater int `json:"answered_later,omitempty"`
 	// Latency of the queries this vantage's resolver answered (answer,
 	// NODATA or NXDOMAIN); zero when none were answered.
 	MedianMS float64 `json:"median_latency_ms,omitempty"`
@@ -294,6 +302,11 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 	}
 
 	vantages := sortedKeys(byVantage)
+	nxFindings, nxStatus := missingNames(nxprobes, byVantage)
+	slowMissing := map[string]bool{}
+	for _, f := range nxFindings {
+		slowMissing[f.VantageA] = MissingNameDelay(f) > 0
+	}
 	for _, v := range vantages {
 		vi := VantageInfo{Name: v, Count: len(byVantage[v])}
 		if d, ok := pol.Vantages[v]; ok {
@@ -302,7 +315,6 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 			rep.Warnings = append(rep.Warnings, fmt.Sprintf("vantage %q is not described in the policy", v))
 		}
 		rs := map[string]bool{}
-		var lat []float64
 		for _, o := range byVantage[v] {
 			rs[o.Resolver] = true
 			if o.Outcome == probe.OutcomeTimeout {
@@ -311,11 +323,25 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 			if o.RCode == "" && (o.Outcome == probe.OutcomeTimeout || o.Outcome == probe.OutcomeError) {
 				vi.NoReply++
 			}
-			if usable(o) {
-				lat = append(lat, o.LatencyMS)
+			if o.LateMS > 0 {
+				vi.AnsweredLater++
 			}
 		}
-		vi.MedianMS, vi.MaxMS = latencyStats(lat)
+		for _, byV := range rc {
+			for _, again := range byV[v] {
+				for _, o := range again {
+					if o.RCode != "" {
+						vi.AnsweredLater++
+					}
+				}
+			}
+		}
+		for _, o := range nxprobes {
+			if o.Vantage == v && o.RCode != "" {
+				vi.AnsweredLater++
+			}
+		}
+		vi.MedianMS, vi.MaxMS = usualLatency(byVantage[v], slowMissing[v])
 		vi.Resolvers = sortedKeys(rs)
 		rep.Vantages = append(rep.Vantages, vi)
 	}
@@ -379,7 +405,6 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 	settleInternal(&rep)
 	rep.Zones = zoneViews(zones)
 	rep.Snoop = assessSnoop(snoops)
-	nxFindings, nxStatus := missingNames(nxprobes, byVantage)
 	for i := range rep.Vantages {
 		rep.Vantages[i].MissingName = nxStatus[rep.Vantages[i].Name]
 	}
@@ -389,7 +414,7 @@ func RunWith(obs []probe.Result, pol *policy.Policy, opt Options) Report {
 		if rep.Findings[i].runsApart == 0 {
 			// Re-asks of separate runs were not taken side by side, so they
 			// cannot show whether the difference was reproduced.
-			changed = applyRechecks(&rep.Findings[i], rc, ctx.window)
+			changed = ctx.fillLost(&rep.Findings[i], rc) || applyRechecks(&rep.Findings[i], rc, ctx.window)
 		}
 		if checkFlapping(&rep.Findings[i]) {
 			changed = true
@@ -604,6 +629,15 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 	tb := analyseVantage(b, c.tol, c.stale)
 
 	switch {
+	case decl == nil && filteredSide(last) != "":
+		v := filteredSide(last)
+		f.Class = ClassBlocked
+		f.Summary = fmt.Sprintf("%s blocks %s on purpose: its reply says so (%s).", v, strings.TrimSuffix(name, "."), pick(last, v).EDEText())
+		f.Interpretation = append(f.Interpretation,
+			fmt.Sprintf("%s returned %s; %s returned %s.", va, describe(last.A), vb, describe(last.B)),
+			"The reason comes from the server itself (Extended DNS Errors, RFC 8914): 15 is Blocked, 16 Censored and 17 Filtered. So this is a rule, not a fault and not a missing name.")
+		f.NextSteps = append(f.NextSteps, "If the name should not be blocked, remove it from the block list of "+v+" or ask whoever runs it.")
+		f.Causes = append(f.Causes, Cause{Vantage: v, Issue: "blocks names (its reply says so)"})
 	case last.Kind == PairNoAnswer && servfailVsAnswer(last):
 		servfailDifference(&f, last)
 	case last.Kind == PairNoAnswer:
@@ -669,11 +703,20 @@ func (c *context) compare(name, typ, va, vb string, a, b []probe.Result) (Findin
 		f.Interpretation = append(f.Interpretation, fmt.Sprintf(
 			"The two locations were not asked at the same time (up to %s apart), so the record may simply have changed in between. Repeat both runs: a difference that comes back each time belongs to the location, not to the time.", apart.Round(time.Second)))
 	}
+	if f.Class != ClassBlocked {
+		for _, o := range []probe.Result{last.A, last.B} {
+			if t := o.EDEText(); t != "" {
+				f.Interpretation = append(f.Interpretation, fmt.Sprintf("%s gave a reason with its reply: %s.", o.Vantage, t))
+			}
+		}
+	}
 	f.Severity = max(f.Severity, severityOf(f.Class))
 	switch {
 	case f.Class == ClassUnexpected && c.sites != nil && len(f.NotTheSite) == 0 && allPublic(last.A) && allPublic(last.B):
 		f.Severity = SevMedium
 		f.Interpretation = append(f.Interpretation, "Every address is a public one, and it could not be confirmed that they all belong to the site. Big sites often give each server a different address.")
+	case f.Class == ClassInconclusive && f.LateMS > 0:
+		f.Severity = SevLow
 	case f.Class == ClassBlocked && c.pol.FindCDN(name, typ) != nil:
 		f.Severity = SevMedium // a well-known site, not an ad server
 	}
@@ -704,10 +747,9 @@ func (c *context) unconfirmed(f *Finding, rc rechecks) {
 	if !ok {
 		return
 	}
+	settled := false // some address of the name was proven or ruled out
 	for _, r := range checked {
-		if r != probe.SiteUnknown {
-			return
-		}
+		settled = settled || r == probe.SiteOK || r == probe.SiteBad
 	}
 	seen := append([]probe.Result{}, f.Evidence...)
 	for _, v := range []string{f.VantageA, f.VantageB} {
@@ -719,13 +761,23 @@ func (c *context) unconfirmed(f *Finding, rc rechecks) {
 		if usable(o) && !allPublic(o) {
 			return
 		}
+		// Next to an address that is the site, one that refuses to prove itself
+		// is suspicious. One that only did not reply in time is not.
+		if s := c.site(f.QName, o); usable(o) && settled && s != probe.SiteOK && s != probe.SiteNoReply {
+			return
+		}
 	}
 	f.Unconfirmed, f.Severity = true, SevLow
-	f.Interpretation = append(f.Interpretation, "None of the addresses could be confirmed or ruled out by a security certificate, so this difference is not evidence against any server.")
+	why := "None of the addresses could be confirmed or ruled out by a security certificate"
+	if settled {
+		why = "At least one address did not reply in time to show its security certificate"
+	}
+	f.Interpretation = append(f.Interpretation, why+", so this difference is not evidence against any server.")
 }
 
 // site is what is known about the addresses of one answer: bad when any was
-// shown not to be the site, ok when at least one proved that it is.
+// shown not to be the site, ok when at least one proved that it is, no reply
+// when time ran out for one and none settled it.
 func (c *context) site(name string, o probe.Result) probe.SiteCheck {
 	out := probe.SiteUnknown
 	for _, a := range probe.Addresses(o.Answers) {
@@ -734,6 +786,10 @@ func (c *context) site(name string, o probe.Result) probe.SiteCheck {
 			return probe.SiteBad
 		case probe.SiteOK:
 			out = probe.SiteOK
+		case probe.SiteNoReply:
+			if out == probe.SiteUnknown {
+				out = probe.SiteNoReply
+			}
 		}
 	}
 	return out
@@ -775,6 +831,19 @@ func blockedSide(p Pair) string {
 	case DeadEnd(p.A) && open(p.B):
 		return p.A.Vantage
 	case DeadEnd(p.B) && open(p.A):
+		return p.B.Vantage
+	}
+	return ""
+}
+
+// filteredSide is the vantage that says itself that it withholds the name (EDE
+// 15 to 17) and gives no public address, while the other gives one, or "". A
+// blocking server that does give a public address is judged by that address.
+func filteredSide(p Pair) string {
+	switch {
+	case p.A.Filtered() && !allPublic(p.A) && allPublic(p.B):
+		return p.A.Vantage
+	case p.B.Filtered() && !allPublic(p.B) && allPublic(p.A):
 		return p.B.Vantage
 	}
 	return ""
@@ -845,6 +914,13 @@ func (c *context) inconclusive(f *Finding, last Pair) {
 	if usable(good) {
 		f.Interpretation = append(f.Interpretation, fmt.Sprintf("%s answered %s at the same time.", good.Vantage, describe(good)))
 	}
+	if ms, ok := agreesLate(f, bad, good); ok {
+		f.LateMS = ms
+		f.Summary = fmt.Sprintf("%s needs about %.1f seconds to answer for this name, longer than one try waits.", bad.Vantage, ms/1000)
+		f.Interpretation = append(f.Interpretation, "The question was asked again with a longer wait and was answered. The late reply says the same as the other location about whether the name exists, so the server is slow with this name, not silent.")
+		f.NextSteps = append(f.NextSteps, "Ask the resolver's upstream directly to see where the delay comes from; -timeout 5s makes dnsrel wait longer.")
+		return
+	}
 	// Is this resolver failing for everything, or only for this name?
 	total, failed := 0, 0
 	for _, o := range c.byVantage[bad.Vantage] {
@@ -868,6 +944,30 @@ func (c *context) inconclusive(f *Finding, last Pair) {
 	f.NextSteps = append(f.NextSteps,
 		"Re-probe with a longer timeout and over TCP to rule out packet loss.",
 		"On the resolver, check where this name is forwarded and whether that upstream is reachable from the resolver.")
+}
+
+// agreesLate returns how long bad's vantage took when it did answer this name
+// after a longer wait, in any round, and that reply agrees with good (or with
+// good's own late reply) about whether the name has a record.
+func agreesLate(f *Finding, bad, good probe.Result) (float64, bool) {
+	late := func(v string) (out probe.Outcome, ms float64) {
+		for _, o := range f.Evidence { // oldest first
+			if o.Vantage == v && o.Mode == "" && o.LateMS > 0 {
+				out, ms = o.LateOutcome, max(ms, o.LateMS)
+			}
+		}
+		return out, ms
+	}
+	if bad.Outcome != probe.OutcomeTimeout {
+		return 0, false
+	}
+	b, ms := late(bad.Vantage)
+	g := good.Outcome
+	if g == probe.OutcomeTimeout {
+		g, _ = late(good.Vantage)
+	}
+	negative := func(o probe.Outcome) bool { return o == probe.OutcomeNXDomain || o == probe.OutcomeNoData }
+	return ms, ms > 0 && (b == probe.OutcomeAnswer && g == b || negative(b) && negative(g))
 }
 
 func (c *context) declared(f *Finding, decl *policy.SplitHorizon, last Pair) {
@@ -1250,6 +1350,46 @@ func fmtTime(t time.Time) string {
 }
 
 // latencyStats returns the median and the maximum of ms (0, 0 when empty).
+// minRepeated is how many answers it takes to call repeated questions the rule
+// and not bad luck.
+const minRepeated = 4
+
+// waitedForLost is the part of the latency that was spent waiting for replies
+// that never came.
+func waitedForLost(o probe.Result) float64 {
+	lost := max(o.Tries-1, 0)
+	if o.EDNSFallback {
+		lost = max(o.Tries, 1)
+	}
+	return float64(lost * o.TimeoutMS)
+}
+
+// usualLatency is the median and the longest time of the answered queries. A
+// "not found" that came late, or any from a server that is slow with missing
+// names, is left out: the missing-name check judges those.
+func usualLatency(obs []probe.Result, slowMissing bool) (median, longest float64) {
+	var lat, quick []float64 // quick: without the waits for lost replies
+	repeated := 0
+	for _, o := range obs {
+		lost := waitedForLost(o)
+		if !usable(o) || o.Outcome != probe.OutcomeAnswer && (slowMissing || lost > 0) {
+			continue
+		}
+		lat, quick = append(lat, o.LatencyMS), append(quick, max(0, o.LatencyMS-lost))
+		if lost > 0 {
+			repeated++
+		}
+	}
+	median, longest = latencyStats(lat)
+	if len(lat) < minRepeated || 3*repeated <= 2*len(lat) {
+		// A lost packet says nothing about the server's speed. Only when most
+		// questions had to be repeated does the wait count: then it is what
+		// programs get from this server.
+		median, _ = latencyStats(quick)
+	}
+	return median, longest
+}
+
 func latencyStats(ms []float64) (median, max float64) {
 	if len(ms) == 0 {
 		return 0, 0

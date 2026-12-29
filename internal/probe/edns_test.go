@@ -23,8 +23,11 @@ func TestPlainDNSFallbackWhenEDNSIsDropped(t *testing.T) {
 		t.Fatalf("%s fallback=%v tries=%d", r.Outcome, r.EDNSFallback, r.Tries)
 	}
 	qs := ts.Queries()
-	if len(qs) != 3 || qs[0].IsEdns0() == nil || qs[1].IsEdns0() == nil || qs[2].IsEdns0() != nil {
-		t.Fatalf("want 2 EDNS tries then 1 plain query, got %d queries", len(qs))
+	if len(qs) != 4 || qs[0].IsEdns0() == nil || qs[1].IsEdns0() == nil || qs[2].IsEdns0() != nil || qs[3].IsEdns0() == nil {
+		t.Fatalf("want 2 EDNS tries, 1 plain query and 1 EDNS question to make sure, got %d queries", len(qs))
+	}
+	if r.EDNSAnswered || r.LatencyMS > 290 {
+		t.Errorf("answered=%v latency=%.0fms: the last question is no part of the lookup", r.EDNSAnswered, r.LatencyMS)
 	}
 	if r.LatencyMS < 200 {
 		t.Errorf("latency %.0fms must include both timed-out EDNS tries", r.LatencyMS)
@@ -51,5 +54,28 @@ func TestNoFallbackWhenEDNSWorks(t *testing.T) {
 	r := Prober{Vantage: "v", Resolver: ts.Addr, Timeout: 100 * time.Millisecond}.Query(context.Background(), "x.corp.example", "A")
 	if r.EDNSFallback || len(ts.Queries()) != 1 {
 		t.Fatalf("fallback=%v queries=%d", r.EDNSFallback, len(ts.Queries()))
+	}
+}
+
+// A weak connection that loses two packets and then works is not a path that
+// drops EDNS (Windows laptop test of 1.0.0, 10 to 13% packet loss).
+func TestLostPacketsAreNotDroppedEDNS(t *testing.T) {
+	ts := startTestServer(t, func(n int, req *dns.Msg) *dns.Msg {
+		if n <= 2 {
+			return nil
+		}
+		return answerA(req, "192.0.2.7")
+	})
+	for _, size := range []int{0, 4096} {
+		ts.mu.Lock()
+		ts.log = nil
+		ts.mu.Unlock()
+		r := Prober{Vantage: "v", Resolver: ts.Addr, Timeout: 100 * time.Millisecond, UDPSize: size, Source: "127.0.0.1"}.Query(context.Background(), "x.corp.example", "A")
+		if r.Outcome != OutcomeAnswer || !r.EDNSFallback || !r.EDNSAnswered {
+			t.Errorf("size %d: %s fallback=%v answered=%v", size, r.Outcome, r.EDNSFallback, r.EDNSAnswered)
+		}
+		if qs := ts.Queries(); len(qs) != 4 || qs[3].IsEdns0() == nil || qs[3].IsEdns0().UDPSize() != map[int]uint16{0: 1232, 4096: 4096}[size] {
+			t.Errorf("size %d: the EDNS question was not asked again as before", size)
+		}
 	}
 }

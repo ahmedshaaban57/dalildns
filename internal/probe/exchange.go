@@ -21,11 +21,16 @@ func exchange(ctx context.Context, c *dns.Client, m *dns.Msg, addr string) (*dns
 	if err != nil {
 		return nil, err
 	}
+	return exchangeOn(ctx, co, c.Net == "" || strings.HasPrefix(c.Net, "udp"), c.Timeout, m, addr)
+}
+
+// exchangeOn asks m on an open connection, reads the reply and closes it.
+func exchangeOn(ctx context.Context, co *dns.Conn, udp bool, timeout time.Duration, m *dns.Msg, addr string) (*dns.Msg, error) {
 	defer co.Close()
 	if opt := m.IsEdns0(); opt != nil && opt.UDPSize() >= dns.MinMsgSize {
 		co.UDPSize = opt.UDPSize()
 	}
-	deadline := time.Now().Add(c.Timeout)
+	deadline := time.Now().Add(timeout)
 	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
 		deadline = d
 	}
@@ -33,7 +38,6 @@ func exchange(ctx context.Context, c *dns.Client, m *dns.Msg, addr string) (*dns
 	if err := co.WriteMsg(m); err != nil {
 		return nil, err
 	}
-	udp := c.Net == "" || strings.HasPrefix(c.Net, "udp")
 	for {
 		raw, err := co.ReadMsgHeader(nil)
 		if err != nil {

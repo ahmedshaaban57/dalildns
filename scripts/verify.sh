@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # One-shot verification from a fresh checkout:
-#   1. install REA project-locally (tools/rea, pinned 7.1.0) and make read-only REA calls
+#   1. install REA project-locally (tools/rea, pinned 7.2.0) and make read-only REA calls
 #   2. build dnsrel, run every test (unit + acceptance + REA-agreement)
 #   3. run the offline acceptance demo
 #   4. if CoreDNS, Unbound and tshark are present, re-run REA on the committed captures
 #      (and the resolvers capture F17-F19 when its five upstreams are installed)
 #      (lab run F1-F6, live-monitoring run F9, and the three-tool run F7/F8 when
 #      blackbox_exporter and respdiff are installed; see scripts/fetch-upstream.sh)
-# Needs: Go >= 1.22, Node >= 22 with npm, Python 3. Optional: tshark (REA pcap tools).
+# Needs: Go >= 1.26, Node >= 22 with npm, Python 3. Optional: tshark (REA pcap tools).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -85,6 +85,13 @@ EOF
     python3 -c 'import json; d=json.load(open("out/rea-stale-chain/stale-chain-findings.json"))["findings"]["stale_chain"]["per_server"]; print({k: v["short-alias.corp.example"][-1]["ttls"] for k, v in d.items()})'
   else
     echo "skipped: run scripts/fetch-upstream.sh for AdGuard Home, dnsmasq, Unbound and BIND"
+  fi
+  step "REA: re-check the reasons capture (F25: Blocky, AdGuard Home, dnsmasq, Unbound, BIND; writes to out/rea-reasons)"
+  if [[ -x "$AGH" && -x "$BLOCKY" ]] && command -v dnsmasq >/dev/null && command -v unbound >/dev/null && command -v named >/dev/null; then
+    python3 tools/rea_analyze_reasons.py docs/evidence/reasons-run "$BLOCKY" "$AGH" "$(command -v dnsmasq)" "$(command -v unbound)" "$(command -v named)" out/rea-reasons > /dev/null
+    python3 -c 'import json; d=json.load(open("out/rea-reasons/reasons-findings.json")); print("calls:", len(d["calls"]), "findings:", ", ".join(d["findings"]))'
+  else
+    echo "skipped: run scripts/fetch-upstream.sh for Blocky, AdGuard Home, dnsmasq, Unbound and BIND"
   fi
   step "REA: re-check the live-monitoring capture (F9, writes to out/rea-serve)"
   python3 tools/rea_analyze_serve.py docs/evidence/serve-run out/rea-serve | grep huge

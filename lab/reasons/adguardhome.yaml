@@ -1,0 +1,21 @@
+# AdGuard Home v0.107.80 for lab/reasons-lab.sh (127.0.0.82): one block rule answered
+# with NXDOMAIN, one dead upstream.
+http:
+  address: 127.0.0.1:3082
+users: []
+dns:
+  bind_hosts: [127.0.0.82]
+  port: 53
+  upstream_dns: [127.0.0.44, '[/dead.example/]127.0.0.45']
+  bootstrap_dns: [127.0.0.44]
+  ratelimit: 0
+  use_private_ptr_resolvers: false
+filtering:
+  protection_enabled: true
+  blocking_mode: nxdomain
+  filtering_enabled: true
+user_rules:
+  - '||ads.corp.example^'
+statistics: {enabled: false}
+querylog: {enabled: false}
+schema_version: 29

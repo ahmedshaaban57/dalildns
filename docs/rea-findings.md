@@ -1,7 +1,7 @@
 # REA findings: how real resolvers behave, and what dnsrel does about it
 
 Everything labelled **REA** below came from real MCP tool calls to REA
-(`rea-agents@7.1.0`, morluto/rea, MIT) made through `tools/rea_mcp.py`. The raw
+(`rea-agents`, 7.1.0 for F1 to F24 and 7.2.0 for F25, morluto/rea, MIT) made through `tools/rea_mcp.py`. The raw
 tool results are saved in `docs/evidence/rea/*.json`, and the facts derived from them
 are in `docs/evidence/rea/findings.json` (written by `tools/rea_analyze_lab.py`, which
 reads only REA's results). Anything labelled **non-REA** comes from somewhere
@@ -14,7 +14,7 @@ Claude session. It's installed inside the project and started as a local stdio
 MCP server:
 
 ```
-cd tools/rea && npm ci            # rea-agents 7.1.0, pinned in package.json + lock
+cd tools/rea && npm ci            # rea-agents 7.2.0, pinned in package.json + lock
 python3 tools/rea_mcp.py list     # tools/list: 285 tools
 python3 tools/rea_mcp.py call search_guidance '{"query":"packet capture DNS","limit":3}'
 ```
@@ -268,6 +268,24 @@ AdGuard Home's default `load_balance` switched between the disagreeing pool memb
 - **Decision:** TTL 0 on an internal name is not a stale copy. A private address is judged by whether servers outside know the name and by the certificate at the inside address, not by which server gave it.
 - **Tests:** `TestREA_F24_LocalNamesOnAVPN`, `TestInternalName`, `TestInternalNameWithTTLZeroIsNotStale`, `TestCompanyNamesOnAVPN`.
 - **Limit:** simulated company on Linux. Windows' choice of DNS server with a commercial VPN client is not covered.
+
+### F25. Few programs say why they give no address
+- **Question:** a server can add its own reason to a reply (EDE, RFC 8914), for example "blocked". Which programs really do, how do they answer the IPv6 question for a name with only an IPv4 address, and does dnsrel's DNS over TLS work with them?
+- **Run:** `lab/reasons-lab.sh` (`docs/evidence/reasons-run/`), loopback only, EDNS on. Reasons are turned on where the program has a setting for it (Blocky `ede.enable`, Unbound `ede: yes`).
+- **REA:** `inspect_go_binary` (Blocky 0.38.0 ev_2b1281c9…, AdGuard Home v0.107.80 ev_8fdf2e6a…), `inspect_elf_notes` (dnsmasq 2.91 ev_379b48cd…, Unbound 1.19.2 ev_3c34010d…, BIND 9.18.39 ev_fd126d70…), `inspect_packet_capture` (blocked ev_0ddc6816…, dead source ev_ae232453…, IPv6 question ev_f7ee34f4…, TLS ev_9fea0317…, plain ev_ebe1a725…). Results in `docs/evidence/rea-reasons/`, script `tools/rea_analyze_reasons.py`.
+
+| Product | Blocked name, answered NXDOMAIN | Source of the name is dead | IPv6 question, IPv4-only name |
+|---|---|---|---|
+| Blocky | reason 15 "BLOCKED (lab: ads.corp.example)" | SERVFAIL, no reason | empty answer |
+| Unbound | no reason | SERVFAIL, once with reason 0 "other error" without text | empty answer |
+| AdGuard Home, BIND | no reason | SERVFAIL, no reason | empty answer |
+| dnsmasq | no reason | no reply | empty answer |
+
+- **Gap found in dnsrel:** Unbound's reason 0 without text was shown as "the server's own reason", which tells nobody anything. It is ignored now.
+- **Decision:** a reason 15, 16 or 17 together with no public address is BLOCKED_NAME. Without a reason, NXDOMAIN next to a public address stays OUTCOME_DIFFERENCE: silence proves nothing. "Does not exist" for the IPv6 question of a name that has an IPv4 address is a server fault, because every product sends an empty answer.
+- **DNS over TLS:** BIND's session keys are stored in the capture. It received both questions over TLS and answered; no plain DNS question reached the TLS servers after that.
+- **Tests:** `TestREA_F25_ServerReasons`, `TestServerSaysItBlocks`, `TestEDE`, `TestDoTQuery`, `TestIPv6`. **Pass.**
+- **Limits:** a lab certificate and loopback. Other settings and versions can send other reasons.
 
 ## Limits of this evidence
 - One lab run on loopback with short TTLs (10–30 s). Rotation counts and stale timing depend on timing, so re-running the lab gives different numbers. The acceptance tests compare the two channels on the same committed run.

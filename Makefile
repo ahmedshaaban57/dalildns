@@ -6,7 +6,7 @@ COREDNS ?= $(firstword $(wildcard tools/bin/coredns) coredns)
 BLACKBOX ?= $(firstword $(wildcard tools/upstream/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter) $(HOME)/upstream/bbe/blackbox_exporter-0.30.0.linux-amd64/blackbox_exporter)
 RESPDIFF ?= $(firstword $(wildcard tools/upstream/respdiff) $(HOME)/upstream/respdiff)
 
-.PHONY: hard build test demo lab rea-verify rea-analyze lab-report serve-lab tools-compare rea-analyze-tools rea-analyze-serve cname-lab recheck-lab resolvers-lab rea-analyze-resolvers vpn-lab
+.PHONY: hard build test demo lab rea-verify rea-analyze lab-report serve-lab tools-compare rea-analyze-tools rea-analyze-serve cname-lab recheck-lab resolvers-lab rea-analyze-resolvers vpn-lab reasons-lab messages-test page-test
 
 build:
 	$(GO) build -o $(BIN) ./cmd/dnsrel
@@ -17,6 +17,14 @@ test:
 # Milestone 1: offline demo against simulated resolvers (no external DNS).
 demo: build
 	./$(BIN) demo -out out/demo
+
+# Every button, tab and message of the page, in a real browser (Node with Playwright).
+# Every message of the page for 25 kinds of made-up servers, with the real waits (about 45 s).
+messages-test:
+	REALTIME=1 $(GO) test ./internal/gui -count=1 -run 'EveryMessage|SlowRouter|RealFaults'
+
+page-test: build
+	node tests/page/page.js $(BIN) out/page
 
 # Reference lab with real upstream resolvers (run scripts/fetch-upstream.sh first).
 lab: build
@@ -77,3 +85,7 @@ rea-analyze-resolvers:
 hard:
 	mkdir -p out/hard
 	$(GO) test -tags hard ./tests/hard/ -v -count=1 -timeout 30m 2>&1 | tee out/hard/hard.log
+
+# Reasons lab (REA F25): block reasons, dead sources, IPv6 questions, DNS over TLS (root).
+reasons-lab: build
+	OUT=out/reasons ./lab/reasons-lab.sh
